@@ -63,7 +63,10 @@
             <span>About</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev/about">
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev">
+                <span>Official Website</span>
+                <small>The Litestar project website</small>
+              </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
               </a></li><li><a href="https://litestar.dev/about/litestar-releases">
@@ -96,9 +99,6 @@
               </a></li><li><a href="https://github.com/orgs/litestar-org/discussions">
                 <span>GitHub Discussions</span>
                 <small>GitHub Discussions</small>
-              </a></li><li><a href="https://stackoverflow.com/questions/tagged/litestar">
-                <span>Stack Overflow</span>
-                <small>We monitor the <code><b>litestar</b></code> tag on Stack Overflow</small>
               </a></li></ul>
       </li><li class="link">
           <a href="https://github.com/sponsors/Litestar-Org">
@@ -307,7 +307,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../reference/openapi/spec.html">spec</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../reference/pagination.html">pagination</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/params.html">params</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/plugins/index.html">plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../reference/plugins/attrs.html">attrs</a></li>
@@ -456,7 +455,6 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#defining-dtos-on-layers">Defining DTOs on layers</a></li>
 <li><a class="reference internal" href="#improving-performance-with-the-codegen-backend">Improving performance with the codegen backend</a><ul>
-<li><a class="reference internal" href="#disabling-the-backend">Disabling the backend</a></li>
 <li><a class="reference internal" href="#performance-improvements">Performance improvements</a></li>
 </ul>
 </li>
@@ -728,8 +726,7 @@ the <code class="docutils literal notranslate"><span class="pre">delete()</span>
 <p class="admonition-title">Note</p>
 <p>This feature was introduced in <code class="docutils literal notranslate"><span class="pre">2.2.0</span></code> and was hidden behind the <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code>
 feature flag. As of <code class="docutils literal notranslate"><span class="pre">2.8.0</span></code> it is considered stable and is enabled by default.
-It can still be disabled selectively by using the
-<code class="docutils literal notranslate"><span class="pre">DTOConfig(experimental_codegen_backend=False)</span></code> override.</p>
+As of <code class="docutils literal notranslate"><span class="pre">3.0.0</span></code> it is the only DTO backend.</p>
 </div>
 <p>The DTO backend is the part that does the heavy lifting for all the DTO features. It
 is responsible for the transforming, validation and parsing. Because of this,
@@ -737,24 +734,6 @@ it is also the part with the most significant performance impact. To reduce the 
 introduced by the DTOs, the DTO codegen backend was introduced; A DTO backend that
 increases efficiency by generating optimized Python code at runtime to perform all the
 necessary operations.</p>
-<section id="disabling-the-backend">
-<h3>Disabling the backend<a class="headerlink" href="#disabling-the-backend" title="Link to this heading">¶</a></h3>
-<p>You can use <code class="docutils literal notranslate"><span class="pre">experimental_codegen_backend=False</span></code>
-to disable the codegen backend selectively:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTOConfig</span><span class="p">,</span> <span class="n">DataclassDTO</span>
-</span><span data-line="3">
-</span><span data-line="4">
-</span><span data-line="5"><span class="nd">@dataclass</span>
-</span><span data-line="6"><span class="k">class</span><span class="w"> </span><span class="nc">Foo</span><span class="p">:</span>
-</span><span data-line="7">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="8">
-</span><span data-line="9">
-</span><span data-line="10"><span class="k">class</span><span class="w"> </span><span class="nc">FooDTO</span><span class="p">(</span><span class="n">DataclassDTO</span><span class="p">[</span><span class="n">Foo</span><span class="p">]):</span>
-</span><span data-line="11">    <span class="n">config</span> <span class="o">=</span> <span class="n">DTOConfig</span><span class="p">(</span><span class="n">experimental_codegen_backend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span></pre></div>
-</div>
-</section>
 <section id="performance-improvements">
 <h3>Performance improvements<a class="headerlink" href="#performance-improvements" title="Link to this heading">¶</a></h3>
 <p>These are some preliminary numbers showing the performance increase for certain
