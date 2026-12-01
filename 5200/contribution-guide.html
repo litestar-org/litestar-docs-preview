@@ -63,7 +63,10 @@
             <span>About</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev/about">
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev">
+                <span>Official Website</span>
+                <small>The Litestar project website</small>
+              </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
               </a></li><li><a href="https://litestar.dev/about/litestar-releases">
@@ -96,9 +99,6 @@
               </a></li><li><a href="https://github.com/orgs/litestar-org/discussions">
                 <span>GitHub Discussions</span>
                 <small>GitHub Discussions</small>
-              </a></li><li><a href="https://stackoverflow.com/questions/tagged/litestar">
-                <span>Stack Overflow</span>
-                <small>We monitor the <code><b>litestar</b></code> tag on Stack Overflow</small>
               </a></li></ul>
       </li><li class="link">
           <a href="https://github.com/sponsors/Litestar-Org">
@@ -307,7 +307,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="reference/openapi/spec.html">spec</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="reference/pagination.html">pagination</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/params.html">params</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/plugins/index.html">plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="reference/plugins/attrs.html">attrs</a></li>
@@ -473,7 +472,10 @@ data-aria-dark="Switch to auto color mode">
 </li>
 </ul>
 </li>
-<li><a class="reference internal" href="#creating-a-new-release">Creating a New Release</a></li>
+<li><a class="reference internal" href="#creating-a-new-release">Creating a New Release</a><ul>
+<li><a class="reference internal" href="#locally">Locally</a></li>
+</ul>
+</li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
   data-type="github" data-user="litestar-org" data-repo="litestar">
@@ -657,14 +659,16 @@ fragment under <code class="docutils literal notranslate"><span class="pre">docs
 <p>Create <code class="docutils literal notranslate"><span class="pre">docs/release-notes/fragments/&lt;PR_NUMBER&gt;.change.rst</span></code> with a single
 <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">change::</span></code> directive:</p>
 <div class="highlight-rst notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">..</span> <span class="ow">change</span><span class="p">::</span> Short, imperative summary of the change
-</span><span data-line="2">    <span class="nc">:type:</span> bugfix          # one of: feature | bugfix | misc
+</span><span data-line="2">    <span class="nc">:type:</span> bugfix
 </span><span data-line="3">    <span class="nc">:pr:</span> 1234
-</span><span data-line="4">    <span class="nc">:issue:</span> 567            # optional; space-separated for multiple
+</span><span data-line="4">    <span class="nc">:issue:</span> 567
 </span><span data-line="5">
-</span><span data-line="6">    A longer description in reStructuredText. For breaking changes, add a
-</span><span data-line="7">    <span class="s">``:breaking:``</span> line under <span class="s">``:type:``</span> and explain how to migrate.
+</span><span data-line="6">    A longer description in reStructuredText.
 </span></pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">:type:</span></code> is one of <code class="docutils literal notranslate"><span class="pre">feature</span></code>, <code class="docutils literal notranslate"><span class="pre">bugfix</span></code> or <code class="docutils literal notranslate"><span class="pre">misc</span></code>. <code class="docutils literal notranslate"><span class="pre">:issue:</span></code> is optional and takes
+several numbers separated by spaces. For a breaking change, add a <code class="docutils literal notranslate"><span class="pre">:breaking:</span></code> line under
+<code class="docutils literal notranslate"><span class="pre">:type:</span></code> and explain how to migrate.</p>
 <p>If a single PR introduces several distinct entries, add <code class="docutils literal notranslate"><span class="pre">&lt;PR_NUMBER&gt;-2.change.rst</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&lt;PR_NUMBER&gt;-3.change.rst</span></code>, and so on.</p>
 <p>Optionally scaffold the file:</p>
@@ -676,7 +680,7 @@ fragment under <code class="docutils literal notranslate"><span class="pre">docs
 </span></pre></div>
 </div>
 <p>Docs-only, chore, CI, or other non-user-facing PRs don’t need a fragment — apply the
-<code class="docutils literal notranslate"><span class="pre">skip-changelog</span></code> label to bypass the check. The check is currently <em>advisory</em> (warn-only)
+<code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">changelog</span></code> label to bypass the check. The check is currently <em>advisory</em> (warn-only)
 and will become required at the 3.0 final release.</p>
 </section>
 </section>
@@ -882,66 +886,36 @@ specified path can just be a path relative to the app.</p>
 </section>
 <section id="creating-a-new-release">
 <h2>Creating a New Release<a class="headerlink" href="#creating-a-new-release" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p>Check out and update <code class="docutils literal notranslate"><span class="pre">main</span></code>:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>checkout<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
-</span></pre></div>
-</div>
-</li>
-<li><p>Bump the version with <code class="docutils literal notranslate"><span class="pre">uv</span></code> (updates both <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>):</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">uv<span class="w"> </span>version<span class="w"> </span>--bump<span class="w"> </span>patch<span class="w">   </span><span class="c1"># or: minor | major | stable | beta | rc</span>
-</span></pre></div>
-</div>
-<p>Use <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">version</span> <span class="pre">--dry-run</span> <span class="pre">--bump</span> <span class="pre">&lt;part&gt;</span></code> to preview, and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">version</span> <span class="pre">--short</span></code> to
-read the result. Versions follow the
-<a class="reference external" href="https://litestar.dev/about/litestar-releases#version-numbering">versioning scheme</a>.</p>
-</li>
-<li><p>Assemble the changelog from the news fragments with <code class="docutils literal notranslate"><span class="pre">towncrier</span></code>:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">uvx<span class="w"> </span>--from<span class="w"> </span><span class="s1">&#39;towncrier&gt;=24,&lt;26&#39;</span><span class="w"> </span>towncrier<span class="w"> </span>build<span class="w"> </span>--version<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>uv<span class="w"> </span>version<span class="w"> </span>--short<span class="k">)</span><span class="s2">&quot;</span>
-</span></pre></div>
-</div>
-<p>This consumes the fragments in <code class="docutils literal notranslate"><span class="pre">docs/release-notes/fragments/</span></code> into a new
-<code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">changelog::</span></code> entry. Review it in <a class="reference internal" href="release-notes/changelog.html"><span class="doc">3.x Changelog</span></a>.</p>
-<p>Pre-releases (<code class="docutils literal notranslate"><span class="pre">aN</span></code> / <code class="docutils literal notranslate"><span class="pre">bN</span></code> / <code class="docutils literal notranslate"><span class="pre">rcN</span></code> / <code class="docutils literal notranslate"><span class="pre">devN</span></code>) each keep their own section. At a
-<strong>final</strong> release, fold those pre-release sections into the final version’s section:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">python<span class="w"> </span>tools/consolidate_prereleases.py<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>uv<span class="w"> </span>version<span class="w"> </span>--short<span class="k">)</span><span class="s2">&quot;</span>
-</span></pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release-prepare</span></code> and the <em>Release</em> workflow run this automatically for final releases.</p>
-</li>
-<li><p>Generate the GitHub release notes and a draft release:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">python<span class="w"> </span>tools/prepare_release.py<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>uv<span class="w"> </span>version<span class="w"> </span>--short<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span>--create-draft-release
-</span></pre></div>
-</div>
-<p>This creates a draft GitHub release (sponsors, categorized PRs, first-time
-contributors, full-changelog link). It no longer edits the changelog or the version
-— those are handled by the two previous steps.</p>
-</li>
-<li><p>Commit the version bump and assembled changelog:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">&quot;chore(release): prepare release v</span><span class="k">$(</span>uv<span class="w"> </span>version<span class="w"> </span>--short<span class="k">)</span><span class="s2">&quot;</span>
-</span></pre></div>
-</div>
-</li>
-<li><p>Push to a <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> branch and open a pull request to <code class="docutils literal notranslate"><span class="pre">main</span></code>:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;v</span><span class="k">$(</span>uv<span class="w"> </span>version<span class="w"> </span>--short<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>HEAD
-</span></pre></div>
-</div>
-</li>
-<li><p>Once approved and merged, open the draft release on GitHub (the script prints its
-link), review the notes, and click “Publish release”.</p></li>
-<li><p>Approve the <a class="reference external" href="https://github.com/litestar-org/litestar/actions/workflows/publish.yml">release workflow</a>
-if necessary, and check that it runs successfully.</p></li>
+<p>Run the <a class="reference external" href="https://github.com/litestar-org/litestar/actions/workflows/release.yml">Release workflow</a>
+from the Actions tab:</p>
+<ol class="arabic simple">
+<li><p>Run it with <code class="docutils literal notranslate"><span class="pre">dry_run:</span> <span class="pre">true</span></code>. Nothing is written — it reports readiness, previews the
+changelog entry and prints the GitHub release notes. Read the notes, especially the
+<em>Other changes</em> section: not every entry belongs in the final notes.</p></li>
+<li><p>Run it again with <code class="docutils literal notranslate"><span class="pre">dry_run:</span> <span class="pre">false</span></code>. It bumps the version, assembles the changelog,
+and opens a <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> pull request. Each pre-release keeps its own changelog section.</p></li>
+<li><p>Review and merge that PR. Merging creates a <strong>draft</strong> GitHub release with the generated
+notes.</p></li>
+<li><p>Open the draft release, edit the notes if needed, and click “Publish release”. That
+triggers <code class="docutils literal notranslate"><span class="pre">publish.yml</span></code>; approve it if prompted and check that it succeeds.</p></li>
 </ol>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Versions follow <a class="reference external" href="https://semver.org/">semantic versioning</a> and
-<a class="reference external" href="https://peps.python.org/pep-0440/">PEP 440</a>.</p>
+<p>To open the release notes with a hand-written section (news, highlights, upgrade notes),
+add <code class="docutils literal notranslate"><span class="pre">docs/release-notes/highlights/&lt;version&gt;.md</span></code>, for example <code class="docutils literal notranslate"><span class="pre">3.0.0.md</span></code>, before cutting
+the release. Its Markdown content is placed above the generated notes, and the dry run shows
+it. The file is read for that exact version only, so a pre-release needs its own file.</p>
+<p>While a pre-release is pending, a bump may only continue that line (<code class="docutils literal notranslate"><span class="pre">alpha</span></code> / <code class="docutils literal notranslate"><span class="pre">beta</span></code> /
+<code class="docutils literal notranslate"><span class="pre">rc</span></code>) or finish it (<code class="docutils literal notranslate"><span class="pre">stable</span></code>). Pass an explicit <code class="docutils literal notranslate"><span class="pre">version</span></code> to override. Versions follow
+<a class="reference external" href="https://semver.org/">semantic versioning</a>, <a class="reference external" href="https://peps.python.org/pep-0440/">PEP 440</a>
+and the <a class="reference external" href="https://litestar.dev/about/litestar-releases#version-numbering">versioning scheme</a>.</p>
+<section id="locally">
+<h3>Locally<a class="headerlink" href="#locally" title="Link to this heading">¶</a></h3>
+<p>The same two steps, without touching GitHub:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">make<span class="w"> </span>release-preview<span class="w"> </span><span class="nv">BUMP</span><span class="o">=</span>patch<span class="w">        </span><span class="c1"># writes nothing; VERSION=3.0.0rc1 also works</span>
+</span><span data-line="2">make<span class="w"> </span>release-prepare<span class="w"> </span><span class="nv">BUMP</span><span class="o">=</span>patch<span class="w">        </span><span class="c1"># branch + bump + changelog + commit, no push</span>
+</span></pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This manual flow will be automated by a one-click <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> workflow
-(with a dry-run preview). Until then, follow the steps above.</p>
-</div>
+<p>Then push the branch and open the PR; merging it creates the draft release as above.</p>
+</section>
 </section>
 </section>
 
