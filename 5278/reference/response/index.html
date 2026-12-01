@@ -448,17 +448,20 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#litestar.response.File"><code class="docutils literal notranslate"><span class="pre">File</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.File.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.File.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.File.to_asgi_response"><code class="docutils literal notranslate">to_asgi_response()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.response.Redirect"><code class="docutils literal notranslate"><span class="pre">Redirect</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.Redirect.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.Redirect.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Redirect.to_asgi_response"><code class="docutils literal notranslate">to_asgi_response()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.response.Response"><code class="docutils literal notranslate"><span class="pre">Response</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.Response.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Response.delete_cookie"><code class="docutils literal notranslate">delete_cookie()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.Response.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Response.render"><code class="docutils literal notranslate">render()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Response.set_cookie"><code class="docutils literal notranslate">set_cookie()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Response.set_etag"><code class="docutils literal notranslate">set_etag()</span></code></a></li>
@@ -468,6 +471,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#litestar.response.ServerSentEvent"><code class="docutils literal notranslate"><span class="pre">ServerSentEvent</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.ServerSentEvent.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.ServerSentEvent.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.ServerSentEvent.to_asgi_response"><code class="docutils literal notranslate">to_asgi_response()</span></code></a></li>
 </ul>
 </li>
@@ -477,12 +481,14 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#litestar.response.Stream"><code class="docutils literal notranslate"><span class="pre">Stream</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.Stream.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.Stream.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Stream.to_asgi_response"><code class="docutils literal notranslate">to_asgi_response()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.response.Template"><code class="docutils literal notranslate"><span class="pre">Template</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.response.Template.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Template.create_template_context"><code class="docutils literal notranslate">create_template_context()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.response.Template.is_cacheable"><code class="docutils literal notranslate">is_cacheable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.response.Template.to_asgi_response"><code class="docutils literal notranslate">to_asgi_response()</span></code></a></li>
 </ul>
 </li>
@@ -620,6 +626,18 @@ derived from the filename if provided and supported by the stdlib, or will defau
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.File.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#litestar.response.File.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="litestar.response.File.to_asgi_response">
 <span class="sig-name descname"><span class="pre">to_asgi_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../connection.html#litestar.connection.Request" title="litestar.connection.Request"><span class="pre">Request</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../background_tasks.html#litestar.background_tasks.BackgroundTask" title="litestar.background_tasks.BackgroundTask"><span class="pre">BackgroundTask</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../background_tasks.html#litestar.background_tasks.BackgroundTasks" title="litestar.background_tasks.BackgroundTasks"><span class="pre">BackgroundTasks</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../datastructures/index.html#litestar.datastructures.Cookie" title="litestar.datastructures.Cookie"><span class="pre">Cookie</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../datastructures/index.html#litestar.datastructures.Cookie.dict" title="litestar.datastructures.Cookie.dict"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_head_response</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../enums.html#litestar.enums.MediaType" title="litestar.enums.MediaType"><span class="pre">MediaType</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_encoders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../types.html#litestar.types.TypeEncodersMap" title="litestar.types.TypeEncodersMap"><span class="pre">TypeEncodersMap</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="file.html#litestar.response.file.ASGIFileResponse" title="litestar.response.file.ASGIFileResponse"><span class="pre">ASGIFileResponse</span></a></span></span><a class="reference internal" href="../../_modules/litestar/response/file.html#File.to_asgi_response"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.response.File.to_asgi_response" title="Link to this definition">¶</a></dt>
@@ -673,6 +691,18 @@ otherwise an exception will be raised.</p></li>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="../exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><strong>ImproperlyConfiguredException</strong></a> – Either if status code is not a redirect status code or media type is not
     supported.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.Redirect.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#litestar.response.Redirect.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
 </dd>
 </dl>
 </dd></dl>
@@ -744,6 +774,18 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">None</s
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.Response.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#litestar.response.Response.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
 </dd>
 </dl>
 </dd></dl>
@@ -873,6 +915,18 @@ reverse proxies or clients. Defaults to <code class="docutils literal notranslat
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.ServerSentEvent.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#litestar.response.ServerSentEvent.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="litestar.response.ServerSentEvent.to_asgi_response">
 <span class="sig-name descname"><span class="pre">to_asgi_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../connection.html#litestar.connection.Request" title="litestar.connection.Request"><span class="pre">Request</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../background_tasks.html#litestar.background_tasks.BackgroundTask" title="litestar.background_tasks.BackgroundTask"><span class="pre">BackgroundTask</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../background_tasks.html#litestar.background_tasks.BackgroundTasks" title="litestar.background_tasks.BackgroundTasks"><span class="pre">BackgroundTasks</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../datastructures/index.html#litestar.datastructures.Cookie" title="litestar.datastructures.Cookie"><span class="pre">Cookie</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../datastructures/index.html#litestar.datastructures.Cookie.dict" title="litestar.datastructures.Cookie.dict"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_head_response</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../enums.html#litestar.enums.MediaType" title="litestar.enums.MediaType"><span class="pre">MediaType</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_encoders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../types.html#litestar.types.TypeEncodersMap" title="litestar.types.TypeEncodersMap"><span class="pre">TypeEncodersMap</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="base.html#litestar.response.base.ASGIResponse" title="litestar.response.base.ASGIResponse"><span class="pre">ASGIResponse</span></a></span></span><a class="reference internal" href="../../_modules/litestar/response/sse.html#ServerSentEvent.to_asgi_response"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.response.ServerSentEvent.to_asgi_response" title="Link to this definition">¶</a></dt>
@@ -936,6 +990,18 @@ Defaults to None.</p></li>
 <li><p><span class="target" id="litestar.response.Stream.params.media_type"></span><strong>media_type</strong><a class="paramlink headerlink reference internal" href="#litestar.response.Stream.params.media_type">¶</a> – A value for the response <code class="docutils literal notranslate"><span class="pre">Content-Type</span></code> header.</p></li>
 <li><p><span class="target" id="litestar.response.Stream.params.status_code"></span><strong>status_code</strong><a class="paramlink headerlink reference internal" href="#litestar.response.Stream.params.status_code">¶</a> – An HTTP status code.</p></li>
 </ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.Stream.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#litestar.response.Stream.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1005,6 +1071,18 @@ the media type based on the template name. If this fails, fall back to <code cla
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A dictionary holding the template context</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.response.Template.is_cacheable">
+<span class="sig-name descname"><span class="pre">is_cacheable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#litestar.response.Template.is_cacheable" title="Link to this definition">¶</a></dt>
+<dd><p>a subclass is not
+cacheable unless it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a route handler with <code class="docutils literal notranslate"><span class="pre">cache</span></code> set caches responses of this class. Not inherited</p>
 </dd>
 </dl>
 </dd></dl>

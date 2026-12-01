@@ -554,9 +554,12 @@ background tasks set on the handler or its layers, <code class="docutils literal
 middleware apply to cached responses too. <code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> is removed.</p>
 <p>Breaking changes:</p>
 <ul class="simple">
-<li><p>Only plain return values, <a class="reference internal" href="../reference/response/index.html#litestar.response.Response" title="litestar.response.Response"><code class="xref py py-class docutils literal notranslate"><span class="pre">Response</span></code></a> and
-<a class="reference internal" href="../reference/response/index.html#litestar.response.Redirect" title="litestar.response.Redirect"><code class="xref py py-class docutils literal notranslate"><span class="pre">Redirect</span></code></a> are cached, and only with the default
-<code class="docutils literal notranslate"><span class="pre">response_class</span></code> and <code class="docutils literal notranslate"><span class="pre">to_response</span></code>. See <a class="reference internal" href="../usage/caching.html"><span class="doc">Caching</span></a>.</p></li>
+<li><p>Streamed responses such as <a class="reference internal" href="../reference/response/index.html#litestar.response.Stream" title="litestar.response.Stream"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a> and
+<a class="reference internal" href="../reference/response/index.html#litestar.response.File" title="litestar.response.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">File</span></code></a>, responses that set cookies and the responses
+of a handler that overrides <code class="docutils literal notranslate"><span class="pre">to_response</span></code> are not cached. See
+<a class="reference internal" href="../usage/caching.html"><span class="doc">Caching</span></a>.</p></li>
+<li><p>A subclass of <a class="reference internal" href="../reference/response/index.html#litestar.response.Response" title="litestar.response.Response"><code class="xref py py-class docutils literal notranslate"><span class="pre">Response</span></code></a>, including a custom
+<code class="docutils literal notranslate"><span class="pre">response_class</span></code>, is only cached if it sets <code class="docutils literal notranslate"><span class="pre">is_cacheable</span> <span class="pre">=</span> <span class="pre">True</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">after_request</span></code> hooks receive cacheable responses with the body rendered to
 <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, and run on cache hits.</p></li>
 <li><p>The cache entry format changed. Entries written by earlier versions are
@@ -564,6 +567,46 @@ ignored and overwritten; earlier versions cannot read new entries, so do not
 share a response cache store across versions during a rolling upgrade.</p></li>
 </ul>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5278">https://github.com/litestar-org/litestar/pull/5278</a></span></p>
+</div>
+</dd>
+<dt>Layer parameters as a sequence<a class="headerlink reference internal" href="#3.0.0-layer parameters as a sequence" id="3.0.0-layer parameters as a sequence">#</a></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> on the application, routers, controllers, and route handlers can
+now be declared as a sequence, e.g.
+<code class="docutils literal notranslate"><span class="pre">parameters=[QueryParameter(name=&quot;limit&quot;,</span> <span class="pre">annotation=int,</span> <span class="pre">gt=0)]</span></code>.</p>
+<p>Compared to the old declaration, using the mapping’s key to refer to both the
+name of the parameter on the request, and to determine if any handler on the
+layer refers to the same layer parameter via the handler’s function parameter
+name, the sequence declaration only matches via one canonical name: That
+explicit passed to the parameter.</p>
+<p>As a consequence:</p>
+<ul class="simple">
+<li><p>A parameter declared in a handler or dependency provider will match a
+parameter with the same <code class="docutils literal notranslate"><span class="pre">name</span></code>, either by explicitly declaring a <code class="docutils literal notranslate"><span class="pre">name</span></code>
+argument, or by using a marker on a function parameter with the same name.
+For a layer parameter <code class="docutils literal notranslate"><span class="pre">QueryParameter(name=&quot;limit&quot;;</span> <span class="pre">annotation=int,</span> <span class="pre">gt=0)</span></code>,
+both of these will match it: <code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromQuery[int]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">page_size:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(name=&quot;limit&quot;)]</span></code></p></li>
+<li><p>A matching parameter declared in a handler or dependency provider will
+override a layer parameter if it defines any constraints itself</p></li>
+</ul>
+<p>That is to say, layer parameters defined in the new way now behave the same as
+any other parameter declaration in Litestar, with the declaration on the lowest
+layer always overriding that of layers above it.</p>
+<p>Declaring layer parameters as a mapping is deprecated in 3.0, and will be
+removed in 4.0.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/routing/parameters.html#layered-parameters"><span class="std std-ref">Layered Parameters</span></a></p>
+</div>
+<p>References: </p>
+</div>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">MemoryStore</span></code>: Add <code class="docutils literal notranslate"><span class="pre">max_size</span></code> and <code class="docutils literal notranslate"><span class="pre">max_entries</span></code><a class="headerlink reference internal" href="#3.0.0-memorystore" id="3.0.0-memorystore">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/stores/memory.html#litestar.stores.memory.MemoryStore" title="litestar.stores.memory.MemoryStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryStore</span></code></a> can be limited with the new
+<code class="docutils literal notranslate"><span class="pre">max_size</span></code> (total size of the keys and values in bytes) and <code class="docutils literal notranslate"><span class="pre">max_entries</span></code>
+parameters; when a limit is exceeded, the oldest values are deleted. No limit is
+applied by default.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5280">https://github.com/litestar-org/litestar/pull/5280</a></span></p>
 </div>
 </dd>
 <dt>Add option to run the ASGI lifespan protocol for <code class="docutils literal notranslate"><span class="pre">asgi</span></code> handlers<a class="headerlink reference internal" href="#3.0.0-add option to run the asgi lifespan protocol for" id="3.0.0-add option to run the asgi lifespan protocol for">#</a></dt><dd><div class="changelog-change docutils container">
@@ -972,6 +1015,45 @@ handler’s path (e.g. <code class="docutils literal notranslate"><span class="p
 or via <code class="docutils literal notranslate"><span class="pre">exclude_from_csrf</span></code>, bypass the middleware entirely at startup rather
 than per request.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4998">https://github.com/litestar-org/litestar/pull/4998</a></span></p>
+</div>
+</dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code>
+base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all
+built-in middleware off the legacy bases. It now lives in
+<code class="docutils literal notranslate"><span class="pre">litestar.middleware._internal</span></code>, removing it from the public API.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The move into <code class="docutils literal notranslate"><span class="pre">litestar.middleware._internal</span></code> does not affect usage:
+the middleware was only ever applied internally by Litestar to begin with.</p>
+</div>
+<p>Applications that configure response caching through
+<a class="reference internal" href="../reference/config.html#litestar.config.response_cache.ResponseCacheConfig" title="litestar.config.response_cache.ResponseCacheConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResponseCacheConfig</span></code></a> and the handler-level
+<code class="docutils literal notranslate"><span class="pre">cache</span></code> argument are unaffected – Litestar constructs the middleware itself.</p>
+<p>Code composing the middleware directly into an ASGI stack must drop the <code class="docutils literal notranslate"><span class="pre">app</span></code>
+argument, pass the settings as keyword arguments rather than a
+<code class="docutils literal notranslate"><span class="pre">ResponseCacheConfig</span></code>, and apply the instance to the next ASGI app:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">middleware</span> <span class="o">=</span> <span class="n">ResponseCacheMiddleware</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">next_app</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">response_cache_config</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="c1"># after</span>
+</span><span data-line="5"><span class="n">middleware</span> <span class="o">=</span> <span class="n">ResponseCacheMiddleware</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">default_expiration</span><span class="o">=</span><span class="n">response_cache_config</span><span class="o">.</span><span class="n">default_expiration</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">key_builder</span><span class="o">=</span><span class="n">response_cache_config</span><span class="o">.</span><span class="n">key_builder</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">store</span><span class="o">=</span><span class="n">response_cache_config</span><span class="o">.</span><span class="n">store</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">cache_response_filter</span><span class="o">=</span><span class="n">response_cache_config</span><span class="o">.</span><span class="n">cache_response_filter</span><span class="p">,</span>
+</span><span data-line="10"><span class="p">)</span>
+</span><span data-line="11"><span class="n">asgi_app</span> <span class="o">=</span> <span class="n">middleware</span><span class="p">(</span><span class="n">next_app</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Since <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware.__call__</span></code> returns a closure rather than the middleware
+instance, a middleware stack can no longer be introspected by walking the <code class="docutils literal notranslate"><span class="pre">.app</span></code>
+attribute of each layer.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/middleware/creating-middleware.html#asgi-middleware-migration"><span class="std std-ref">Migrating from MiddlewareProtocol / AbstractMiddleware</span></a></p>
+</div>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4953">https://github.com/litestar-org/litestar/pull/4953</a></span></p>
 </div>
 </dd>
 <dt>Migrate <code class="docutils literal notranslate"><span class="pre">CORSMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
@@ -1447,6 +1529,50 @@ to indicate whether to bypass the middleware for the current request.</p>
 <section id="3.0.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#3.0.0-bugfix" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Run dependencies and <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks before serving a cached response<a class="headerlink reference internal" href="#3.0.0-run dependencies and" id="3.0.0-run dependencies and">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a cached response was served before <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks,
+parameter parsing and dependencies ran, so access checks done there were
+skipped on a cache hit. The cache is now checked just before the handler is
+called, so hooks, parameter validation and dependencies run on every request.
+Responses returned before the handler is called, such as a <code class="docutils literal notranslate"><span class="pre">before_request</span></code>
+result or a dependency error, are no longer cached.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5217">https://github.com/litestar-org/litestar/pull/5217</a></span></p>
+</div>
+</dd>
+<dt>Override a layer parameter with a parameter declared in a handler / DI provider of the same name<a class="headerlink reference internal" href="#3.0.0-override a layer parameter with a parameter declared in a handler / di provider of the same name" id="3.0.0-override a layer parameter with a parameter declared in a handler / di provider of the same name">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>A handler or dependency parameter with a parameter marker, named like the key
+of a layer parameter given in a mapping, replaces it for that handler, unless
+its marker is of the layer parameter’s kind and has no arguments (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromQuery[int]</span></code>), which uses the layer’s declaration. Previously:</p>
+<p>Fix a bug that would cause overrides and merging of layer parameter to not
+always occur as expected. In particular:</p>
+<ul class="simple">
+<li><p>A marker that only set documentation field, (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(description=&quot;...&quot;)]</span></code>) was ignored in
+the OpenAPI schema, which instead only documented the layer parameter</p></li>
+<li><p>A marker of another type, and without arguments declared after a layer
+parameter received the value of the layer parameter (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromHeader[int]</span></code> on a handler with
+<code class="docutils literal notranslate"><span class="pre">parameters={&quot;limit&quot;:</span> <span class="pre">QueryParameter(annotation=int)}</span></code> would make <code class="docutils literal notranslate"><span class="pre">limit</span></code>
+a query parameter)</p></li>
+<li><p>A dependency parameter with the same name as a layer parameter raised an
+exception during OpenAPI schema generation</p></li>
+</ul>
+<p>References: </p>
+</div>
+</dd>
+<dt>Limit the size of the default response cache store<a class="headerlink reference internal" href="#3.0.0-limit the size of the default response cache store" id="3.0.0-limit the size of the default response cache store">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>The <a class="reference internal" href="../reference/stores/memory.html#litestar.stores.memory.MemoryStore" title="litestar.stores.memory.MemoryStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryStore</span></code></a> created by default for the
+response cache had no size limit. Since the cache key includes the query
+string, requests with distinct query strings to a cached route made it grow
+without bound.</p>
+<p>This store is now limited to 100 MB of keys and values, and to 100,000 entries;
+once it is full, the oldest entries are deleted. A store registered explicitly,
+or created by a user-supplied
+<a class="reference internal" href="../reference/stores/registry.html#litestar.stores.registry.StoreRegistry" title="litestar.stores.registry.StoreRegistry"><code class="xref py py-class docutils literal notranslate"><span class="pre">StoreRegistry</span></code></a>, is not changed.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5280">https://github.com/litestar-org/litestar/pull/5280</a></span></p>
+</div>
+</dd>
 <dt>Don’t allow layer parameters without an associated type<a class="headerlink reference internal" href="#3.0.0-don't allow layer parameters without an associated type" id="3.0.0-don't allow layer parameters without an associated type">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>Fix a bug that would cause the constraints of a layer parameter, e.g.
 <code class="docutils literal notranslate"><span class="pre">parameters={&quot;limit&quot;:</span> <span class="pre">QueryParameter(gt=0)}</span></code>, to be silently ignored if no
@@ -1501,14 +1627,6 @@ declared last, it will always win against a dependency of the same name.</p>
 <p>Fix a bug that would cause a layer parameter declared with
 <code class="docutils literal notranslate"><span class="pre">include_in_schema=False</span></code> to still be included in the OpenAPI schema, if it
 was also consumed by a handler of a dependency of that handler.</p>
-<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5227">https://github.com/litestar-org/litestar/pull/5227</a></span></p>
-</div>
-</dd>
-<dt>OpenAPI: Include a layer parameter defined next to a handler parameter of the same name that doesn’t bind it<a class="headerlink reference internal" href="#3.0.0-openapi: include a layer parameter defined next to a handler parameter of the same name that doesn't bind it" id="3.0.0-openapi: include a layer parameter defined next to a handler parameter of the same name that doesn't bind it">#</a></dt><dd><div class="changelog-change docutils container">
-<p>A handler parameter named like a layer parameter, with a marker that sets a field, is a
-parameter of its own, e.g. <code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(ge=1)]</span></code> under a layer
-parameter <code class="docutils literal notranslate"><span class="pre">limit</span></code> declared with <code class="docutils literal notranslate"><span class="pre">name=&quot;page-limit&quot;</span></code>. The OpenAPI schema documents
-both. Previously, it documented only the handler parameter.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5227">https://github.com/litestar-org/litestar/pull/5227</a></span></p>
 </div>
 </dd>

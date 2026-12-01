@@ -18,14 +18,109 @@
 
         Breaking changes:
 
-        - Only plain return values, :class:`~litestar.response.Response` and
-          :class:`~litestar.response.Redirect` are cached, and only with the default
-          ``response_class`` and ``to_response``. See :doc:`/usage/caching`.
+        - Streamed responses such as :class:`~litestar.response.Stream` and
+          :class:`~litestar.response.File`, responses that set cookies and the responses
+          of a handler that overrides ``to_response`` are not cached. See
+          :doc:`/usage/caching`.
+        - A subclass of :class:`~litestar.response.Response`, including a custom
+          ``response_class``, is only cached if it sets ``is_cacheable = True``.
         - ``after_request`` hooks receive cacheable responses with the body rendered to
           ``bytes``, and run on cache hits.
         - The cache entry format changed. Entries written by earlier versions are
           ignored and overwritten; earlier versions cannot read new entries, so do not
           share a response cache store across versions during a rolling upgrade.
+
+    .. change:: Run dependencies and ``before_request`` hooks before serving a cached response
+        :type: bugfix
+        :pr: 5217
+
+        Fix a bug where a cached response was served before ``before_request`` hooks,
+        parameter parsing and dependencies ran, so access checks done there were
+        skipped on a cache hit. The cache is now checked just before the handler is
+        called, so hooks, parameter validation and dependencies run on every request.
+        Responses returned before the handler is called, such as a ``before_request``
+        result or a dependency error, are no longer cached.
+
+    .. change:: Layer parameters as a sequence
+        :type: feature
+
+        ``parameters`` on the application, routers, controllers, and route handlers can
+        now be declared as a sequence, e.g.
+        ``parameters=[QueryParameter(name="limit", annotation=int, gt=0)]``.
+
+        Compared to the old declaration, using the mapping's key to refer to both the
+        name of the parameter on the request, and to determine if any handler on the
+        layer refers to the same layer parameter via the handler's function parameter
+        name, the sequence declaration only matches via one canonical name: That
+        explicit passed to the parameter.
+
+        As a consequence:
+
+        - A parameter declared in a handler or dependency provider will match a
+          parameter with the same ``name``, either by explicitly declaring a ``name``
+          argument, or by using a marker on a function parameter with the same name.
+          For a layer parameter ``QueryParameter(name="limit"; annotation=int, gt=0)``,
+          both of these will match it: ``limit: FromQuery[int]``,
+          ``page_size: Annotated[int, QueryParameter(name="limit")]``
+        - A matching parameter declared in a handler or dependency provider will
+          override a layer parameter if it defines any constraints itself
+
+        That is to say, layer parameters defined in the new way now behave the same as
+        any other parameter declaration in Litestar, with the declaration on the lowest
+        layer always overriding that of layers above it.
+
+        Declaring layer parameters as a mapping is deprecated in 3.0, and will be
+        removed in 4.0.
+
+        .. seealso::
+            :ref:`usage/routing/parameters:layered parameters`
+
+    .. change:: Override a layer parameter with a parameter declared in a handler / DI provider of the same name
+        :type: bugfix
+        :breaking:
+
+        A handler or dependency parameter with a parameter marker, named like the key
+        of a layer parameter given in a mapping, replaces it for that handler, unless
+        its marker is of the layer parameter's kind and has no arguments (e.g.
+        ``limit: FromQuery[int]``), which uses the layer's declaration. Previously:
+
+        Fix a bug that would cause overrides and merging of layer parameter to not
+        always occur as expected. In particular:
+
+        - A marker that only set documentation field, (e.g.
+          ``limit: Annotated[int, QueryParameter(description="...")]``) was ignored in
+          the OpenAPI schema, which instead only documented the layer parameter
+        - A marker of another type, and without arguments declared after a layer
+          parameter received the value of the layer parameter (e.g.
+          ``limit: FromHeader[int]`` on a handler with
+          ``parameters={"limit": QueryParameter(annotation=int)}`` would make ``limit``
+          a query parameter)
+        - A dependency parameter with the same name as a layer parameter raised an
+          exception during OpenAPI schema generation
+
+    .. change:: Limit the size of the default response cache store
+        :type: bugfix
+        :breaking:
+        :pr: 5280
+
+        The :class:`~litestar.stores.memory.MemoryStore` created by default for the
+        response cache had no size limit. Since the cache key includes the query
+        string, requests with distinct query strings to a cached route made it grow
+        without bound.
+
+        This store is now limited to 100 MB of keys and values, and to 100,000 entries;
+        once it is full, the oldest entries are deleted. A store registered explicitly,
+        or created by a user-supplied
+        :class:`~litestar.stores.registry.StoreRegistry`, is not changed.
+
+    .. change:: ``MemoryStore``: Add ``max_size`` and ``max_entries``
+        :type: feature
+        :pr: 5280
+
+        :class:`~litestar.stores.memory.MemoryStore` can be limited with the new
+        ``max_size`` (total size of the keys and values in bytes) and ``max_entries``
+        parameters; when a limit is exceeded, the oldest values are deleted. No limit is
+        applied by default.
 
     .. change:: DTO: Store DTO backends on the route handler
         :type: misc
@@ -185,15 +280,6 @@
         Fix a bug that would cause a layer parameter declared with
         ``include_in_schema=False`` to still be included in the OpenAPI schema, if it
         was also consumed by a handler of a dependency of that handler.
-
-    .. change:: OpenAPI: Include a layer parameter defined next to a handler parameter of the same name that doesn't bind it
-        :type: bugfix
-        :pr: 5227
-
-        A handler parameter named like a layer parameter, with a marker that sets a field, is a
-        parameter of its own, e.g. ``limit: Annotated[int, QueryParameter(ge=1)]`` under a layer
-        parameter ``limit`` declared with ``name="page-limit"``. The OpenAPI schema documents
-        both. Previously, it documented only the handler parameter.
 
     .. change:: OpenAPI: Document header parameters case insensitively across handlers and dependencies
         :type: bugfix
@@ -893,6 +979,50 @@
         handler's path (e.g. ``/user/{user_id:int}``) instead; handlers excluded this way,
         or via ``exclude_from_csrf``, bypass the middleware entirely at startup rather
         than per request.
+
+    .. change:: Migrate ``ResponseCacheMiddleware`` to ``ASGIMiddleware``
+        :type: feature
+        :pr: 4953
+        :issue: 4009
+        :breaking:
+
+        ``ResponseCacheMiddleware`` has been moved from the legacy ``AbstractMiddleware``
+        base to :class:`~litestar.middleware.ASGIMiddleware`, as part of migrating all
+        built-in middleware off the legacy bases. It now lives in
+        ``litestar.middleware._internal``, removing it from the public API.
+
+        .. note::
+            The move into ``litestar.middleware._internal`` does not affect usage:
+            the middleware was only ever applied internally by Litestar to begin with.
+
+        Applications that configure response caching through
+        :class:`~litestar.config.response_cache.ResponseCacheConfig` and the handler-level
+        ``cache`` argument are unaffected -- Litestar constructs the middleware itself.
+
+        Code composing the middleware directly into an ASGI stack must drop the ``app``
+        argument, pass the settings as keyword arguments rather than a
+        ``ResponseCacheConfig``, and apply the instance to the next ASGI app:
+
+        .. code-block:: python
+
+            # before
+            middleware = ResponseCacheMiddleware(app=next_app, config=response_cache_config)
+
+            # after
+            middleware = ResponseCacheMiddleware(
+                default_expiration=response_cache_config.default_expiration,
+                key_builder=response_cache_config.key_builder,
+                store=response_cache_config.store,
+                cache_response_filter=response_cache_config.cache_response_filter,
+            )
+            asgi_app = middleware(next_app)
+
+        Since ``ASGIMiddleware.__call__`` returns a closure rather than the middleware
+        instance, a middleware stack can no longer be introspected by walking the ``.app``
+        attribute of each layer.
+
+        .. seealso::
+            :ref:`asgi-middleware-migration`
 
     .. change:: Migrate ``CORSMiddleware`` to ``ASGIMiddleware``
         :type: feature

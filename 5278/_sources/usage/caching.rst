@@ -18,18 +18,29 @@ enabled for the :attr:`~.config.response_cache.ResponseCacheConfig.default_expir
 The status code, media type, encoding, body and headers of the response returned by the handler are cached, and the
 response is rebuilt from them on every request. Cookies, headers and background tasks configured on the handler or its
 layers, ``after_request`` hooks and middleware therefore apply to every response. ``after_request`` hooks receive a
-cacheable response with its body already rendered to ``bytes``. The handler, its dependencies and ``before_request``
-hooks do not run on a cache hit, and neither does a background task attached to the returned
-:class:`~litestar.response.Response`.
+cacheable response with its body already rendered to ``bytes``. ``before_request`` hooks, parameter validation and
+dependencies run on every request; on a cache hit, the handler function is not called and a background task attached to
+the :class:`~litestar.response.Response` it returned does not run.
 
-Only plain return values, :class:`~litestar.response.Response` and :class:`~litestar.response.Redirect` are cached, and
-only if the handler uses the default ``response_class`` and does not override
-:meth:`~litestar.handlers.HTTPRouteHandler.to_response`. Redirects are cached when the
-:attr:`~.config.response_cache.ResponseCacheConfig.cache_response_filter` accepts their status code, which by default is
-the case for ``301`` and ``308``, not the default ``302``. A response that sets cookies, other subclasses of
-:class:`~litestar.response.Response` (such as :class:`~litestar.response.Stream`, :class:`~litestar.response.File` and
-:class:`~litestar.response.Template`), ASGI applications and responses created by ``before_request`` hooks or exception
-handlers are not cached.
+A response is cached if its class sets :attr:`~litestar.response.Response.is_cacheable` to ``True``, which
+:class:`~litestar.response.Response`, :class:`~litestar.response.Redirect` and :class:`~litestar.response.Template` do.
+The attribute is not inherited: a subclass of them, including a custom ``response_class``, is not cached unless it sets
+``is_cacheable = True`` itself.
+
+.. code-block:: python
+
+    class EnvelopeResponse(Response):
+        is_cacheable = True
+
+A response is cached as its own ``to_asgi_response`` method rendered it for the first request: whatever a response
+class takes from that request, such as a CSRF token in a template, is the same in every cached response. Redirects are
+cached when the :attr:`~.config.response_cache.ResponseCacheConfig.cache_response_filter` accepts their status code,
+which by default is the case for ``301`` and ``308``, not the default ``302``.
+
+Not cached are streamed responses (:class:`~litestar.response.Stream`, :class:`~litestar.response.File` and any response
+rendered to a streaming ASGI response), responses that set cookies, ASGI applications, responses created by
+``before_request`` hooks or exception handlers, and the responses of a handler that overrides
+:meth:`~litestar.handlers.HTTPRouteHandler.to_response`.
 
 .. note:: If the default :paramref:`~litestar.config.response_cache.ResponseCacheConfig.default_expiration` is set to
     ``None``, setting up the route handler with :paramref:`~litestar.handlers.HTTPRouteHandler.cache` set to ``True``
@@ -63,12 +74,19 @@ You can configure caching behaviour on the application level by passing an insta
 Changing where data is stored
 +++++++++++++++++++++++++++++
 
-By default, caching will use the :class:`~.stores.memory.MemoryStore`, but it can be configured with
-any :class:`~.stores.base.Store`, for example :class:`~.stores.redis.RedisStore`:
+By default, caching will use a :class:`~.stores.memory.MemoryStore` limited to 100 MB of keys and values, and to 100,000
+entries; once it is full, the oldest entries are deleted. It can be configured with any :class:`~.stores.base.Store`,
+for example a ``MemoryStore`` with different limits, or a :class:`~.stores.redis.RedisStore`:
 
 .. literalinclude:: /examples/caching/redis_store.py
     :language: python
     :caption: Using Redis as the cache store.
+
+.. note::
+    These limits apply to the store Litestar creates under the name set in
+    :attr:`ResponseCacheConfig.store <.config.response_cache.ResponseCacheConfig.store>`. If another feature, such as
+    rate limiting or server side sessions, is configured to use a store of the same name, it shares this store and
+    its values can be deleted when the cache is full. Use distinct store names, or register the store explicitly.
 
 Specifying a cache key builder
 ++++++++++++++++++++++++++++++
