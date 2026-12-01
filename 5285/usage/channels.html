@@ -954,11 +954,6 @@ By default, this backlog is limited to 1000 events, so that a recipient which
 consistently can not process messages faster than they come in does not make it grow
 indefinitely. The limit can be changed with <code class="docutils literal notranslate"><span class="pre">subscriber_max_backlog</span></code>; setting it to
 <code class="docutils literal notranslate"><span class="pre">None</span></code> removes it.</p>
-<p>Before an event is dropped for a subscriber whose backlog just became full, the subscriber
-is given one chance to process its backlog. A subscriber that processes its events without
-waiting, such as one sending them to a WebSocket client that reads them, therefore still
-receives a burst of more events than its backlog can hold. A subscriber that has to wait
-while processing an event, for example for a database, can lose events of such a burst.</p>
 <p>The channels plugin provides two different strategies for managing this <a class="reference internal" href="#term-backpressure"><span class="xref std std-term">backpressure</span></a>:</p>
 <ol class="arabic simple">
 <li><p>A <a class="reference internal" href="#term-backoff"><span class="xref std std-term">backoff</span></a> strategy, dropping newly incoming messages as long as the backlog is full</p></li>
