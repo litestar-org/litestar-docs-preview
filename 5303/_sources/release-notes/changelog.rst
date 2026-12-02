@@ -8,7 +8,7 @@
 
     .. change:: Fix an error response for a request without an optional layer parameter
         :type: bugfix
-        :pr: TBD
+        :pr: 5303
 
         Fix a bug where a request returned a ``500`` (``4500`` for WebSocket handlers)
         status code if a layer parameter was declared as ``required=False``, no route
