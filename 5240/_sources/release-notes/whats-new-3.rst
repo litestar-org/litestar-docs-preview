@@ -188,13 +188,79 @@ as plain strings. Component schemas of DTOs that forbid unknown fields set
 OpenAPI security schemes of the JWT backends
 --------------------------------------------
 
+The security schemes of :class:`~litestar.security.jwt.JWTAuth`,
 :class:`~litestar.security.jwt.JWTCookieAuth` and
-:class:`~litestar.security.jwt.OAuth2PasswordBearerAuth` document the cookie with a second
-``apiKey`` security scheme, named after ``openapi_security_scheme_name`` followed by
-``Cookie``, and add a security requirement for it next to the existing one. With an
-``auth_header`` other than ``Authorization``, :class:`~litestar.security.jwt.JWTAuth` and
-:class:`~litestar.security.jwt.JWTCookieAuth` document the header as an ``apiKey`` scheme.
-Clients generated from the document may need to be regenerated.
+:class:`~litestar.security.jwt.OAuth2PasswordBearerAuth` did not validate against the
+OpenAPI specification in 2.x, because they carried fields their type does not allow. These
+fields are gone: ``name`` from the ``http`` schemes, ``in`` from the scheme of
+``JWTCookieAuth``, and ``name``, ``in``, ``scheme`` and ``bearerFormat`` from the ``oauth2``
+scheme, whose password flow now always has ``scopes``.
+
+``JWTCookieAuth`` and ``OAuth2PasswordBearerAuth`` accept the token in a header or in a
+cookie, and document the cookie with a second ``apiKey`` scheme, named after
+``openapi_security_scheme_name`` followed by ``Cookie``. The document lists a security
+requirement for each, so either is accepted. For ``JWTCookieAuth`` with its defaults:
+
+.. code-block:: json
+    :caption: 2.x
+
+    {
+      "components": {
+        "securitySchemes": {
+          "BearerToken": {
+            "type": "http",
+            "description": "JWT cookie-based authentication and authorization.",
+            "name": "token",
+            "in": "cookie",
+            "scheme": "Bearer",
+            "bearerFormat": "JWT"
+          }
+        }
+      },
+      "security": [{"BearerToken": []}]
+    }
+
+.. code-block:: json
+    :caption: 3.0
+
+    {
+      "components": {
+        "securitySchemes": {
+          "BearerToken": {
+            "type": "http",
+            "description": "JWT cookie-based authentication and authorization.",
+            "scheme": "Bearer",
+            "bearerFormat": "JWT"
+          },
+          "BearerTokenCookie": {
+            "type": "apiKey",
+            "description": "JWT cookie-based authentication and authorization.",
+            "name": "token",
+            "in": "cookie"
+          }
+        }
+      },
+      "security": [{"BearerToken": []}, {"BearerTokenCookie": []}]
+    }
+
+What to check when migrating:
+
+- Clients generated from the document may need to be regenerated.
+- A ``security`` set on a route handler, controller or router replaces the requirements of
+  the application. Where it repeats the requirement of the backend, e.g.
+  ``security=[{"BearerToken": []}]``, the cookie is no longer documented for those routes.
+  Use ``security=jwt_cookie_auth.security_requirements`` to list both.
+- A component named like the cookie scheme, e.g. ``BearerTokenCookie``, now clashes with it.
+- A subclass of :class:`~litestar.security.AbstractSecurityConfig` that accepts several
+  credentials can return a requirement for each from the new ``security_requirements``
+  property. It defaults to the single ``security_requirement``.
+- With an ``auth_header`` other than ``Authorization``, ``JWTAuth`` and ``JWTCookieAuth``
+  document that header with an ``apiKey`` scheme instead of the ``http`` Bearer scheme, which
+  implies the ``Authorization`` header. The value of the header is unchanged: it is still
+  ``Bearer <token>``, as the description of the scheme says.
+- ``OAuth2PasswordBearerAuth`` documents an ``oauth2`` scheme whatever its ``auth_header``.
+  OpenAPI cannot name another header for it, so with a custom ``auth_header`` the document
+  does not tell clients which header to use.
 
 
 Deprecated ``app`` parameter for ``Response.to_asgi_response`` has been removed
@@ -468,8 +534,10 @@ Built-in middleware migrated to ``ASGIMiddleware``
 
 Litestar's built-in middleware are being moved from the legacy ``AbstractMiddleware`` and
 ``MiddlewareProtocol`` bases onto :class:`~litestar.middleware.ASGIMiddleware`.
-``CORSMiddleware``, ``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have made this
-move. ``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have also been moved into
+``CORSMiddleware``, ``ResponseCacheMiddleware``, ``CSRFMiddleware``,
+``CompressionMiddleware``, ``AllowedHostsMiddleware``, ``RateLimitMiddleware``,
+``PrometheusMiddleware`` and ``SessionMiddleware`` have made this move.
+``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have also been moved into
 ``litestar.middleware._internal``, removing them from the public API; for CSRF this
 includes the ``litestar.middleware.csrf`` module and its ``generate_csrf_token`` /
 ``generate_csrf_hash`` helpers.
@@ -479,14 +547,34 @@ CSRF, via a ``from_config`` classmethod on the middleware), so applications that
 configure them - for CORS, via
 :class:`~litestar.config.cors.CORSConfig`, for response caching, via
 :class:`~litestar.config.response_cache.ResponseCacheConfig` and the handler-level
-``cache`` argument, and for CSRF, via :class:`~litestar.config.csrf.CSRFConfig` - are
-unaffected, with one exception: :attr:`~litestar.config.csrf.CSRFConfig.exclude`
-patterns are now matched against the **handler's path template**
-(e.g. ``/user/{user_id:int}``) at startup, instead of the request path
-(e.g. ``/user/1``) at runtime. Patterns targeting literal paths keep working; patterns
-written to match expanded path parameters must be rewritten against the template.
+``cache`` argument, for CSRF, via :class:`~litestar.config.csrf.CSRFConfig`, for
+compression, via :class:`~litestar.config.compression.CompressionConfig`, and for
+allowed hosts, via :class:`~litestar.config.allowed_hosts.AllowedHostsConfig` - are
+unaffected. Their ``exclude`` patterns are still matched against the request path;
+``CSRFConfig``, ``CompressionConfig`` and ``AllowedHostsConfig`` additionally accept
+``exclude_path_pattern``, which is matched against the handler's path (e.g.
+``/user/{user_id:int}``) at startup,
+as described in :attr:`~litestar.middleware.ASGIMiddleware.exclude_path_pattern`.
 
-Code that composed one of them directly into an ASGI stack must drop the ``app``
+``CompressionMiddleware`` keeps its ``CompressionConfig``-based constructor (minus the
+``app`` argument), since the config remains part of the public ``CompressionFacade``
+protocol, which is unchanged. Subclasses set via
+:attr:`~litestar.config.compression.CompressionConfig.middleware_class` must rename
+``__call__`` to ``handle``, which receives the next ASGI app as an additional
+``next_app`` argument in place of ``self.app``.
+
+``SessionMiddleware`` keeps its backend-based constructor (minus the ``app`` argument),
+since the session backends remain a public extension point that receives the
+configuration unchanged. The ``middleware`` property of the session configurations now
+returns a ``SessionMiddleware`` instance instead of a ``DefineMiddleware``, so
+``middleware=[session_config.middleware]`` keeps working, while code reaching into
+``session_config.middleware.kwargs["backend"]`` must use
+``session_config.middleware.backend`` instead. The ``exclude`` patterns of the session
+configurations are still matched against the request path; the new
+``exclude_path_pattern`` option matches against the handler's path (e.g.
+``/user/{user_id:int}``) at startup.
+
+Code that composed one of the others directly into an ASGI stack must drop the ``app``
 argument, pass the settings as keyword arguments rather than a configuration object, and
 apply the instance to the next ASGI app:
 
@@ -516,6 +604,17 @@ attribute of each layer.
 
 Subclasses must also rename ``__call__`` to ``handle``, which receives the next ASGI app
 as an additional ``next_app`` argument in place of ``self.app``.
+
+For rate limiting and Prometheus metrics,
+:class:`~litestar.middleware.rate_limit.RateLimitMiddleware` and
+:class:`~litestar.plugins.prometheus.PrometheusMiddleware` are now directly
+constructible, making the :class:`~litestar.middleware.rate_limit.RateLimitConfig` and
+:class:`~litestar.plugins.prometheus.PrometheusConfig` objects obsolete: their
+``middleware`` properties are deprecated and will be removed in ``4.0``. Pass a
+configured middleware instance to the middleware list instead, e.g.
+``middleware=[RateLimitMiddleware(rate_limit=("minute", 10))]``. The ``exclude``
+patterns are still matched against the request path; the new ``exclude_path_pattern``
+argument matches against the handler's path (e.g. ``/user/{user_id:int}``) at startup.
 
 .. seealso::
     :ref:`asgi-middleware-migration`

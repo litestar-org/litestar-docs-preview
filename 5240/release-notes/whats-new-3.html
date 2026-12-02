@@ -752,13 +752,80 @@ as plain strings. Component schemas of DTOs that forbid unknown fields set
 </section>
 <section id="openapi-security-schemes-of-the-jwt-backends">
 <h2>OpenAPI security schemes of the JWT backends<a class="headerlink" href="#openapi-security-schemes-of-the-jwt-backends" title="Link to this heading">¶</a></h2>
-<p><a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTCookieAuth" title="litestar.security.jwt.JWTCookieAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code></a> and
-<a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.OAuth2PasswordBearerAuth" title="litestar.security.jwt.OAuth2PasswordBearerAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">OAuth2PasswordBearerAuth</span></code></a> document the cookie with a second
-<code class="docutils literal notranslate"><span class="pre">apiKey</span></code> security scheme, named after <code class="docutils literal notranslate"><span class="pre">openapi_security_scheme_name</span></code> followed by
-<code class="docutils literal notranslate"><span class="pre">Cookie</span></code>, and add a security requirement for it next to the existing one. With an
-<code class="docutils literal notranslate"><span class="pre">auth_header</span></code> other than <code class="docutils literal notranslate"><span class="pre">Authorization</span></code>, <a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTAuth" title="litestar.security.jwt.JWTAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTAuth</span></code></a> and
-<a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTCookieAuth" title="litestar.security.jwt.JWTCookieAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code></a> document the header as an <code class="docutils literal notranslate"><span class="pre">apiKey</span></code> scheme.
-Clients generated from the document may need to be regenerated.</p>
+<p>The security schemes of <a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTAuth" title="litestar.security.jwt.JWTAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTAuth</span></code></a>,
+<a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTCookieAuth" title="litestar.security.jwt.JWTCookieAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code></a> and
+<a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.OAuth2PasswordBearerAuth" title="litestar.security.jwt.OAuth2PasswordBearerAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">OAuth2PasswordBearerAuth</span></code></a> did not validate against the
+OpenAPI specification in 2.x, because they carried fields their type does not allow. These
+fields are gone: <code class="docutils literal notranslate"><span class="pre">name</span></code> from the <code class="docutils literal notranslate"><span class="pre">http</span></code> schemes, <code class="docutils literal notranslate"><span class="pre">in</span></code> from the scheme of
+<code class="docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code>, and <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">in</span></code>, <code class="docutils literal notranslate"><span class="pre">scheme</span></code> and <code class="docutils literal notranslate"><span class="pre">bearerFormat</span></code> from the <code class="docutils literal notranslate"><span class="pre">oauth2</span></code>
+scheme, whose password flow now always has <code class="docutils literal notranslate"><span class="pre">scopes</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code> and <code class="docutils literal notranslate"><span class="pre">OAuth2PasswordBearerAuth</span></code> accept the token in a header or in a
+cookie, and document the cookie with a second <code class="docutils literal notranslate"><span class="pre">apiKey</span></code> scheme, named after
+<code class="docutils literal notranslate"><span class="pre">openapi_security_scheme_name</span></code> followed by <code class="docutils literal notranslate"><span class="pre">Cookie</span></code>. The document lists a security
+requirement for each, so either is accepted. For <code class="docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code> with its defaults:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">2.x</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;components&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="3"><span class="w">    </span><span class="nt">&quot;securitySchemes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="4"><span class="w">      </span><span class="nt">&quot;BearerToken&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="5"><span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http&quot;</span><span class="p">,</span>
+</span><span data-line="6"><span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JWT cookie-based authentication and authorization.&quot;</span><span class="p">,</span>
+</span><span data-line="7"><span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;token&quot;</span><span class="p">,</span>
+</span><span data-line="8"><span class="w">        </span><span class="nt">&quot;in&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cookie&quot;</span><span class="p">,</span>
+</span><span data-line="9"><span class="w">        </span><span class="nt">&quot;scheme&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Bearer&quot;</span><span class="p">,</span>
+</span><span data-line="10"><span class="w">        </span><span class="nt">&quot;bearerFormat&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JWT&quot;</span>
+</span><span data-line="11"><span class="w">      </span><span class="p">}</span>
+</span><span data-line="12"><span class="w">    </span><span class="p">}</span>
+</span><span data-line="13"><span class="w">  </span><span class="p">},</span>
+</span><span data-line="14"><span class="w">  </span><span class="nt">&quot;security&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;BearerToken&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}]</span>
+</span><span data-line="15"><span class="p">}</span>
+</span></pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">3.0</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;components&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="3"><span class="w">    </span><span class="nt">&quot;securitySchemes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="4"><span class="w">      </span><span class="nt">&quot;BearerToken&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="5"><span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http&quot;</span><span class="p">,</span>
+</span><span data-line="6"><span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JWT cookie-based authentication and authorization.&quot;</span><span class="p">,</span>
+</span><span data-line="7"><span class="w">        </span><span class="nt">&quot;scheme&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Bearer&quot;</span><span class="p">,</span>
+</span><span data-line="8"><span class="w">        </span><span class="nt">&quot;bearerFormat&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JWT&quot;</span>
+</span><span data-line="9"><span class="w">      </span><span class="p">},</span>
+</span><span data-line="10"><span class="w">      </span><span class="nt">&quot;BearerTokenCookie&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="11"><span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;apiKey&quot;</span><span class="p">,</span>
+</span><span data-line="12"><span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JWT cookie-based authentication and authorization.&quot;</span><span class="p">,</span>
+</span><span data-line="13"><span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;token&quot;</span><span class="p">,</span>
+</span><span data-line="14"><span class="w">        </span><span class="nt">&quot;in&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cookie&quot;</span>
+</span><span data-line="15"><span class="w">      </span><span class="p">}</span>
+</span><span data-line="16"><span class="w">    </span><span class="p">}</span>
+</span><span data-line="17"><span class="w">  </span><span class="p">},</span>
+</span><span data-line="18"><span class="w">  </span><span class="nt">&quot;security&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;BearerToken&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;BearerTokenCookie&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}]</span>
+</span><span data-line="19"><span class="p">}</span>
+</span></pre></div>
+</div>
+</div>
+<p>What to check when migrating:</p>
+<ul class="simple">
+<li><p>Clients generated from the document may need to be regenerated.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">security</span></code> set on a route handler, controller or router replaces the requirements of
+the application. Where it repeats the requirement of the backend, e.g.
+<code class="docutils literal notranslate"><span class="pre">security=[{&quot;BearerToken&quot;:</span> <span class="pre">[]}]</span></code>, the cookie is no longer documented for those routes.
+Use <code class="docutils literal notranslate"><span class="pre">security=jwt_cookie_auth.security_requirements</span></code> to list both.</p></li>
+<li><p>A component named like the cookie scheme, e.g. <code class="docutils literal notranslate"><span class="pre">BearerTokenCookie</span></code>, now clashes with it.</p></li>
+<li><p>A subclass of <a class="reference internal" href="../reference/security/index.html#litestar.security.AbstractSecurityConfig" title="litestar.security.AbstractSecurityConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AbstractSecurityConfig</span></code></a> that accepts several
+credentials can return a requirement for each from the new <code class="docutils literal notranslate"><span class="pre">security_requirements</span></code>
+property. It defaults to the single <code class="docutils literal notranslate"><span class="pre">security_requirement</span></code>.</p></li>
+<li><p>With an <code class="docutils literal notranslate"><span class="pre">auth_header</span></code> other than <code class="docutils literal notranslate"><span class="pre">Authorization</span></code>, <code class="docutils literal notranslate"><span class="pre">JWTAuth</span></code> and <code class="docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code>
+document that header with an <code class="docutils literal notranslate"><span class="pre">apiKey</span></code> scheme instead of the <code class="docutils literal notranslate"><span class="pre">http</span></code> Bearer scheme, which
+implies the <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> header. The value of the header is unchanged: it is still
+<code class="docutils literal notranslate"><span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>, as the description of the scheme says.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OAuth2PasswordBearerAuth</span></code> documents an <code class="docutils literal notranslate"><span class="pre">oauth2</span></code> scheme whatever its <code class="docutils literal notranslate"><span class="pre">auth_header</span></code>.
+OpenAPI cannot name another header for it, so with a custom <code class="docutils literal notranslate"><span class="pre">auth_header</span></code> the document
+does not tell clients which header to use.</p></li>
+</ul>
 </section>
 <section id="deprecated-app-parameter-for-response-to-asgi-response-has-been-removed">
 <h2>Deprecated <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter for <code class="docutils literal notranslate"><span class="pre">Response.to_asgi_response</span></code> has been removed<a class="headerlink" href="#deprecated-app-parameter-for-response-to-asgi-response-has-been-removed" title="Link to this heading">¶</a></h2>
@@ -1007,8 +1074,10 @@ callable as its only argument and returns another ASGI callable:</p>
 <h2>Built-in middleware migrated to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink" href="#built-in-middleware-migrated-to-asgimiddleware" title="Link to this heading">¶</a></h2>
 <p>Litestar’s built-in middleware are being moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code> and
 <code class="docutils literal notranslate"><span class="pre">MiddlewareProtocol</span></code> bases onto <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>.
-<code class="docutils literal notranslate"><span class="pre">CORSMiddleware</span></code>, <code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> and <code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code> have made this
-move. <code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> and <code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code> have also been moved into
+<code class="docutils literal notranslate"><span class="pre">CORSMiddleware</span></code>, <code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code>, <code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CompressionMiddleware</span></code>, <code class="docutils literal notranslate"><span class="pre">AllowedHostsMiddleware</span></code>, <code class="docutils literal notranslate"><span class="pre">RateLimitMiddleware</span></code>,
+<code class="docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code> and <code class="docutils literal notranslate"><span class="pre">SessionMiddleware</span></code> have made this move.
+<code class="docutils literal notranslate"><span class="pre">ResponseCacheMiddleware</span></code> and <code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code> have also been moved into
 <code class="docutils literal notranslate"><span class="pre">litestar.middleware._internal</span></code>, removing them from the public API; for CSRF this
 includes the <code class="docutils literal notranslate"><span class="pre">litestar.middleware.csrf</span></code> module and its <code class="docutils literal notranslate"><span class="pre">generate_csrf_token</span></code> /
 <code class="docutils literal notranslate"><span class="pre">generate_csrf_hash</span></code> helpers.</p>
@@ -1017,13 +1086,31 @@ CSRF, via a <code class="docutils literal notranslate"><span class="pre">from_co
 configure them - for CORS, via
 <a class="reference internal" href="../reference/config.html#litestar.config.cors.CORSConfig" title="litestar.config.cors.CORSConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CORSConfig</span></code></a>, for response caching, via
 <a class="reference internal" href="../reference/config.html#litestar.config.response_cache.ResponseCacheConfig" title="litestar.config.response_cache.ResponseCacheConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResponseCacheConfig</span></code></a> and the handler-level
-<code class="docutils literal notranslate"><span class="pre">cache</span></code> argument, and for CSRF, via <a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig" title="litestar.config.csrf.CSRFConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CSRFConfig</span></code></a> - are
-unaffected, with one exception: <a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig.exclude" title="litestar.config.csrf.CSRFConfig.exclude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude</span></code></a>
-patterns are now matched against the <strong>handler’s path template</strong>
-(e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) at startup, instead of the request path
-(e.g. <code class="docutils literal notranslate"><span class="pre">/user/1</span></code>) at runtime. Patterns targeting literal paths keep working; patterns
-written to match expanded path parameters must be rewritten against the template.</p>
-<p>Code that composed one of them directly into an ASGI stack must drop the <code class="docutils literal notranslate"><span class="pre">app</span></code>
+<code class="docutils literal notranslate"><span class="pre">cache</span></code> argument, for CSRF, via <a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig" title="litestar.config.csrf.CSRFConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CSRFConfig</span></code></a>, for
+compression, via <a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig" title="litestar.config.compression.CompressionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompressionConfig</span></code></a>, and for
+allowed hosts, via <a class="reference internal" href="../reference/config.html#litestar.config.allowed_hosts.AllowedHostsConfig" title="litestar.config.allowed_hosts.AllowedHostsConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AllowedHostsConfig</span></code></a> - are
+unaffected. Their <code class="docutils literal notranslate"><span class="pre">exclude</span></code> patterns are still matched against the request path;
+<code class="docutils literal notranslate"><span class="pre">CSRFConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">CompressionConfig</span></code> and <code class="docutils literal notranslate"><span class="pre">AllowedHostsConfig</span></code> additionally accept
+<code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code>, which is matched against the handler’s path (e.g.
+<code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) at startup,
+as described in <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware.exclude_path_pattern" title="litestar.middleware.ASGIMiddleware.exclude_path_pattern"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">CompressionMiddleware</span></code> keeps its <code class="docutils literal notranslate"><span class="pre">CompressionConfig</span></code>-based constructor (minus the
+<code class="docutils literal notranslate"><span class="pre">app</span></code> argument), since the config remains part of the public <code class="docutils literal notranslate"><span class="pre">CompressionFacade</span></code>
+protocol, which is unchanged. Subclasses set via
+<a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig.middleware_class" title="litestar.config.compression.CompressionConfig.middleware_class"><code class="xref py py-attr docutils literal notranslate"><span class="pre">middleware_class</span></code></a> must rename
+<code class="docutils literal notranslate"><span class="pre">__call__</span></code> to <code class="docutils literal notranslate"><span class="pre">handle</span></code>, which receives the next ASGI app as an additional
+<code class="docutils literal notranslate"><span class="pre">next_app</span></code> argument in place of <code class="docutils literal notranslate"><span class="pre">self.app</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SessionMiddleware</span></code> keeps its backend-based constructor (minus the <code class="docutils literal notranslate"><span class="pre">app</span></code> argument),
+since the session backends remain a public extension point that receives the
+configuration unchanged. The <code class="docutils literal notranslate"><span class="pre">middleware</span></code> property of the session configurations now
+returns a <code class="docutils literal notranslate"><span class="pre">SessionMiddleware</span></code> instance instead of a <code class="docutils literal notranslate"><span class="pre">DefineMiddleware</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">middleware=[session_config.middleware]</span></code> keeps working, while code reaching into
+<code class="docutils literal notranslate"><span class="pre">session_config.middleware.kwargs[&quot;backend&quot;]</span></code> must use
+<code class="docutils literal notranslate"><span class="pre">session_config.middleware.backend</span></code> instead. The <code class="docutils literal notranslate"><span class="pre">exclude</span></code> patterns of the session
+configurations are still matched against the request path; the new
+<code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code> option matches against the handler’s path (e.g.
+<code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) at startup.</p>
+<p>Code that composed one of the others directly into an ASGI stack must drop the <code class="docutils literal notranslate"><span class="pre">app</span></code>
 argument, pass the settings as keyword arguments rather than a configuration object, and
 apply the instance to the next ASGI app:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
@@ -1049,6 +1136,16 @@ instance, a middleware stack can no longer be introspected by walking the <code 
 attribute of each layer.</p>
 <p>Subclasses must also rename <code class="docutils literal notranslate"><span class="pre">__call__</span></code> to <code class="docutils literal notranslate"><span class="pre">handle</span></code>, which receives the next ASGI app
 as an additional <code class="docutils literal notranslate"><span class="pre">next_app</span></code> argument in place of <code class="docutils literal notranslate"><span class="pre">self.app</span></code>.</p>
+<p>For rate limiting and Prometheus metrics,
+<a class="reference internal" href="../reference/middleware/rate_limit.html#litestar.middleware.rate_limit.RateLimitMiddleware" title="litestar.middleware.rate_limit.RateLimitMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">RateLimitMiddleware</span></code></a> and
+<a class="reference internal" href="../reference/plugins/prometheus.html#litestar.plugins.prometheus.PrometheusMiddleware" title="litestar.plugins.prometheus.PrometheusMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code></a> are now directly
+constructible, making the <a class="reference internal" href="../reference/middleware/rate_limit.html#litestar.middleware.rate_limit.RateLimitConfig" title="litestar.middleware.rate_limit.RateLimitConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">RateLimitConfig</span></code></a> and
+<a class="reference internal" href="../reference/plugins/prometheus.html#litestar.plugins.prometheus.PrometheusConfig" title="litestar.plugins.prometheus.PrometheusConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrometheusConfig</span></code></a> objects obsolete: their
+<code class="docutils literal notranslate"><span class="pre">middleware</span></code> properties are deprecated and will be removed in <code class="docutils literal notranslate"><span class="pre">4.0</span></code>. Pass a
+configured middleware instance to the middleware list instead, e.g.
+<code class="docutils literal notranslate"><span class="pre">middleware=[RateLimitMiddleware(rate_limit=(&quot;minute&quot;,</span> <span class="pre">10))]</span></code>. The <code class="docutils literal notranslate"><span class="pre">exclude</span></code>
+patterns are still matched against the request path; the new <code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code>
+argument matches against the handler’s path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) at startup.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../usage/middleware/creating-middleware.html#asgi-middleware-migration"><span class="std std-ref">Migrating from MiddlewareProtocol / AbstractMiddleware</span></a></p>
@@ -1096,8 +1193,8 @@ and <a class="reference external" href="https://github.com/ewels/rich-click">ric
 Invoking it without the extra raises a
 <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.MissingDependencyException" title="litestar.exceptions.MissingDependencyException"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingDependencyException</span></code></a>
 naming the extra to install:</p>
-<div class="literal-block-wrapper docutils container" id="id2">
-<div class="code-block-caption"><span class="caption-text">Install the CLI</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">Install the CLI</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;litestar[cli]&#39;</span>
 </span></pre></div>
 </div>
@@ -1113,8 +1210,8 @@ than by default.</p>
 <p>Importing anything from <a class="reference internal" href="../reference/testing.html#module-litestar.testing" title="litestar.testing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">litestar.testing</span></code></a> without the extra installed raises a
 <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.MissingDependencyException" title="litestar.exceptions.MissingDependencyException"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingDependencyException</span></code></a>
 naming the extra to install:</p>
-<div class="literal-block-wrapper docutils container" id="id3">
-<div class="code-block-caption"><span class="caption-text">Install the testing extra</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">Install the testing extra</span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;litestar[testing]&#39;</span>
 </span></pre></div>
 </div>

@@ -449,6 +449,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#3.0.0">3.0.0</a><ul>
 <li><a class="reference internal" href="#3.0.0-feature">Features</a></li>
 <li><a class="reference internal" href="#3.0.0-bugfix">Bugfixes</a></li>
+<li><a class="reference internal" href="#3.0.0-misc">Other changes</a></li>
 </ul>
 </li>
 </ul>
@@ -620,6 +621,68 @@ longer changes the component.</p></li>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5237">https://github.com/litestar-org/litestar/pull/5237</a></span></p>
 </div>
 </dd>
+<dt>Layer parameters as a sequence<a class="headerlink reference internal" href="#3.0.0-layer parameters as a sequence" id="3.0.0-layer parameters as a sequence">#</a></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> on the application, routers, controllers, and route handlers can
+now be declared as a sequence, e.g.
+<code class="docutils literal notranslate"><span class="pre">parameters=[QueryParameter(name=&quot;limit&quot;,</span> <span class="pre">annotation=int,</span> <span class="pre">gt=0)]</span></code>.</p>
+<p>Compared to the old declaration, using the mapping’s key to refer to both the
+name of the parameter on the request, and to determine if any handler on the
+layer refers to the same layer parameter via the handler’s function parameter
+name, the sequence declaration only matches via one canonical name: That
+explicit passed to the parameter.</p>
+<p>As a consequence:</p>
+<ul class="simple">
+<li><p>A parameter declared in a handler or dependency provider will match a
+parameter with the same <code class="docutils literal notranslate"><span class="pre">name</span></code>, either by explicitly declaring a <code class="docutils literal notranslate"><span class="pre">name</span></code>
+argument, or by using a marker on a function parameter with the same name.
+For a layer parameter <code class="docutils literal notranslate"><span class="pre">QueryParameter(name=&quot;limit&quot;;</span> <span class="pre">annotation=int,</span> <span class="pre">gt=0)</span></code>,
+both of these will match it: <code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromQuery[int]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">page_size:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(name=&quot;limit&quot;)]</span></code></p></li>
+<li><p>A matching parameter declared in a handler or dependency provider will
+override a layer parameter if it defines any constraints itself</p></li>
+</ul>
+<p>That is to say, layer parameters defined in the new way now behave the same as
+any other parameter declaration in Litestar, with the declaration on the lowest
+layer always overriding that of layers above it.</p>
+<p>Declaring layer parameters as a mapping is deprecated in 3.0, and will be
+removed in 4.0.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/routing/parameters.html#layered-parameters"><span class="std std-ref">Layered Parameters</span></a></p>
+</div>
+<p>References: </p>
+</div>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">MemoryStore</span></code>: Add <code class="docutils literal notranslate"><span class="pre">max_size</span></code> and <code class="docutils literal notranslate"><span class="pre">max_entries</span></code><a class="headerlink reference internal" href="#3.0.0-memorystore" id="3.0.0-memorystore">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/stores/memory.html#litestar.stores.memory.MemoryStore" title="litestar.stores.memory.MemoryStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryStore</span></code></a> can be limited with the new
+<code class="docutils literal notranslate"><span class="pre">max_size</span></code> (total size of the keys and values in bytes) and <code class="docutils literal notranslate"><span class="pre">max_entries</span></code>
+parameters; when a limit is exceeded, the oldest values are deleted. No limit is
+applied by default.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5280">https://github.com/litestar-org/litestar/pull/5280</a></span></p>
+</div>
+</dd>
+<dt>Add option to run the ASGI lifespan protocol for <code class="docutils literal notranslate"><span class="pre">asgi</span></code> handlers<a class="headerlink reference internal" href="#3.0.0-add option to run the asgi lifespan protocol for" id="3.0.0-add option to run the asgi lifespan protocol for">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add a flag <code class="docutils literal notranslate"><span class="pre">lifespan</span></code> to <a class="reference internal" href="../reference/handlers.html#litestar.handlers.asgi" title="litestar.handlers.asgi"><code class="xref py py-func docutils literal notranslate"><span class="pre">asgi()</span></code></a>, defaulting to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>. When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, the ASGI lifespan protocol will be ran for the
+handler, after the host app’s <code class="docutils literal notranslate"><span class="pre">on_startup</span></code> hooks.</p>
+<p>References: </p>
+</div>
+</dd>
+<dt>Add <code class="docutils literal notranslate"><span class="pre">copy_state</span></code> option to ASGI route handlers<a class="headerlink reference internal" href="#3.0.0-add" id="3.0.0-add">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add a <code class="docutils literal notranslate"><span class="pre">copy_state</span></code> flag to <a class="reference internal" href="../reference/handlers.html#litestar.handlers.asgi" title="litestar.handlers.asgi"><code class="xref py py-func docutils literal notranslate"><span class="pre">asgi()</span></code></a>, defaulting to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>. It works similar to <code class="docutils literal notranslate"><span class="pre">copy_scope</span></code>, and, if set, the mounted
+application will receive a shallow copy of <code class="docutils literal notranslate"><span class="pre">scope[&quot;state&quot;]</span></code>, so values it sets
+there are not seen by the outer application.</p>
+<p>References: </p>
+</div>
+</dd>
+<dt>Add <code class="docutils literal notranslate"><span class="pre">documentation_only</span></code> to parameter declarations<a class="headerlink reference internal" href="#3.0.0-add" id="3.0.0-add">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add <a class="reference internal" href="../reference/params.html#litestar.params.ParameterKwarg.documentation_only" title="litestar.params.ParameterKwarg.documentation_only"><code class="xref py py-attr docutils literal notranslate"><span class="pre">documentation_only</span></code></a>. If set, the
+constraints of a parameter are included in the OpenAPI schema, but not applied
+to the value of a request.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5247">https://github.com/litestar-org/litestar/pull/5247</a></span></p>
+</div>
+</dd>
 <dt>Deprecate request parameters <code class="docutils literal notranslate"><span class="pre">Headers</span></code>, <code class="docutils literal notranslate"><span class="pre">QueryParams</span></code>, <code class="docutils literal notranslate"><span class="pre">RequestCookies</span></code> and <code class="docutils literal notranslate"><span class="pre">Scope</span></code><a class="headerlink reference internal" href="#3.0.0-deprecate request parameters" id="3.0.0-deprecate request parameters">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Deprecate
 <a class="reference internal" href="../reference/datastructures/index.html#litestar.datastructures.Headers" title="litestar.datastructures.Headers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Headers</span></code></a>, <a class="reference internal" href="../reference/params.html#litestar.params.QueryParams" title="litestar.params.QueryParams"><code class="xref py py-data docutils literal notranslate"><span class="pre">QueryParams</span></code></a>,
@@ -627,7 +690,7 @@ longer changes the component.</p></li>
 request parameters.</p>
 <p><a class="reference internal" href="../reference/connection.html#litestar.connection.ASGIConnection" title="litestar.connection.ASGIConnection"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIConnection</span></code></a>‘s <code class="docutils literal notranslate"><span class="pre">headers</span></code>, <code class="docutils literal notranslate"><span class="pre">query_params</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cookies</span></code>, or <code class="docutils literal notranslate"><span class="pre">scope</span></code> attributes should be used instead.</p>
-<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/TBD">https://github.com/litestar-org/litestar/pull/TBD</a></span></p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5238">https://github.com/litestar-org/litestar/pull/5238</a></span></p>
 </div>
 </dd>
 <dt>Drop reserved keyword arguments in handlers and DI<a class="headerlink reference internal" href="#3.0.0-drop reserved keyword arguments in handlers and di" id="3.0.0-drop reserved keyword arguments in handlers and di">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
@@ -803,6 +866,105 @@ parameters must now be explicitly marked (e.g. with
 <p>References: </p>
 </div>
 </dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">SessionMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/middleware/session/base.html#litestar.middleware.session.base.SessionMiddleware" title="litestar.middleware.session.base.SessionMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">SessionMiddleware</span></code></a> has been moved from the
+legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code> base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>,
+as part of migrating all built-in middleware off the legacy bases.</p>
+<p>The middleware still takes a session backend, which keeps receiving its
+configuration unchanged, but no longer wraps an <code class="docutils literal notranslate"><span class="pre">app</span></code>. The <code class="docutils literal notranslate"><span class="pre">middleware</span></code>
+property of <a class="reference internal" href="../reference/middleware/session/server_side.html#litestar.middleware.session.server_side.ServerSideSessionConfig" title="litestar.middleware.session.server_side.ServerSideSessionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSideSessionConfig</span></code></a>
+and <a class="reference internal" href="../reference/middleware/session/client_side.html#litestar.middleware.session.client_side.CookieBackendConfig" title="litestar.middleware.session.client_side.CookieBackendConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CookieBackendConfig</span></code></a> now returns
+a <code class="docutils literal notranslate"><span class="pre">SessionMiddleware</span></code> instance instead of a <code class="docutils literal notranslate"><span class="pre">DefineMiddleware</span></code> wrapping it, so
+applications using <code class="docutils literal notranslate"><span class="pre">middleware=[session_config.middleware]</span></code> are unaffected. Code
+that constructed the middleware directly, or introspected the <code class="docutils literal notranslate"><span class="pre">DefineMiddleware</span></code>,
+must be updated:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">middleware</span> <span class="o">=</span> <span class="n">SessionMiddleware</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">next_app</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">backend</span> <span class="o">=</span> <span class="n">session_config</span><span class="o">.</span><span class="n">middleware</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;backend&quot;</span><span class="p">]</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="c1"># after</span>
+</span><span data-line="6"><span class="n">middleware</span> <span class="o">=</span> <span class="n">SessionMiddleware</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">asgi_app</span> <span class="o">=</span> <span class="n">middleware</span><span class="p">(</span><span class="n">next_app</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">backend</span> <span class="o">=</span> <span class="n">session_config</span><span class="o">.</span><span class="n">middleware</span><span class="o">.</span><span class="n">backend</span>
+</span></pre></div>
+</div>
+<p>The new <code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code> option of the session configurations matches
+against the handler’s path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>); handlers excluded this
+way, or via <code class="docutils literal notranslate"><span class="pre">exclude_opt_key</span></code>, bypass the middleware entirely at startup rather
+than per request.</p>
+<p>Since <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware.__call__</span></code> returns a closure rather than the middleware
+instance, a middleware stack can no longer be introspected by walking the <code class="docutils literal notranslate"><span class="pre">.app</span></code>
+attribute of each layer.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/middleware/creating-middleware.html#asgi-middleware-migration"><span class="std std-ref">Migrating from MiddlewareProtocol / AbstractMiddleware</span></a></p>
+</div>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5060">https://github.com/litestar-org/litestar/pull/5060</a></span></p>
+</div>
+</dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code>
+base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all
+built-in middleware off the legacy bases.</p>
+<p>Since the middleware is now directly constructible, the
+<a class="reference internal" href="../reference/plugins/prometheus.html#litestar.plugins.prometheus.PrometheusConfig" title="litestar.plugins.prometheus.PrometheusConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrometheusConfig</span></code></a> configuration object is
+obsolete and its <code class="docutils literal notranslate"><span class="pre">middleware</span></code> property is deprecated; it will be removed in
+<code class="docutils literal notranslate"><span class="pre">4.0</span></code>. Pass a configured <code class="docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code> instance to the middleware
+list instead:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">config</span> <span class="o">=</span> <span class="n">PrometheusConfig</span><span class="p">(</span><span class="n">app_name</span><span class="o">=</span><span class="s2">&quot;my-app&quot;</span><span class="p">,</span> <span class="n">group_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">middleware</span><span class="p">])</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="c1"># after</span>
+</span><span data-line="6"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span>
+</span><span data-line="7">    <span class="o">...</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">PrometheusMiddleware</span><span class="p">(</span><span class="n">app_name</span><span class="o">=</span><span class="s2">&quot;my-app&quot;</span><span class="p">,</span> <span class="n">group_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)],</span>
+</span><span data-line="9"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Subclasses of <code class="docutils literal notranslate"><span class="pre">PrometheusMiddleware</span></code> must rename <code class="docutils literal notranslate"><span class="pre">__call__</span></code> to <code class="docutils literal notranslate"><span class="pre">handle</span></code>,
+which receives the next ASGI app as an additional <code class="docutils literal notranslate"><span class="pre">next_app</span></code> argument in place
+of <code class="docutils literal notranslate"><span class="pre">self.app</span></code>, and read settings from the corresponding instance attributes
+instead of the removed private <code class="docutils literal notranslate"><span class="pre">self._config</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">exclude</span></code> patterns are still matched against the request path. The new
+<code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code> argument matches against the handler’s path (e.g.
+<code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) instead; handlers excluded this way, or via
+<code class="docutils literal notranslate"><span class="pre">exclude_opt_key</span></code>, bypass the middleware entirely at startup rather than per
+request.</p>
+<p>Mounted ASGI apps stay wrapped regardless of the configured <code class="docutils literal notranslate"><span class="pre">scopes</span></code>, with
+their connections filtered by scope type at runtime, so restricting the
+middleware to e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;websocket&quot;}</span></code> also holds for connections through mounts.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5006">https://github.com/litestar-org/litestar/pull/5006</a></span></p>
+</div>
+</dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">RateLimitMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">RateLimitMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code>
+base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all
+built-in middleware off the legacy bases.</p>
+<p>Since the middleware is now directly constructible, the
+<a class="reference internal" href="../reference/middleware/rate_limit.html#litestar.middleware.rate_limit.RateLimitConfig" title="litestar.middleware.rate_limit.RateLimitConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">RateLimitConfig</span></code></a> configuration object is
+obsolete and its <code class="docutils literal notranslate"><span class="pre">middleware</span></code> property is deprecated; it will be removed in
+<code class="docutils literal notranslate"><span class="pre">4.0</span></code>. Pass a configured <code class="docutils literal notranslate"><span class="pre">RateLimitMiddleware</span></code> instance to the middleware
+list instead:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">config</span> <span class="o">=</span> <span class="n">RateLimitConfig</span><span class="p">(</span><span class="n">rate_limit</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;minute&quot;</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;/schema&quot;</span><span class="p">])</span>
+</span><span data-line="3"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">middleware</span><span class="p">])</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="c1"># after</span>
+</span><span data-line="6"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span>
+</span><span data-line="7">    <span class="o">...</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">RateLimitMiddleware</span><span class="p">(</span><span class="n">rate_limit</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;minute&quot;</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;/schema&quot;</span><span class="p">])],</span>
+</span><span data-line="9"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">exclude</span></code> patterns are still matched against the request path. The new
+<code class="docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code> argument matches against the handler’s path (e.g.
+<code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) instead; handlers excluded this way, or via
+<code class="docutils literal notranslate"><span class="pre">exclude_opt_key</span></code>, bypass the middleware entirely at startup rather than per
+request.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5005">https://github.com/litestar-org/litestar/pull/5005</a></span></p>
+</div>
+</dd>
 <dt>Add support for <code class="docutils literal notranslate"><span class="pre">leeway</span></code> parameter in JWT security backends<a class="headerlink reference internal" href="#3.0.0-add support for" id="3.0.0-add support for">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>Add support for <code class="docutils literal notranslate"><span class="pre">leeway</span></code> parameter in JWT security backends, which allows set
 a number of potential seconds as a clock error for expired tokens.</p>
@@ -826,6 +988,68 @@ plugin, such as <code class="docutils literal notranslate"><span class="pre">Sca
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4977">https://github.com/litestar-org/litestar/pull/4977</a></span></p>
 </div>
 </dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">AllowedHostsMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">AllowedHostsMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code>
+base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all
+built-in middleware off the legacy bases.</p>
+<p>Applications that configure allowed hosts through
+<a class="reference internal" href="../reference/config.html#litestar.config.allowed_hosts.AllowedHostsConfig" title="litestar.config.allowed_hosts.AllowedHostsConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AllowedHostsConfig</span></code></a> or the
+<code class="docutils literal notranslate"><span class="pre">allowed_hosts</span></code> argument are unaffected, since Litestar constructs the
+middleware itself. The constructor takes keyword arguments now instead of an
+<code class="docutils literal notranslate"><span class="pre">app</span></code> and an <code class="docutils literal notranslate"><span class="pre">AllowedHostsConfig</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">middleware</span> <span class="o">=</span> <span class="n">AllowedHostsMiddleware</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">next_app</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="c1"># after</span>
+</span><span data-line="5"><span class="n">middleware</span> <span class="o">=</span> <span class="n">AllowedHostsMiddleware</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">allowed_hosts</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">allowed_hosts</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">exclude</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">exclude_opt_key</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_opt_key</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">scopes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">scopes</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">www_redirect</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">www_redirect</span><span class="p">,</span>
+</span><span data-line="11"><span class="p">)</span>
+</span><span data-line="12"><span class="n">asgi_app</span> <span class="o">=</span> <span class="n">middleware</span><span class="p">(</span><span class="n">next_app</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="../reference/config.html#litestar.config.allowed_hosts.AllowedHostsConfig.exclude" title="litestar.config.allowed_hosts.AllowedHostsConfig.exclude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude</span></code></a> patterns are
+still matched against the request path. The new
+<a class="reference internal" href="../reference/config.html#litestar.config.allowed_hosts.AllowedHostsConfig.exclude_path_pattern" title="litestar.config.allowed_hosts.AllowedHostsConfig.exclude_path_pattern"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code></a>
+matches against the handler’s path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) instead;
+handlers excluded this way, or via <code class="docutils literal notranslate"><span class="pre">exclude_opt_key</span></code>, bypass the middleware
+entirely at startup rather than per request.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5001">https://github.com/litestar-org/litestar/pull/5001</a></span></p>
+</div>
+</dd>
+<dt>Migrate <code class="docutils literal notranslate"><span class="pre">CompressionMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">CompressionMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">AbstractMiddleware</span></code>
+base to <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all
+built-in middleware off the legacy bases.</p>
+<p>Applications that configure compression through
+<a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig" title="litestar.config.compression.CompressionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompressionConfig</span></code></a> are unaffected, since
+Litestar constructs the middleware itself. The middleware still takes the
+<code class="docutils literal notranslate"><span class="pre">CompressionConfig</span></code> - which the <code class="docutils literal notranslate"><span class="pre">CompressionFacade</span></code> protocol continues to
+receive unchanged - but no longer wraps an <code class="docutils literal notranslate"><span class="pre">app</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># before</span>
+</span><span data-line="2"><span class="n">middleware</span> <span class="o">=</span> <span class="n">CompressionMiddleware</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">next_app</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="c1"># after</span>
+</span><span data-line="5"><span class="n">middleware</span> <span class="o">=</span> <span class="n">CompressionMiddleware</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">asgi_app</span> <span class="o">=</span> <span class="n">middleware</span><span class="p">(</span><span class="n">next_app</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Subclasses set via
+<a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig.middleware_class" title="litestar.config.compression.CompressionConfig.middleware_class"><code class="xref py py-attr docutils literal notranslate"><span class="pre">middleware_class</span></code></a> must
+rename <code class="docutils literal notranslate"><span class="pre">__call__</span></code> to <code class="docutils literal notranslate"><span class="pre">handle</span></code>, which receives the next ASGI app as an
+additional <code class="docutils literal notranslate"><span class="pre">next_app</span></code> argument in place of <code class="docutils literal notranslate"><span class="pre">self.app</span></code>.</p>
+<p><a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig.exclude" title="litestar.config.compression.CompressionConfig.exclude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude</span></code></a> patterns are still
+matched against the request path. The new
+<a class="reference internal" href="../reference/config.html#litestar.config.compression.CompressionConfig.exclude_path_pattern" title="litestar.config.compression.CompressionConfig.exclude_path_pattern"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code></a>
+matches against the handler’s path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) instead;
+handlers excluded this way, or via <code class="docutils literal notranslate"><span class="pre">exclude_opt_key</span></code>, bypass the middleware
+entirely at startup rather than per request.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4999">https://github.com/litestar-org/litestar/pull/4999</a></span></p>
+</div>
+</dd>
 <dt>Migrate <code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code> to <code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code><a class="headerlink reference internal" href="#3.0.0-migrate" id="3.0.0-migrate">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p><code class="docutils literal notranslate"><span class="pre">CSRFMiddleware</span></code> has been moved from the legacy <code class="docutils literal notranslate"><span class="pre">MiddlewareProtocol</span></code> base to
 <a class="reference internal" href="../reference/middleware/index.html#litestar.middleware.ASGIMiddleware" title="litestar.middleware.ASGIMiddleware"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code></a>, as part of migrating all built-in
@@ -836,16 +1060,12 @@ This removes the <code class="docutils literal notranslate"><span class="pre">li
 <a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig" title="litestar.config.csrf.CSRFConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CSRFConfig</span></code></a> are unaffected, since Litestar
 constructs the middleware itself, via a <code class="docutils literal notranslate"><span class="pre">from_config</span></code> classmethod on the
 middleware.</p>
-<p>Two behavioural changes for excluded routes:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig.exclude" title="litestar.config.csrf.CSRFConfig.exclude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude</span></code></a> patterns are now matched against
-the <strong>handler’s path template</strong> (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) at startup, instead
-of the request path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/1</span></code>) at runtime. Patterns targeting literal
-paths keep working; patterns written to match expanded path parameters must be
-rewritten against the template.</p></li>
-<li><p>Handlers excluded via <code class="docutils literal notranslate"><span class="pre">exclude</span></code> or <code class="docutils literal notranslate"><span class="pre">exclude_from_csrf</span></code> now bypass the
-middleware entirely at startup rather than per request.</p></li>
-</ul>
+<p><a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig.exclude" title="litestar.config.csrf.CSRFConfig.exclude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude</span></code></a> patterns are still matched
+against the request path. The new
+<a class="reference internal" href="../reference/config.html#litestar.config.csrf.CSRFConfig.exclude_path_pattern" title="litestar.config.csrf.CSRFConfig.exclude_path_pattern"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exclude_path_pattern</span></code></a> matches against the
+handler’s path (e.g. <code class="docutils literal notranslate"><span class="pre">/user/{user_id:int}</span></code>) instead; handlers excluded this way,
+or via <code class="docutils literal notranslate"><span class="pre">exclude_from_csrf</span></code>, bypass the middleware entirely at startup rather
+than per request.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4009">https://github.com/litestar-org/litestar/issues/4009</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4998">https://github.com/litestar-org/litestar/pull/4998</a></span></p>
 </div>
 </dd>
@@ -1374,7 +1594,11 @@ is only added if <code class="docutils literal notranslate"><span class="pre">op
 <p>When <code class="docutils literal notranslate"><span class="pre">auth_header</span></code> is not <code class="docutils literal notranslate"><span class="pre">Authorization</span></code>, <a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTAuth" title="litestar.security.jwt.JWTAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTAuth</span></code></a> and
 <a class="reference internal" href="../reference/security/jwt.html#litestar.security.jwt.JWTCookieAuth" title="litestar.security.jwt.JWTCookieAuth"><code class="xref py py-class docutils literal notranslate"><span class="pre">JWTCookieAuth</span></code></a> document the header with an <code class="docutils literal notranslate"><span class="pre">apiKey</span></code> scheme naming that header
 instead of an <code class="docutils literal notranslate"><span class="pre">http</span></code> Bearer scheme, which implies the <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> header. Its value is still
-<code class="docutils literal notranslate"><span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>, which the description of the scheme now states.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="whats-new-3.html#openapi-security-schemes-of-the-jwt-backends"><span class="std std-ref">OpenAPI security schemes of the JWT backends</span></a></p>
+</div>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3642">https://github.com/litestar-org/litestar/issues/3642</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5240">https://github.com/litestar-org/litestar/pull/5240</a></span></p>
 </div>
 </dd>
@@ -1406,6 +1630,124 @@ as strings without a format.</p>
 are rejected. Their component schemas now set <code class="docutils literal notranslate"><span class="pre">additionalProperties</span></code> to <code class="docutils literal notranslate"><span class="pre">false</span></code>,
 like those of the models they are generated from.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5237">https://github.com/litestar-org/litestar/pull/5237</a></span></p>
+</div>
+</dd>
+<dt>Channels: Redis backends use <code class="docutils literal notranslate"><span class="pre">key_prefix</span></code> and the exact channel name<a class="headerlink reference internal" href="#3.0.0-channels: redis backends use" id="3.0.0-channels: redis backends use">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/channels/backends/redis.html#litestar.channels.backends.redis.RedisChannelsStreamBackend" title="litestar.channels.backends.redis.RedisChannelsStreamBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisChannelsStreamBackend</span></code></a> upper-cased
+channel names to build its stream keys, so channels whose names differed only by
+case shared one stream and one history. The stream key now contains the channel
+name as given. The key of a channel whose name is not all upper case changes:
+for such channels, instances running an earlier version do not exchange events
+with upgraded ones, and the history stored before the upgrade is not returned.</p>
+<p><a class="reference internal" href="../reference/channels/backends/redis.html#litestar.channels.backends.redis.RedisChannelsPubSubBackend" title="litestar.channels.backends.redis.RedisChannelsPubSubBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisChannelsPubSubBackend</span></code></a> ignored
+<code class="docutils literal notranslate"><span class="pre">key_prefix</span></code> and always used the channel name as the Redis channel, so
+applications with different prefixes on the same Redis received each other’s
+events. <code class="docutils literal notranslate"><span class="pre">key_prefix</span></code> now defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>, which keeps using the channel
+name; if a prefix is given, the Redis channel is <code class="docutils literal notranslate"><span class="pre">&lt;key_prefix&gt;_&lt;channel&gt;</span></code>.
+Applications that already pass <code class="docutils literal notranslate"><span class="pre">key_prefix</span></code> to this backend therefore change
+Redis channel: they no longer exchange events with instances running an earlier
+version or with other clients using the channel name. Remove the argument to
+keep the previous behaviour.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5288">https://github.com/litestar-org/litestar/pull/5288</a></span></p>
+</div>
+</dd>
+<dt>Channels: Apply concurrent subscription changes together in the psycopg backend<a class="headerlink reference internal" href="#3.0.0-channels: apply concurrent subscription changes together in the psycopg backend" id="3.0.0-channels: apply concurrent subscription changes together in the psycopg backend">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/channels/backends/psycopg.html#litestar.channels.backends.psycopg.PsycoPgChannelsBackend" title="litestar.channels.backends.psycopg.PsycoPgChannelsBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">PsycoPgChannelsBackend</span></code></a> stopped and
+restarted its listener for every <code class="docutils literal notranslate"><span class="pre">LISTEN</span></code> and <code class="docutils literal notranslate"><span class="pre">UNLISTEN</span></code>, one at a time,
+each waiting up to 0.1 seconds. With many clients subscribing to and
+unsubscribing from channels at the same time, a subscription could wait for
+seconds. The listener now applies all pending changes together between two
+polls, so a change waits for the current poll and the changes applied with it
+instead of one poll for each change requested before it.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5287">https://github.com/litestar-org/litestar/pull/5287</a></span></p>
+</div>
+</dd>
+<dt>Channels: Skip events that cannot be sent as text<a class="headerlink reference internal" href="#3.0.0-channels: skip events that cannot be sent as text" id="3.0.0-channels: skip events that cannot be sent as text">#</a></dt><dd><div class="changelog-change docutils container">
+<p>With <code class="docutils literal notranslate"><span class="pre">ws_send_mode=&quot;text&quot;</span></code> (the default), an event that was not valid UTF-8
+stopped the WebSocket handlers created by
+<a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> from sending any further event
+to the clients subscribed to its channel, while their connections stayed open.
+Such an event is now skipped and logged.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5286">https://github.com/litestar-org/litestar/pull/5286</a></span></p>
+</div>
+</dd>
+<dt>Channels: Reject channel names PostgreSQL would truncate<a class="headerlink reference internal" href="#3.0.0-channels: reject channel names postgresql would truncate" id="3.0.0-channels: reject channel names postgresql would truncate">#</a></dt><dd><div class="changelog-change docutils container">
+<p>PostgreSQL truncates channel names to 63 bytes. With
+<a class="reference internal" href="../reference/channels/backends/psycopg.html#litestar.channels.backends.psycopg.PsycoPgChannelsBackend" title="litestar.channels.backends.psycopg.PsycoPgChannelsBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">PsycoPgChannelsBackend</span></code></a>, an event
+published to a longer name was delivered to the subscribers of the truncated
+name, and not to its own; with
+<a class="reference internal" href="../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend" title="litestar.channels.backends.asyncpg.AsyncPgChannelsBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncPgChannelsBackend</span></code></a>, the
+subscribers of a longer name never received anything. Both backends now raise a
+<a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsException" title="litestar.channels.plugin.ChannelsException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ChannelsException</span></code></a> when subscribing or publishing
+to a channel name that is longer than 63 bytes or contains a NUL character, at
+which psycopg also cut the name. A channel passed to <code class="docutils literal notranslate"><span class="pre">channels</span></code> with such a
+name raises on startup.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5284">https://github.com/litestar-org/litestar/pull/5284</a></span></p>
+</div>
+</dd>
+<dt>Run dependencies and <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks before serving a cached response<a class="headerlink reference internal" href="#3.0.0-run dependencies and" id="3.0.0-run dependencies and">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a cached response was served before <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks,
+parameter parsing and dependencies ran, so access checks done there were
+skipped on a cache hit. The cache is now checked just before the handler is
+called, so hooks, parameter validation and dependencies run on every request.
+Responses returned before the handler is called, such as a <code class="docutils literal notranslate"><span class="pre">before_request</span></code>
+result or a dependency error, are no longer cached.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5217">https://github.com/litestar-org/litestar/pull/5217</a></span></p>
+</div>
+</dd>
+<dt>Override a layer parameter with a parameter declared in a handler / DI provider of the same name<a class="headerlink reference internal" href="#3.0.0-override a layer parameter with a parameter declared in a handler / di provider of the same name" id="3.0.0-override a layer parameter with a parameter declared in a handler / di provider of the same name">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>A handler or dependency parameter with a parameter marker, named like the key
+of a layer parameter given in a mapping, replaces it for that handler, unless
+its marker is of the layer parameter’s kind and has no arguments (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromQuery[int]</span></code>), which uses the layer’s declaration. Previously:</p>
+<p>Fix a bug that would cause overrides and merging of layer parameter to not
+always occur as expected. In particular:</p>
+<ul class="simple">
+<li><p>A marker that only set documentation field, (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(description=&quot;...&quot;)]</span></code>) was ignored in
+the OpenAPI schema, which instead only documented the layer parameter</p></li>
+<li><p>A marker of another type, and without arguments declared after a layer
+parameter received the value of the layer parameter (e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">FromHeader[int]</span></code> on a handler with
+<code class="docutils literal notranslate"><span class="pre">parameters={&quot;limit&quot;:</span> <span class="pre">QueryParameter(annotation=int)}</span></code> would make <code class="docutils literal notranslate"><span class="pre">limit</span></code>
+a query parameter)</p></li>
+<li><p>A dependency parameter with the same name as a layer parameter raised an
+exception during OpenAPI schema generation</p></li>
+</ul>
+<p>References: </p>
+</div>
+</dd>
+<dt>Limit the size of the default response cache store<a class="headerlink reference internal" href="#3.0.0-limit the size of the default response cache store" id="3.0.0-limit the size of the default response cache store">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>The <a class="reference internal" href="../reference/stores/memory.html#litestar.stores.memory.MemoryStore" title="litestar.stores.memory.MemoryStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryStore</span></code></a> created by default for the
+response cache had no size limit. Since the cache key includes the query
+string, requests with distinct query strings to a cached route made it grow
+without bound.</p>
+<p>This store is now limited to 100 MB of keys and values, and to 100,000 entries;
+once it is full, the oldest entries are deleted. A store registered explicitly,
+or created by a user-supplied
+<a class="reference internal" href="../reference/stores/registry.html#litestar.stores.registry.StoreRegistry" title="litestar.stores.registry.StoreRegistry"><code class="xref py py-class docutils literal notranslate"><span class="pre">StoreRegistry</span></code></a>, is not changed.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5280">https://github.com/litestar-org/litestar/pull/5280</a></span></p>
+</div>
+</dd>
+<dt>Don’t allow layer parameters without an associated type<a class="headerlink reference internal" href="#3.0.0-don't allow layer parameters without an associated type" id="3.0.0-don't allow layer parameters without an associated type">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug that would cause the constraints of a layer parameter, e.g.
+<code class="docutils literal notranslate"><span class="pre">parameters={&quot;limit&quot;:</span> <span class="pre">QueryParameter(gt=0)}</span></code>, to be silently ignored if no
+type information was associated with it. That is, it was declared without an
+explicit <code class="docutils literal notranslate"><span class="pre">annotation=</span></code> and did not correspond to any declared parameter in a
+handler or dependency provider.</p>
+<p>Since these cases are ambiguous (no type declared anywhere means there’s no
+type to provide in the OpenAPI schema, and no type to validate against), they
+will now raise an <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5247">https://github.com/litestar-org/litestar/pull/5247</a></span></p>
+</div>
+</dd>
+<dt>Apply the DTO of a handler to a request body declared only in a dependency provider<a class="headerlink reference internal" href="#3.0.0-apply the dto of a handler to a request body declared only in a dependency provider" id="3.0.0-apply the dto of a handler to a request body declared only in a dependency provider">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug that occurred when a request body was only declared in a dependency
+provider of a handler, with that handler setting a <code class="docutils literal notranslate"><span class="pre">dto=</span></code>. The request body
+would not be decoded by the DTO, and would receive the raw DTO data, e.g. a
+<code class="docutils literal notranslate"><span class="pre">dict</span></code>. The DTO will now always be taken into consideration, independent of
+the point the request body is declared.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5241">https://github.com/litestar-org/litestar/pull/5241</a></span></p>
 </div>
 </dd>
 <dt>Apply the constraints of a layer parameter to corresponding handler / DI parameters<a class="headerlink reference internal" href="#3.0.0-apply the constraints of a layer parameter to corresponding handler / di parameters" id="3.0.0-apply the constraints of a layer parameter to corresponding handler / di parameters">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
@@ -1441,14 +1783,6 @@ declared last, it will always win against a dependency of the same name.</p>
 <p>Fix a bug that would cause a layer parameter declared with
 <code class="docutils literal notranslate"><span class="pre">include_in_schema=False</span></code> to still be included in the OpenAPI schema, if it
 was also consumed by a handler of a dependency of that handler.</p>
-<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5227">https://github.com/litestar-org/litestar/pull/5227</a></span></p>
-</div>
-</dd>
-<dt>OpenAPI: Include a layer parameter defined next to a handler parameter of the same name that doesn’t bind it<a class="headerlink reference internal" href="#3.0.0-openapi: include a layer parameter defined next to a handler parameter of the same name that doesn't bind it" id="3.0.0-openapi: include a layer parameter defined next to a handler parameter of the same name that doesn't bind it">#</a></dt><dd><div class="changelog-change docutils container">
-<p>A handler parameter named like a layer parameter, with a marker that sets a field, is a
-parameter of its own, e.g. <code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[int,</span> <span class="pre">QueryParameter(ge=1)]</span></code> under a layer
-parameter <code class="docutils literal notranslate"><span class="pre">limit</span></code> declared with <code class="docutils literal notranslate"><span class="pre">name=&quot;page-limit&quot;</span></code>. The OpenAPI schema documents
-both. Previously, it documented only the handler parameter.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5227">https://github.com/litestar-org/litestar/pull/5227</a></span></p>
 </div>
 </dd>
@@ -1505,6 +1839,17 @@ their dependencies declare a request body.</p>
 the body would be passed as <code class="docutils literal notranslate"><span class="pre">b&quot;&quot;</span></code>, ignoring a possible default. Requests to
 a WebSocket handler with such a declaration would fail.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5227">https://github.com/litestar-org/litestar/pull/5227</a></span></p>
+</div>
+</dd>
+<dt>Fix channel subscriptions hanging after a send error or a full backlog<a class="headerlink reference internal" href="#3.0.0-fix channel subscriptions hanging after a send error or a full backlog" id="3.0.0-fix channel subscriptions hanging after a send error or a full backlog">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a channel subscription could hang forever, keeping the
+subscriber registered: after an error while sending an event (for example to a
+disconnected WebSocket client), after a <code class="docutils literal notranslate"><span class="pre">dropleft</span></code> backlog had overflowed,
+when unsubscribing or replaying history with a full <code class="docutils literal notranslate"><span class="pre">backoff</span></code> backlog, or when
+a WebSocket client stopped reading before disconnecting. The send error is now
+logged, a full backlog no longer blocks, and the WebSocket handler no longer
+waits to send queued events after the client disconnects.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5218">https://github.com/litestar-org/litestar/pull/5218</a></span></p>
 </div>
 </dd>
 <dt>Keep publishing channel messages after a backend error<a class="headerlink reference internal" href="#3.0.0-keep publishing channel messages after a backend error" id="3.0.0-keep publishing channel messages after a backend error">#</a></dt><dd><div class="changelog-change docutils container">
@@ -1752,6 +2097,37 @@ Previously, this fields was nullable and not required.</p>
 <dt>Fix KeyError when ClassVar exists on msgspec Struct<a class="headerlink reference internal" href="#3.0.0-fix keyerror when classvar exists on msgspec struct" id="3.0.0-fix keyerror when classvar exists on msgspec struct">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Fix a bug in <a class="reference internal" href="../reference/dto/msgspec_dto.html#litestar.dto.msgspec_dto.MsgspecDTO" title="litestar.dto.msgspec_dto.MsgspecDTO"><code class="xref py py-class docutils literal notranslate"><span class="pre">MsgspecDTO</span></code></a> where a KeyError was raised if a <a class="reference external" href="https://msgspec.dev/api.html#msgspec.Struct" title="(in msgspec)"><code class="xref py py-class docutils literal notranslate"><span class="pre">msgspec.Struct</span></code></a> contained a <code class="xref py py-class docutils literal notranslate"><span class="pre">ClassVar</span></code>. ClassVars are now correctly skipped when generating field definitions.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/4665">https://github.com/litestar-org/litestar/pull/4665</a></span></p>
+</div>
+</dd>
+</dl>
+</section>
+<section id="3.0.0-misc">
+<h3>Other changes<a class="headerlink" href="#3.0.0-misc" title="Link to this heading">¶</a></h3>
+<dl>
+<dt>DTO: Store DTO backends on the route handler<a class="headerlink reference internal" href="#3.0.0-dto: store dto backends on the route handler" id="3.0.0-dto: store dto backends on the route handler">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>A route handler keeps the backends of its DTOs, instead of the DTO class keeping
+them for every handler. This changes two methods that custom DTOs may override
+or call:
+<a class="reference internal" href="../reference/dto/base_dto.html#litestar.dto.base_dto.AbstractDTO.create_for_field_definition" title="litestar.dto.base_dto.AbstractDTO.create_for_field_definition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_for_field_definition()</span></code></a> returns
+the backend it builds, where it returned <code class="docutils literal notranslate"><span class="pre">None</span></code>, and
+<a class="reference internal" href="../reference/dto/base_dto.html#litestar.dto.base_dto.AbstractDTO.create_openapi_schema" title="litestar.dto.base_dto.AbstractDTO.create_openapi_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_openapi_schema()</span></code></a> takes the
+<code class="docutils literal notranslate"><span class="pre">route_handler</span></code> instead of a <code class="docutils literal notranslate"><span class="pre">handler_id</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5266">https://github.com/litestar-org/litestar/pull/5266</a></span></p>
+</div>
+</dd>
+<dt>DTO: Remove the non-codegen DTO backend<a class="headerlink reference internal" href="#3.0.0-dto: remove the non-codegen dto backend" id="3.0.0-dto: remove the non-codegen dto backend">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>DTOs always transfer data through the codegen backend, the default since
+<code class="docutils literal notranslate"><span class="pre">2.8.0</span></code>. The <code class="docutils literal notranslate"><span class="pre">DTOConfig.experimental_codegen_backend</span></code> option and the private
+<code class="docutils literal notranslate"><span class="pre">DTOCodegenBackend</span></code> class are removed.</p>
+<p>References: </p>
+</div>
+</dd>
+<dt>DTO: Identify the data a handler receives through its body marker<a class="headerlink reference internal" href="#3.0.0-dto: identify the data a handler receives through its body marker" id="3.0.0-dto: identify the data a handler receives through its body marker">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Refactor <a class="reference internal" href="../reference/dto/base_dto.html#litestar.dto.base_dto.AbstractDTO.create_for_field_definition" title="litestar.dto.base_dto.AbstractDTO.create_for_field_definition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_for_field_definition()</span></code></a>
+and <a class="reference internal" href="../reference/dto/base_dto.html#litestar.dto.base_dto.AbstractDTO.create_openapi_schema" title="litestar.dto.base_dto.AbstractDTO.create_openapi_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_openapi_schema()</span></code></a> to identify
+request vs. response body by the markers on the parameter itself, instead of its
+name (<code class="docutils literal notranslate"><span class="pre">data</span></code>).</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5242">https://github.com/litestar-org/litestar/pull/5242</a></span></p>
 </div>
 </dd>
 </dl>
