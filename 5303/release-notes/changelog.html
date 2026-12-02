@@ -553,7 +553,7 @@ data-aria-dark="Switch to auto color mode">
 can be used to supply seeds that have been left out during the context’s
 creation. Trying to resolve a missing seed, or to nest a context in one with a
 missing seed, will raise <a class="reference internal" href="../reference/di.html#litestar.di.exceptions.MissingSeedError" title="litestar.di.exceptions.MissingSeedError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">MissingSeedError</span></code></a>.</p>
-<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/TBD">https://github.com/litestar-org/litestar/pull/TBD</a></span></p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5301">https://github.com/litestar-org/litestar/pull/5301</a></span></p>
 </div>
 </dd>
 <dt>Channels: Limit the subscriber backlog by default<a class="headerlink reference internal" href="#3.0.0-channels: limit the subscriber backlog by default" id="3.0.0-channels: limit the subscriber backlog by default">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
@@ -1544,6 +1544,13 @@ status code if a layer parameter was declared as <code class="docutils literal n
 handler or dependency declared that parameter, and the route handler declared
 and requested a dependency.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5303">https://github.com/litestar-org/litestar/pull/5303</a></span></p>
+</div>
+</dd>
+<dt>Always close file uploads when a guard raises an exception<a class="headerlink reference internal" href="#3.0.0-always close file uploads when a guard raises an exception" id="3.0.0-always close file uploads when a guard raises an exception">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <code class="docutils literal notranslate"><span class="pre">UploadFile</span></code> instances were not closed, if a guard read
+<a class="reference internal" href="../reference/connection.html#litestar.connection.Request.form" title="litestar.connection.Request.form"><code class="xref py py-meth docutils literal notranslate"><span class="pre">form()</span></code></a>, and raised an exception
+afterwards.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5302">https://github.com/litestar-org/litestar/pull/5302</a></span></p>
 </div>
 </dd>
 <dt>Channels: Redis backends use <code class="docutils literal notranslate"><span class="pre">key_prefix</span></code> and the exact channel name<a class="headerlink reference internal" href="#3.0.0-channels: redis backends use" id="3.0.0-channels: redis backends use">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">

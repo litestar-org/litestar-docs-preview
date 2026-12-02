@@ -15,9 +15,17 @@
         handler or dependency declared that parameter, and the route handler declared
         and requested a dependency.
 
+    .. change:: Always close file uploads when a guard raises an exception
+        :type: bugfix
+        :pr: 5302
+
+        Fix a bug where ``UploadFile`` instances were not closed, if a guard read
+        :meth:`~litestar.connection.Request.form`, and raised an exception
+        afterwards.
+
     .. change:: DI: Lazy seeding
         :type: feature
-        :pr: TBD
+        :pr: 5301
 
         Allow passing seeds to a DI context after it has been created, if
         ``allow_lazy_seeds=True``. :meth:`DIContext.seed <litestar.di.DIContext.seed>`,
