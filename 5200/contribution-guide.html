@@ -886,23 +886,28 @@ specified path can just be a path relative to the app.</p>
 </section>
 <section id="creating-a-new-release">
 <h2>Creating a New Release<a class="headerlink" href="#creating-a-new-release" title="Link to this heading">¶</a></h2>
-<p>Run the <a class="reference external" href="https://github.com/litestar-org/litestar/actions/workflows/release.yml">Release workflow</a>
-from the Actions tab:</p>
+<p>A release is cut by a maintainer from their own machine, so no workflow needs write access
+to the repository. <code class="docutils literal notranslate"><span class="pre">BUMP</span></code> is one of <code class="docutils literal notranslate"><span class="pre">patch</span></code>, <code class="docutils literal notranslate"><span class="pre">minor</span></code>, <code class="docutils literal notranslate"><span class="pre">major</span></code>, <code class="docutils literal notranslate"><span class="pre">stable</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha</span></code>,
+<code class="docutils literal notranslate"><span class="pre">beta</span></code> or <code class="docutils literal notranslate"><span class="pre">rc</span></code>; pass <code class="docutils literal notranslate"><span class="pre">VERSION=4.0.0b1</span></code> instead for an explicit version.</p>
 <ol class="arabic simple">
-<li><p>Run it with <code class="docutils literal notranslate"><span class="pre">dry_run:</span> <span class="pre">true</span></code>. Nothing is written — it reports readiness, previews the
-changelog entry and prints the GitHub release notes. Read the notes, especially the
-<em>Other changes</em> section: not every entry belongs in the final notes.</p></li>
-<li><p>Run it again with <code class="docutils literal notranslate"><span class="pre">dry_run:</span> <span class="pre">false</span></code> and approve the run when prompted (it is gated by
-the <code class="docutils literal notranslate"><span class="pre">release</span></code> environment). It bumps the version, assembles the changelog, and opens
-a <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> pull request. Each pre-release keeps its own changelog section.</p></li>
-<li><p>Review and merge that PR. Merging creates a <strong>draft</strong> GitHub release with the generated
-notes.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release-preview</span> <span class="pre">BUMP=minor</span></code>, or the read-only <a class="reference external" href="https://github.com/litestar-org/litestar/actions/workflows/release.yml">Release preview workflow</a> from the
+Actions tab. Nothing is written — it reports readiness, previews the changelog entry and
+prints the GitHub release notes. Read the notes, especially the <em>Other changes</em> section:
+not every entry belongs in the final notes.</p></li>
+<li><p>On an up-to-date <code class="docutils literal notranslate"><span class="pre">main</span></code>, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release-prepare</span> <span class="pre">BUMP=minor</span></code>. It bumps the version
+and assembles the changelog in a single commit on a new <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> branch. Each
+pre-release keeps its own changelog section.</p></li>
+<li><p>Push that branch and open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code>; the command prints the exact
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">push</span></code> and <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">pr</span> <span class="pre">create</span></code> lines. Review and merge it.</p></li>
+<li><p>Pull <code class="docutils literal notranslate"><span class="pre">main</span></code> and run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release-draft</span></code>. It creates a <strong>draft</strong> GitHub release with
+the generated notes, using your GitHub CLI login or <code class="docutils literal notranslate"><span class="pre">GH_TOKEN</span></code>. The release points at
+the commit that set the version, so anything merged after the release PR is left out.</p></li>
 <li><p>Open the draft release, edit the notes if needed, and click “Publish release”. That
 triggers <code class="docutils literal notranslate"><span class="pre">publish.yml</span></code>; approve it if prompted and check that it succeeds.</p></li>
 </ol>
 <p>To open the release notes with a hand-written section (news, highlights, upgrade notes),
 add <code class="docutils literal notranslate"><span class="pre">docs/release-notes/highlights/&lt;version&gt;.md</span></code>, for example <code class="docutils literal notranslate"><span class="pre">3.0.0.md</span></code>, before cutting
-the release. Its Markdown content is placed above the generated notes, and the dry run shows
+the release. Its Markdown content is placed above the generated notes, and the preview shows
 it. The file is read for that exact version only, so a pre-release needs its own file.</p>
 <p>While a pre-release is pending, a bump may only continue that line (<code class="docutils literal notranslate"><span class="pre">alpha</span></code> / <code class="docutils literal notranslate"><span class="pre">beta</span></code> /
 <code class="docutils literal notranslate"><span class="pre">rc</span></code>) or finish it (<code class="docutils literal notranslate"><span class="pre">stable</span></code>). Pass an explicit <code class="docutils literal notranslate"><span class="pre">version</span></code> to override. Versions follow
