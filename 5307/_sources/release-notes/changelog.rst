@@ -492,6 +492,14 @@
         ASCII and ISO-8859-1, and any alias Python knows for them. Other charsets, such
         as ``windows-1252`` or ``shift_jis``, must now be added explicitly.
 
+    .. change:: Only strip ``root_path`` from the start of the request path
+        :type: bugfix
+        :pr: 5209
+
+        Fix a bug that removed the ``root_path`` from anywhere in the request path when
+        routing, instead of only from its start. With a ``root_path`` of ``/api``, a
+        request to ``/public/api/admin`` was routed to ``/admin``.
+
     .. change:: Fix the paths of the ``OPTIONS`` handler added under an app with a ``path``
         :type: bugfix
         :pr: 5208
@@ -946,6 +954,14 @@
         ``Token.decode`` and ``Token.decode_payload`` now take a ``leeway`` argument.
         Custom token classes overriding either method must accept it and forward to
         ``super()``, otherwise decoding raises ``TypeError``.
+
+    .. change:: Build the CORS ``Access-Control-Allow-Headers`` and ``Access-Control-Allow-Methods`` values once
+        :type: misc
+        :pr: 5035
+
+        The CORS middleware builds the values of the ``Access-Control-Allow-Headers`` and
+        ``Access-Control-Allow-Methods`` response headers once, when it is created,
+        instead of sorting and joining the configured lists for every response.
 
     .. change:: Fix ``TypeError`` when generating a schema for a union of enums
         :type: bugfix
