@@ -1545,7 +1545,7 @@ always ran in the default executor of the event loop, ignoring the one set with
 synchronous generator dependencies use.</p>
 <p>Also fix a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> raised when a synchronous route handler run with
 <code class="docutils literal notranslate"><span class="pre">sync_to_thread=True</span></code> had a parameter named <code class="docutils literal notranslate"><span class="pre">fn</span></code>.</p>
-<p>References: </p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5332">https://github.com/litestar-org/litestar/pull/5332</a></span></p>
 </div>
 </dd>
 <dt>Escape cookie key in <code class="docutils literal notranslate"><span class="pre">ClientSideSessionBackend</span></code> regex<a class="headerlink reference internal" href="#3.0.0-escape cookie key in" id="3.0.0-escape cookie key in">#</a></dt><dd><div class="changelog-change docutils container">
@@ -1622,6 +1622,17 @@ to a channel name that is longer than 63 bytes or contains a NUL character, at
 which psycopg also cut the name. A channel passed to <code class="docutils literal notranslate"><span class="pre">channels</span></code> with such a
 name raises on startup.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5284">https://github.com/litestar-org/litestar/pull/5284</a></span></p>
+</div>
+</dd>
+<dt>Channels: Keep delivering events after a backend error<a class="headerlink reference internal" href="#3.0.0-channels: keep delivering events after a backend error" id="3.0.0-channels: keep delivering events after a backend error">#</a></dt><dd><div class="changelog-change docutils container">
+<p>If streaming events from the backend raised, for example because the connection
+to Redis was lost, the <a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> stopped
+delivering events to its subscribers for good and raised the error again on
+shutdown. The error is now logged and the stream is started again after one
+second, so the Redis backends deliver events again once Redis is reachable. The
+delay can be set with the new <code class="docutils literal notranslate"><span class="pre">backend_retry_delay</span></code> argument of the plugin.
+The PostgreSQL backends do not reconnect their listener connection.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5283">https://github.com/litestar-org/litestar/pull/5283</a></span></p>
 </div>
 </dd>
 <dt>Run dependencies and <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks before serving a cached response<a class="headerlink reference internal" href="#3.0.0-run dependencies and" id="3.0.0-run dependencies and">#</a></dt><dd><div class="changelog-change docutils container">
@@ -2059,6 +2070,18 @@ Previously, this fields was nullable and not required.</p>
 <section id="3.0.0-misc">
 <h3>Other changes<a class="headerlink" href="#3.0.0-misc" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Shorter <code class="docutils literal notranslate"><span class="pre">repr</span></code> of parameter declarations and OpenAPI spec objects<a class="headerlink reference internal" href="#3.0.0-shorter" id="3.0.0-shorter">#</a></dt><dd><div class="changelog-change docutils container">
+<p>The <code class="docutils literal notranslate"><span class="pre">repr</span></code> of <a class="reference internal" href="../reference/params.html#litestar.params.KwargDefinition" title="litestar.params.KwargDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">KwargDefinition</span></code></a> and its subclasses, such
+as <a class="reference internal" href="../reference/params.html#litestar.params.QueryParameter" title="litestar.params.QueryParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">QueryParameter</span></code></a>, and of the classes in
+<a class="reference internal" href="../reference/openapi/spec.html#module-litestar.openapi.spec" title="litestar.openapi.spec"><code class="xref py py-mod docutils literal notranslate"><span class="pre">litestar.openapi.spec</span></code></a> no longer includes the fields that are set to their
+default value: <code class="docutils literal notranslate"><span class="pre">repr(QueryParameter(ge=3))</span></code> is now <code class="docutils literal notranslate"><span class="pre">QueryParameter(ge=3)</span></code>
+instead of a listing of all of its fields. Fields declared with a
+<code class="docutils literal notranslate"><span class="pre">default_factory</span></code> are always included.</p>
+<p>This also fixes creating an <a class="reference internal" href="../reference/openapi/spec.html#litestar.openapi.spec.OpenAPI" title="litestar.openapi.spec.open_api.OpenAPI"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPI</span></code></a>
+without <code class="docutils literal notranslate"><span class="pre">servers</span></code>, which raised a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3379">https://github.com/litestar-org/litestar/issues/3379</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5330">https://github.com/litestar-org/litestar/pull/5330</a></span></p>
+</div>
+</dd>
 <dt>DTO: Store DTO backends on the route handler<a class="headerlink reference internal" href="#3.0.0-dto: store dto backends on the route handler" id="3.0.0-dto: store dto backends on the route handler">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>A route handler keeps the backends of its DTOs, instead of the DTO class keeping
 them for every handler. This changes two methods that custom DTOs may override
