@@ -683,164 +683,176 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="173">                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_send</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;: ping</span><span class="se">\r\n\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
 </span><span data-line="174">
 </span><span data-line="175">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_stream_with_pings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="176"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Send the chunks from the iterator, with keepalive pings in between.&quot;&quot;&quot;</span>
-</span><span data-line="177">        <span class="n">stop_event</span> <span class="o">=</span> <span class="n">anyio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
-</span><span data-line="178">        <span class="n">ping_task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ping</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">stop_event</span><span class="p">))</span>
-</span><span data-line="179">
-</span><span data-line="180">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="181">            <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterator</span><span class="p">:</span>
-</span><span data-line="182">                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disconnected</span><span class="p">:</span>
-</span><span data-line="183">                    <span class="k">break</span>
-</span><span data-line="184">                <span class="n">data</span> <span class="o">=</span> <span class="n">chunk</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="n">chunk</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">)</span>
-</span><span data-line="185">                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_send</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
-</span><span data-line="186">        <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="187">            <span class="n">stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
-</span><span data-line="188">            <span class="n">ping_task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-</span><span data-line="189">            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">ping_task</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="190">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_close_iterator</span><span class="p">()</span>
-</span><span data-line="191">
-</span><span data-line="192">        <span class="k">if</span> <span class="ow">not</span> <span class="n">ping_task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">():</span>
-</span><span data-line="193">            <span class="n">ping_task</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-</span><span data-line="194">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disconnected</span><span class="p">:</span>
-</span><span data-line="195">            <span class="k">await</span> <span class="n">send</span><span class="p">({</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http.response.body&quot;</span><span class="p">,</span> <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="s2">&quot;more_body&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
-</span><span data-line="196">
+</span><span data-line="176"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Send the chunks from the iterator, with keepalive pings in between.</span>
+</span><span data-line="177">
+</span><span data-line="178"><span class="sd">        If sending a ping fails, the stream is cancelled and the error of the ping is raised.</span>
+</span><span data-line="179"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="180">        <span class="n">stop_event</span> <span class="o">=</span> <span class="n">anyio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+</span><span data-line="181">        <span class="n">stream_task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">current_task</span><span class="p">()</span>
+</span><span data-line="182">        <span class="n">ping_task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ping</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">stop_event</span><span class="p">))</span>
+</span><span data-line="183">
+</span><span data-line="184">        <span class="k">def</span><span class="w"> </span><span class="nf">cancel_stream_if_ping_failed</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Task</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="185">            <span class="k">if</span> <span class="n">stream_task</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">()</span> <span class="ow">and</span> <span class="n">task</span><span class="o">.</span><span class="n">exception</span><span class="p">():</span>
+</span><span data-line="186">                <span class="n">stream_task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</span><span data-line="187">
+</span><span data-line="188">        <span class="n">ping_task</span><span class="o">.</span><span class="n">add_done_callback</span><span class="p">(</span><span class="n">cancel_stream_if_ping_failed</span><span class="p">)</span>
+</span><span data-line="189">
+</span><span data-line="190">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="191">            <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterator</span><span class="p">:</span>
+</span><span data-line="192">                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disconnected</span><span class="p">:</span>
+</span><span data-line="193">                    <span class="k">break</span>
+</span><span data-line="194">                <span class="n">data</span> <span class="o">=</span> <span class="n">chunk</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="n">chunk</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">)</span>
+</span><span data-line="195">                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_send</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+</span><span data-line="196">        <span class="k">except</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">CancelledError</span><span class="p">:</span>
+</span><span data-line="197">            <span class="k">if</span> <span class="n">ping_task</span><span class="o">.</span><span class="n">done</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ping_task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">ping_error</span> <span class="o">:=</span> <span class="n">ping_task</span><span class="o">.</span><span class="n">exception</span><span class="p">()):</span>
+</span><span data-line="198">                <span class="k">raise</span> <span class="n">ping_error</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="199">            <span class="k">raise</span>
+</span><span data-line="200">        <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="201">            <span class="n">stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+</span><span data-line="202">            <span class="n">ping_task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</span><span data-line="203">            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">ping_task</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="204">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_close_iterator</span><span class="p">()</span>
+</span><span data-line="205">
+</span><span data-line="206">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disconnected</span><span class="p">:</span>
+</span><span data-line="207">            <span class="k">await</span> <span class="n">send</span><span class="p">({</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http.response.body&quot;</span><span class="p">,</span> <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="s2">&quot;more_body&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
+</span><span data-line="208">
 <div class="viewcode-block" id="ASGIStreamingSSEResponse.send_body">
 <a class="viewcode-back" href="../../../reference/response/sse.html#litestar.response.ASGIStreamingSSEResponse.send_body">[docs]</a>
-</span><span data-line="197">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">,</span> <span class="n">receive</span><span class="p">:</span> <span class="n">Receive</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="198"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit the response body, with optional keepalive pings.&quot;&quot;&quot;</span>
-</span><span data-line="199">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ping_interval</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="200">            <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">send_body</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">receive</span><span class="p">)</span>
-</span><span data-line="201">            <span class="k">return</span>
-</span><span data-line="202">
-</span><span data-line="203">        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_until_disconnect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stream_with_pings</span><span class="p">(</span><span class="n">send</span><span class="p">),</span> <span class="n">receive</span><span class="p">)</span></div>
+</span><span data-line="209">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">,</span> <span class="n">receive</span><span class="p">:</span> <span class="n">Receive</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="210"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit the response body, with optional keepalive pings.&quot;&quot;&quot;</span>
+</span><span data-line="211">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ping_interval</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="212">            <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">send_body</span><span class="p">(</span><span class="n">send</span><span class="p">,</span> <span class="n">receive</span><span class="p">)</span>
+</span><span data-line="213">            <span class="k">return</span>
+</span><span data-line="214">
+</span><span data-line="215">        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_until_disconnect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stream_with_pings</span><span class="p">(</span><span class="n">send</span><span class="p">),</span> <span class="n">receive</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="204">
-</span><span data-line="205">
+</span><span data-line="216">
+</span><span data-line="217">
 <div class="viewcode-block" id="ServerSentEvent">
 <a class="viewcode-back" href="../../../reference/response/sse.html#litestar.response.ServerSentEvent">[docs]</a>
-</span><span data-line="206"><span class="k">class</span><span class="w"> </span><span class="nc">ServerSentEvent</span><span class="p">(</span><span class="n">Stream</span><span class="p">):</span>
+</span><span data-line="218"><span class="k">class</span><span class="w"> </span><span class="nc">ServerSentEvent</span><span class="p">(</span><span class="n">Stream</span><span class="p">):</span>
 <div class="viewcode-block" id="ServerSentEvent.__init__">
 <a class="viewcode-back" href="../../../reference/response/sse.html#litestar.response.ServerSentEvent.__init__">[docs]</a>
-</span><span data-line="207">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="208">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="209">        <span class="n">content</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="n">StreamType</span><span class="p">[</span><span class="n">SSEData</span><span class="p">],</span>
-</span><span data-line="210">        <span class="o">*</span><span class="p">,</span>
-</span><span data-line="211">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="212">        <span class="n">cookies</span><span class="p">:</span> <span class="n">ResponseCookies</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="213">        <span class="n">encoding</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;utf-8&quot;</span><span class="p">,</span>
-</span><span data-line="214">        <span class="n">headers</span><span class="p">:</span> <span class="n">ResponseHeaders</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="215">        <span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="216">        <span class="n">event_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="217">        <span class="n">retry_duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="218">        <span class="n">comment_message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="219">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="220">        <span class="n">ping_interval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="221">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="222"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the response.</span>
-</span><span data-line="223">
-</span><span data-line="224"><span class="sd">        Args:</span>
-</span><span data-line="225"><span class="sd">            content: Bytes, string or a sync or async iterator or iterable.</span>
-</span><span data-line="226"><span class="sd">            background: A :class:`BackgroundTask &lt;.background_tasks.BackgroundTask&gt;` instance or</span>
-</span><span data-line="227"><span class="sd">                :class:`BackgroundTasks &lt;.background_tasks.BackgroundTasks&gt;` to execute after the response is finished.</span>
-</span><span data-line="228"><span class="sd">                Defaults to None.</span>
-</span><span data-line="229"><span class="sd">            cookies: A list of :class:`Cookie &lt;.datastructures.Cookie&gt;` instances to be set under the response</span>
-</span><span data-line="230"><span class="sd">                ``Set-Cookie`` header.</span>
-</span><span data-line="231"><span class="sd">            encoding: The encoding to be used for the response headers.</span>
-</span><span data-line="232"><span class="sd">            headers: A string keyed dictionary of response headers. Header keys are insensitive.</span>
-</span><span data-line="233"><span class="sd">            status_code: The response status code. Defaults to 200.</span>
-</span><span data-line="234"><span class="sd">            event_type: The type of the SSE event. If given, the browser will sent the event to any &#39;event-listener&#39;</span>
-</span><span data-line="235"><span class="sd">                declared for it (e.g. via &#39;addEventListener&#39; in JS).</span>
-</span><span data-line="236"><span class="sd">            event_id: The event ID. This sets the event source&#39;s &#39;last event id&#39;.</span>
-</span><span data-line="237"><span class="sd">            retry_duration: Retry duration in milliseconds.</span>
-</span><span data-line="238"><span class="sd">            comment_message: A comment message. This value is ignored by clients and is used mostly for pinging.</span>
-</span><span data-line="239"><span class="sd">            ping_interval: Interval in seconds between keepalive pings. When set, an SSE comment</span>
-</span><span data-line="240"><span class="sd">                (``: ping``) is sent at the specified interval to prevent connection timeouts from</span>
-</span><span data-line="241"><span class="sd">                reverse proxies or clients. Defaults to ``None`` (no pings).</span>
-</span><span data-line="242"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="243">        <span class="k">if</span> <span class="n">ping_interval</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ping_interval</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="244">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;ping_interval must be a positive number&quot;</span><span class="p">)</span>
-</span><span data-line="245">        <span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span> <span class="o">=</span> <span class="n">ping_interval</span>
-</span><span data-line="246">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="247">            <span class="n">content</span><span class="o">=</span><span class="n">_ServerSentEventIterator</span><span class="p">(</span>
-</span><span data-line="248">                <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
-</span><span data-line="249">                <span class="n">event_type</span><span class="o">=</span><span class="n">event_type</span><span class="p">,</span>
-</span><span data-line="250">                <span class="n">event_id</span><span class="o">=</span><span class="n">event_id</span><span class="p">,</span>
-</span><span data-line="251">                <span class="n">retry_duration</span><span class="o">=</span><span class="n">retry_duration</span><span class="p">,</span>
-</span><span data-line="252">                <span class="n">comment_message</span><span class="o">=</span><span class="n">comment_message</span><span class="p">,</span>
-</span><span data-line="253">            <span class="p">),</span>
-</span><span data-line="254">            <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/event-stream&quot;</span><span class="p">,</span>
-</span><span data-line="255">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-</span><span data-line="256">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="257">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="258">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="259">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="260">        <span class="p">)</span>
-</span><span data-line="261">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;Cache-Control&quot;</span><span class="p">,</span> <span class="s2">&quot;no-cache&quot;</span><span class="p">)</span>
-</span><span data-line="262">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;Connection&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;keep-alive&quot;</span>
-</span><span data-line="263">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;X-Accel-Buffering&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;no&quot;</span></div>
+</span><span data-line="219">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="220">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="221">        <span class="n">content</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="n">StreamType</span><span class="p">[</span><span class="n">SSEData</span><span class="p">],</span>
+</span><span data-line="222">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="223">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="224">        <span class="n">cookies</span><span class="p">:</span> <span class="n">ResponseCookies</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="225">        <span class="n">encoding</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;utf-8&quot;</span><span class="p">,</span>
+</span><span data-line="226">        <span class="n">headers</span><span class="p">:</span> <span class="n">ResponseHeaders</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="227">        <span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="228">        <span class="n">event_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="229">        <span class="n">retry_duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="230">        <span class="n">comment_message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="231">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="232">        <span class="n">ping_interval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="233">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="234"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the response.</span>
+</span><span data-line="235">
+</span><span data-line="236"><span class="sd">        Args:</span>
+</span><span data-line="237"><span class="sd">            content: Bytes, string or a sync or async iterator or iterable.</span>
+</span><span data-line="238"><span class="sd">            background: A :class:`BackgroundTask &lt;.background_tasks.BackgroundTask&gt;` instance or</span>
+</span><span data-line="239"><span class="sd">                :class:`BackgroundTasks &lt;.background_tasks.BackgroundTasks&gt;` to execute after the response is finished.</span>
+</span><span data-line="240"><span class="sd">                Defaults to None.</span>
+</span><span data-line="241"><span class="sd">            cookies: A list of :class:`Cookie &lt;.datastructures.Cookie&gt;` instances to be set under the response</span>
+</span><span data-line="242"><span class="sd">                ``Set-Cookie`` header.</span>
+</span><span data-line="243"><span class="sd">            encoding: The encoding to be used for the response headers.</span>
+</span><span data-line="244"><span class="sd">            headers: A string keyed dictionary of response headers. Header keys are insensitive.</span>
+</span><span data-line="245"><span class="sd">            status_code: The response status code. Defaults to 200.</span>
+</span><span data-line="246"><span class="sd">            event_type: The type of the SSE event. If given, the browser will sent the event to any &#39;event-listener&#39;</span>
+</span><span data-line="247"><span class="sd">                declared for it (e.g. via &#39;addEventListener&#39; in JS).</span>
+</span><span data-line="248"><span class="sd">            event_id: The event ID. This sets the event source&#39;s &#39;last event id&#39;.</span>
+</span><span data-line="249"><span class="sd">            retry_duration: Retry duration in milliseconds.</span>
+</span><span data-line="250"><span class="sd">            comment_message: A comment message. This value is ignored by clients and is used mostly for pinging.</span>
+</span><span data-line="251"><span class="sd">            ping_interval: Interval in seconds between keepalive pings. When set, an SSE comment</span>
+</span><span data-line="252"><span class="sd">                (``: ping``) is sent at the specified interval to prevent connection timeouts from</span>
+</span><span data-line="253"><span class="sd">                reverse proxies or clients. Defaults to ``None`` (no pings).</span>
+</span><span data-line="254"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="255">        <span class="k">if</span> <span class="n">ping_interval</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ping_interval</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="256">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;ping_interval must be a positive number&quot;</span><span class="p">)</span>
+</span><span data-line="257">        <span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span> <span class="o">=</span> <span class="n">ping_interval</span>
+</span><span data-line="258">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="259">            <span class="n">content</span><span class="o">=</span><span class="n">_ServerSentEventIterator</span><span class="p">(</span>
+</span><span data-line="260">                <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
+</span><span data-line="261">                <span class="n">event_type</span><span class="o">=</span><span class="n">event_type</span><span class="p">,</span>
+</span><span data-line="262">                <span class="n">event_id</span><span class="o">=</span><span class="n">event_id</span><span class="p">,</span>
+</span><span data-line="263">                <span class="n">retry_duration</span><span class="o">=</span><span class="n">retry_duration</span><span class="p">,</span>
+</span><span data-line="264">                <span class="n">comment_message</span><span class="o">=</span><span class="n">comment_message</span><span class="p">,</span>
+</span><span data-line="265">            <span class="p">),</span>
+</span><span data-line="266">            <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/event-stream&quot;</span><span class="p">,</span>
+</span><span data-line="267">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
+</span><span data-line="268">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="269">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="270">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="271">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="272">        <span class="p">)</span>
+</span><span data-line="273">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;Cache-Control&quot;</span><span class="p">,</span> <span class="s2">&quot;no-cache&quot;</span><span class="p">)</span>
+</span><span data-line="274">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;Connection&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;keep-alive&quot;</span>
+</span><span data-line="275">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;X-Accel-Buffering&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;no&quot;</span></div>
 
-</span><span data-line="264">
+</span><span data-line="276">
 <div class="viewcode-block" id="ServerSentEvent.to_asgi_response">
 <a class="viewcode-back" href="../../../reference/response/sse.html#litestar.response.ServerSentEvent.to_asgi_response">[docs]</a>
-</span><span data-line="265">    <span class="k">def</span><span class="w"> </span><span class="nf">to_asgi_response</span><span class="p">(</span>
-</span><span data-line="266">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="267">        <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-</span><span data-line="268">        <span class="o">*</span><span class="p">,</span>
-</span><span data-line="269">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="270">        <span class="n">cookies</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cookie</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="271">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="272">        <span class="n">is_head_response</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="273">        <span class="n">media_type</span><span class="p">:</span> <span class="n">MediaType</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="274">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="275">        <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="276">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIResponse</span><span class="p">:</span>
-</span><span data-line="277"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create an ASGI streaming response, with optional keepalive ping support.</span>
-</span><span data-line="278">
-</span><span data-line="279"><span class="sd">        When ``ping_interval`` is set, returns an :class:`ASGIStreamingSSEResponse` that</span>
-</span><span data-line="280"><span class="sd">        sends periodic SSE comment pings. Otherwise delegates to the parent implementation.</span>
-</span><span data-line="281">
-</span><span data-line="282"><span class="sd">        Args:</span>
-</span><span data-line="283"><span class="sd">            request: The :class:`Request &lt;.connection.Request&gt;` instance.</span>
-</span><span data-line="284"><span class="sd">            background: Background task(s) to be executed after the response is sent.</span>
-</span><span data-line="285"><span class="sd">            cookies: A list of cookies to be set on the response.</span>
-</span><span data-line="286"><span class="sd">            headers: Additional headers to be merged with the response headers. Response headers take precedence.</span>
-</span><span data-line="287"><span class="sd">            is_head_response: Whether the response is a HEAD response.</span>
-</span><span data-line="288"><span class="sd">            media_type: Media type for the response. If ``media_type`` is already set on the response, this is ignored.</span>
-</span><span data-line="289"><span class="sd">            status_code: Status code for the response. If ``status_code`` is already set on the response, this is</span>
-</span><span data-line="290"><span class="sd">                ignored.</span>
-</span><span data-line="291"><span class="sd">            type_encoders: A dictionary of type encoders to use for encoding the response content.</span>
-</span><span data-line="292">
-</span><span data-line="293"><span class="sd">        Returns:</span>
-</span><span data-line="294"><span class="sd">            An ASGIStreamingResponse (or ASGIStreamingSSEResponse when ping_interval is set).</span>
-</span><span data-line="295"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="296">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="297">            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to_asgi_response</span><span class="p">(</span>
-</span><span data-line="298">                <span class="n">request</span><span class="p">,</span>
-</span><span data-line="299">                <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-</span><span data-line="300">                <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="301">                <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="302">                <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
-</span><span data-line="303">                <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="304">                <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="305">                <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span>
-</span><span data-line="306">            <span class="p">)</span>
-</span><span data-line="307">
-</span><span data-line="308">        <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">headers</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">}</span> <span class="k">if</span> <span class="n">headers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span>
-</span><span data-line="309">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">get_enum_string_value</span><span class="p">(</span><span class="n">media_type</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="ow">or</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span><span class="p">)</span>
-</span><span data-line="310">
-</span><span data-line="311">        <span class="k">return</span> <span class="n">ASGIStreamingSSEResponse</span><span class="p">(</span>
-</span><span data-line="312">            <span class="n">ping_interval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span><span class="p">,</span>
-</span><span data-line="313">            <span class="n">background</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">background</span> <span class="ow">or</span> <span class="n">background</span><span class="p">,</span>
-</span><span data-line="314">            <span class="n">content_length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span data-line="315">            <span class="n">cookies</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_merge_cookies</span><span class="p">(</span><span class="n">cookies</span><span class="p">),</span>
-</span><span data-line="316">            <span class="n">encoding</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="317">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="318">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
-</span><span data-line="319">            <span class="n">iterator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">iterator</span><span class="p">,</span>
-</span><span data-line="320">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="321">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">or</span> <span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="322">        <span class="p">)</span></div>
+</span><span data-line="277">    <span class="k">def</span><span class="w"> </span><span class="nf">to_asgi_response</span><span class="p">(</span>
+</span><span data-line="278">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="279">        <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
+</span><span data-line="280">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="281">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="282">        <span class="n">cookies</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cookie</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="283">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="284">        <span class="n">is_head_response</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="285">        <span class="n">media_type</span><span class="p">:</span> <span class="n">MediaType</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="286">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="287">        <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="288">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIResponse</span><span class="p">:</span>
+</span><span data-line="289"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create an ASGI streaming response, with optional keepalive ping support.</span>
+</span><span data-line="290">
+</span><span data-line="291"><span class="sd">        When ``ping_interval`` is set, returns an :class:`ASGIStreamingSSEResponse` that</span>
+</span><span data-line="292"><span class="sd">        sends periodic SSE comment pings. Otherwise delegates to the parent implementation.</span>
+</span><span data-line="293">
+</span><span data-line="294"><span class="sd">        Args:</span>
+</span><span data-line="295"><span class="sd">            request: The :class:`Request &lt;.connection.Request&gt;` instance.</span>
+</span><span data-line="296"><span class="sd">            background: Background task(s) to be executed after the response is sent.</span>
+</span><span data-line="297"><span class="sd">            cookies: A list of cookies to be set on the response.</span>
+</span><span data-line="298"><span class="sd">            headers: Additional headers to be merged with the response headers. Response headers take precedence.</span>
+</span><span data-line="299"><span class="sd">            is_head_response: Whether the response is a HEAD response.</span>
+</span><span data-line="300"><span class="sd">            media_type: Media type for the response. If ``media_type`` is already set on the response, this is ignored.</span>
+</span><span data-line="301"><span class="sd">            status_code: Status code for the response. If ``status_code`` is already set on the response, this is</span>
+</span><span data-line="302"><span class="sd">                ignored.</span>
+</span><span data-line="303"><span class="sd">            type_encoders: A dictionary of type encoders to use for encoding the response content.</span>
+</span><span data-line="304">
+</span><span data-line="305"><span class="sd">        Returns:</span>
+</span><span data-line="306"><span class="sd">            An ASGIStreamingResponse (or ASGIStreamingSSEResponse when ping_interval is set).</span>
+</span><span data-line="307"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="308">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="309">            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to_asgi_response</span><span class="p">(</span>
+</span><span data-line="310">                <span class="n">request</span><span class="p">,</span>
+</span><span data-line="311">                <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
+</span><span data-line="312">                <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="313">                <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="314">                <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
+</span><span data-line="315">                <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="316">                <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="317">                <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span>
+</span><span data-line="318">            <span class="p">)</span>
+</span><span data-line="319">
+</span><span data-line="320">        <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">headers</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">}</span> <span class="k">if</span> <span class="n">headers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span>
+</span><span data-line="321">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">get_enum_string_value</span><span class="p">(</span><span class="n">media_type</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="ow">or</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span><span class="p">)</span>
+</span><span data-line="322">
+</span><span data-line="323">        <span class="k">return</span> <span class="n">ASGIStreamingSSEResponse</span><span class="p">(</span>
+</span><span data-line="324">            <span class="n">ping_interval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ping_interval</span><span class="p">,</span>
+</span><span data-line="325">            <span class="n">background</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">background</span> <span class="ow">or</span> <span class="n">background</span><span class="p">,</span>
+</span><span data-line="326">            <span class="n">content_length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span data-line="327">            <span class="n">cookies</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_merge_cookies</span><span class="p">(</span><span class="n">cookies</span><span class="p">),</span>
+</span><span data-line="328">            <span class="n">encoding</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="329">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="330">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
+</span><span data-line="331">            <span class="n">iterator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">iterator</span><span class="p">,</span>
+</span><span data-line="332">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="333">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">or</span> <span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="334">        <span class="p">)</span></div>
 </div>
 
 </span></pre></div>

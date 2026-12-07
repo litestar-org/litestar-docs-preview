@@ -1845,6 +1845,16 @@ Python 3.13+</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <p>This applies to <a class="reference internal" href="../reference/response/index.html#litestar.response.ServerSentEvent" title="litestar.response.ServerSentEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSentEvent</span></code></a> as well.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul class="simple">
+<li><p>An asynchronous iterator with an <code class="docutils literal notranslate"><span class="pre">aclose()</span></code> method is closed when the response is finished, whether it
+was sent completely or not</p></li>
+<li><p>A generator that suppresses the <a class="reference external" href="https://docs.python.org/3/library/asyncio-exceptions.html#asyncio.CancelledError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">asyncio.CancelledError</span></code></a> and keeps awaiting delays the end of the
+response until it returns</p></li>
+<li><p>A synchronous generator is not closed when the client disconnects</p></li>
+</ul>
+</div>
 </section>
 </section>
 <section id="server-sent-event-responses">
