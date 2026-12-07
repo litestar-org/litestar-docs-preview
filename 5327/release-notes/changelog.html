@@ -547,6 +547,19 @@ data-aria-dark="Switch to auto color mode">
 <strong>Released: </strong>2364-01-27<section id="3.0.0-feature">
 <h3>Features<a class="headerlink" href="#3.0.0-feature" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Add <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> options to the CLI<a class="headerlink reference internal" href="#3.0.0-add" id="3.0.0-add">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add the <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> option to the <code class="docutils literal notranslate"><span class="pre">litestar</span></code> command, to load environment
+variables from one or more specific files instead of the default <code class="docutils literal notranslate"><span class="pre">.env</span></code>
+file, and the <code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> option, to not load the default <code class="docutils literal notranslate"><span class="pre">.env</span></code> file.
+If several files are given, later ones take precedence. Variables already set
+in the environment are never overridden.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/cli.html#loading-environment-variables-from-a-file"><span class="std std-ref">Loading environment variables from a file</span></a></p>
+</div>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4211,">https://github.com/litestar-org/litestar/issues/4211,</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3217">https://github.com/litestar-org/litestar/issues/3217</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5319">https://github.com/litestar-org/litestar/pull/5319</a></span></p>
+</div>
+</dd>
 <dt>DI: Lazy seeding<a class="headerlink reference internal" href="#3.0.0-di: lazy seeding" id="3.0.0-di: lazy seeding">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Allow passing seeds to a DI context after it has been created, if
 <code class="docutils literal notranslate"><span class="pre">allow_lazy_seeds=True</span></code>. <a class="reference internal" href="../reference/di.html#litestar.di.DIContext.seed" title="litestar.di.DIContext.seed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DIContext.seed</span></code></a>,
@@ -1548,6 +1561,36 @@ synchronous generator dependencies use.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5332">https://github.com/litestar-org/litestar/pull/5332</a></span></p>
 </div>
 </dd>
+<dt>Honour <code class="docutils literal notranslate"><span class="pre">UVICORN_*</span></code> environment variables in <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code><a class="headerlink reference internal" href="#3.0.0-honour" id="3.0.0-honour">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> ignored uvicorn’s <code class="docutils literal notranslate"><span class="pre">UVICORN_*</span></code> environment
+variables, such as <code class="docutils literal notranslate"><span class="pre">UVICORN_LOOP</span></code>, unless <code class="docutils literal notranslate"><span class="pre">--reload</span></code> or more than one
+worker was used. The application, host, port, reload and worker settings are
+always controlled by <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code>, and its other options take precedence
+over the corresponding variable when given.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4415">https://github.com/litestar-org/litestar/issues/4415</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5325">https://github.com/litestar-org/litestar/pull/5325</a></span></p>
+</div>
+</dd>
+<dt>CLI: Look for the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the application and current working directory<a class="headerlink reference internal" href="#3.0.0-cli: look for the" id="3.0.0-cli: look for the">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where the <code class="docutils literal notranslate"><span class="pre">litestar</span></code> CLI looked for the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file to load
+starting from the directory Litestar is installed in, instead of the current
+working directory. A <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the project directory was only found if
+the virtual environment was located inside that directory.</p>
+<p>The file is now taken from the directory given with <code class="docutils literal notranslate"><span class="pre">--app-dir</span></code> if it has
+one, and otherwise from the current working directory or one of its parents.
+A <code class="docutils literal notranslate"><span class="pre">.env</span></code> file that is only reachable from the directory Litestar is
+installed in is no longer loaded.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5324">https://github.com/litestar-org/litestar/pull/5324</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">RedisStore.get</span></code> and <code class="docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code> with a <code class="docutils literal notranslate"><span class="pre">renew_for</span></code> of a day or longer<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore.get" title="litestar.stores.redis.RedisStore.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RedisStore.get</span></code></a> and
+<a class="reference internal" href="../reference/stores/valkey.html#litestar.stores.valkey.ValkeyStore.get" title="litestar.stores.valkey.ValkeyStore.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code></a> converted a
+<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">timedelta</span></code></a> passed as <code class="docutils literal notranslate"><span class="pre">renew_for</span></code> with <code class="docutils literal notranslate"><span class="pre">timedelta.seconds</span></code>,
+which drops whole days. <code class="docutils literal notranslate"><span class="pre">timedelta(days=1)</span></code> became <code class="docutils literal notranslate"><span class="pre">0</span></code> seconds and deleted
+the key instead of renewing it.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5320">https://github.com/litestar-org/litestar/pull/5320</a></span></p>
+</div>
+</dd>
 <dt>Escape cookie key in <code class="docutils literal notranslate"><span class="pre">ClientSideSessionBackend</span></code> regex<a class="headerlink reference internal" href="#3.0.0-escape cookie key in" id="3.0.0-escape cookie key in">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Escape the configured session cookie <code class="docutils literal notranslate"><span class="pre">key</span></code> with <code class="docutils literal notranslate"><span class="pre">re.escape()</span></code> when
 compiling <code class="docutils literal notranslate"><span class="pre">ClientSideSessionBackend.cookie_re</span></code> so regex metacharacters
@@ -2080,6 +2123,13 @@ instead of a listing of all of its fields. Fields declared with a
 <p>This also fixes creating an <a class="reference internal" href="../reference/openapi/spec.html#litestar.openapi.spec.OpenAPI" title="litestar.openapi.spec.open_api.OpenAPI"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPI</span></code></a>
 without <code class="docutils literal notranslate"><span class="pre">servers</span></code>, which raised a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3379">https://github.com/litestar-org/litestar/issues/3379</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5330">https://github.com/litestar-org/litestar/pull/5330</a></span></p>
+</div>
+</dd>
+<dt>Remove the unused <code class="docutils literal notranslate"><span class="pre">PrometheusConfig.exclude_unhandled_paths</span></code> option<a class="headerlink reference internal" href="#3.0.0-remove the unused" id="3.0.0-remove the unused">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Remove <code class="docutils literal notranslate"><span class="pre">exclude_unhandled_paths</span></code> from
+<a class="reference internal" href="../reference/plugins/prometheus.html#litestar.plugins.prometheus.PrometheusConfig" title="litestar.plugins.prometheus.PrometheusConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrometheusConfig</span></code></a>. The option had no
+effect: requests that do not match a route are never recorded.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3532">https://github.com/litestar-org/litestar/issues/3532</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5322">https://github.com/litestar-org/litestar/pull/5322</a></span></p>
 </div>
 </dd>
 <dt>DTO: Store DTO backends on the route handler<a class="headerlink reference internal" href="#3.0.0-dto: store dto backends on the route handler" id="3.0.0-dto: store dto backends on the route handler">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
