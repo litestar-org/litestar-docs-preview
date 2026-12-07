@@ -547,6 +547,19 @@ data-aria-dark="Switch to auto color mode">
 <strong>Released: </strong>2364-01-27<section id="3.0.0-feature">
 <h3>Features<a class="headerlink" href="#3.0.0-feature" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Add <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> options to the CLI<a class="headerlink reference internal" href="#3.0.0-add" id="3.0.0-add">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add the <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> option to the <code class="docutils literal notranslate"><span class="pre">litestar</span></code> command, to load environment
+variables from one or more specific files instead of the default <code class="docutils literal notranslate"><span class="pre">.env</span></code>
+file, and the <code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> option, to not load the default <code class="docutils literal notranslate"><span class="pre">.env</span></code> file.
+If several files are given, later ones take precedence. Variables already set
+in the environment are never overridden.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/cli.html#loading-environment-variables-from-a-file"><span class="std std-ref">Loading environment variables from a file</span></a></p>
+</div>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4211,">https://github.com/litestar-org/litestar/issues/4211,</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3217">https://github.com/litestar-org/litestar/issues/3217</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5319">https://github.com/litestar-org/litestar/pull/5319</a></span></p>
+</div>
+</dd>
 <dt>DI: Lazy seeding<a class="headerlink reference internal" href="#3.0.0-di: lazy seeding" id="3.0.0-di: lazy seeding">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Allow passing seeds to a DI context after it has been created, if
 <code class="docutils literal notranslate"><span class="pre">allow_lazy_seeds=True</span></code>. <a class="reference internal" href="../reference/di.html#litestar.di.DIContext.seed" title="litestar.di.DIContext.seed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DIContext.seed</span></code></a>,
@@ -1538,6 +1551,46 @@ to indicate whether to bypass the middleware for the current request.</p>
 <section id="3.0.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#3.0.0-bugfix" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Run <code class="docutils literal notranslate"><span class="pre">sync_to_thread</span></code> dependencies in the executor set with <code class="docutils literal notranslate"><span class="pre">set_asyncio_executor</span></code><a class="headerlink reference internal" href="#3.0.0-run" id="3.0.0-run">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a synchronous dependency declared with <code class="docutils literal notranslate"><span class="pre">sync_to_thread=True</span></code>
+always ran in the default executor of the event loop, ignoring the one set with
+<a class="reference internal" href="../reference/concurrency.html#litestar.concurrency.set_asyncio_executor" title="litestar.concurrency.set_asyncio_executor"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_asyncio_executor()</span></code></a>, which route handlers and
+synchronous generator dependencies use.</p>
+<p>Also fix a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> raised when a synchronous route handler run with
+<code class="docutils literal notranslate"><span class="pre">sync_to_thread=True</span></code> had a parameter named <code class="docutils literal notranslate"><span class="pre">fn</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5332">https://github.com/litestar-org/litestar/pull/5332</a></span></p>
+</div>
+</dd>
+<dt>Honour <code class="docutils literal notranslate"><span class="pre">UVICORN_*</span></code> environment variables in <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code><a class="headerlink reference internal" href="#3.0.0-honour" id="3.0.0-honour">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> ignored uvicorn’s <code class="docutils literal notranslate"><span class="pre">UVICORN_*</span></code> environment
+variables, such as <code class="docutils literal notranslate"><span class="pre">UVICORN_LOOP</span></code>, unless <code class="docutils literal notranslate"><span class="pre">--reload</span></code> or more than one
+worker was used. The application, host, port, reload and worker settings are
+always controlled by <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code>, and its other options take precedence
+over the corresponding variable when given.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4415">https://github.com/litestar-org/litestar/issues/4415</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5325">https://github.com/litestar-org/litestar/pull/5325</a></span></p>
+</div>
+</dd>
+<dt>CLI: Look for the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the application and current working directory<a class="headerlink reference internal" href="#3.0.0-cli: look for the" id="3.0.0-cli: look for the">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where the <code class="docutils literal notranslate"><span class="pre">litestar</span></code> CLI looked for the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file to load
+starting from the directory Litestar is installed in, instead of the current
+working directory. A <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the project directory was only found if
+the virtual environment was located inside that directory.</p>
+<p>The file is now taken from the directory given with <code class="docutils literal notranslate"><span class="pre">--app-dir</span></code> if it has
+one, and otherwise from the current working directory or one of its parents.
+A <code class="docutils literal notranslate"><span class="pre">.env</span></code> file that is only reachable from the directory Litestar is
+installed in is no longer loaded.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5324">https://github.com/litestar-org/litestar/pull/5324</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">RedisStore.get</span></code> and <code class="docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code> with a <code class="docutils literal notranslate"><span class="pre">renew_for</span></code> of a day or longer<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore.get" title="litestar.stores.redis.RedisStore.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RedisStore.get</span></code></a> and
+<a class="reference internal" href="../reference/stores/valkey.html#litestar.stores.valkey.ValkeyStore.get" title="litestar.stores.valkey.ValkeyStore.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code></a> converted a
+<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">timedelta</span></code></a> passed as <code class="docutils literal notranslate"><span class="pre">renew_for</span></code> with <code class="docutils literal notranslate"><span class="pre">timedelta.seconds</span></code>,
+which drops whole days. <code class="docutils literal notranslate"><span class="pre">timedelta(days=1)</span></code> became <code class="docutils literal notranslate"><span class="pre">0</span></code> seconds and deleted
+the key instead of renewing it.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5320">https://github.com/litestar-org/litestar/pull/5320</a></span></p>
+</div>
+</dd>
 <dt>Raise an exception for conflicting declarations of a parameter or request body<a class="headerlink reference internal" href="#3.0.0-raise an exception for conflicting declarations of a parameter or request body" id="3.0.0-raise an exception for conflicting declarations of a parameter or request body">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>Fix a bug where a declaration was silently ignored if it was combined with
 another one on the same annotation, for example the <code class="docutils literal notranslate"><span class="pre">Body(...)</span></code> in
@@ -1625,6 +1678,17 @@ to a channel name that is longer than 63 bytes or contains a NUL character, at
 which psycopg also cut the name. A channel passed to <code class="docutils literal notranslate"><span class="pre">channels</span></code> with such a
 name raises on startup.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5284">https://github.com/litestar-org/litestar/pull/5284</a></span></p>
+</div>
+</dd>
+<dt>Channels: Keep delivering events after a backend error<a class="headerlink reference internal" href="#3.0.0-channels: keep delivering events after a backend error" id="3.0.0-channels: keep delivering events after a backend error">#</a></dt><dd><div class="changelog-change docutils container">
+<p>If streaming events from the backend raised, for example because the connection
+to Redis was lost, the <a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> stopped
+delivering events to its subscribers for good and raised the error again on
+shutdown. The error is now logged and the stream is started again after one
+second, so the Redis backends deliver events again once Redis is reachable. The
+delay can be set with the new <code class="docutils literal notranslate"><span class="pre">backend_retry_delay</span></code> argument of the plugin.
+The PostgreSQL backends do not reconnect their listener connection.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5283">https://github.com/litestar-org/litestar/pull/5283</a></span></p>
 </div>
 </dd>
 <dt>Run dependencies and <code class="docutils literal notranslate"><span class="pre">before_request</span></code> hooks before serving a cached response<a class="headerlink reference internal" href="#3.0.0-run dependencies and" id="3.0.0-run dependencies and">#</a></dt><dd><div class="changelog-change docutils container">
@@ -2062,6 +2126,25 @@ Previously, this fields was nullable and not required.</p>
 <section id="3.0.0-misc">
 <h3>Other changes<a class="headerlink" href="#3.0.0-misc" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Shorter <code class="docutils literal notranslate"><span class="pre">repr</span></code> of parameter declarations and OpenAPI spec objects<a class="headerlink reference internal" href="#3.0.0-shorter" id="3.0.0-shorter">#</a></dt><dd><div class="changelog-change docutils container">
+<p>The <code class="docutils literal notranslate"><span class="pre">repr</span></code> of <a class="reference internal" href="../reference/params.html#litestar.params.KwargDefinition" title="litestar.params.KwargDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">KwargDefinition</span></code></a> and its subclasses, such
+as <a class="reference internal" href="../reference/params.html#litestar.params.QueryParameter" title="litestar.params.QueryParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">QueryParameter</span></code></a>, and of the classes in
+<a class="reference internal" href="../reference/openapi/spec.html#module-litestar.openapi.spec" title="litestar.openapi.spec"><code class="xref py py-mod docutils literal notranslate"><span class="pre">litestar.openapi.spec</span></code></a> no longer includes the fields that are set to their
+default value: <code class="docutils literal notranslate"><span class="pre">repr(QueryParameter(ge=3))</span></code> is now <code class="docutils literal notranslate"><span class="pre">QueryParameter(ge=3)</span></code>
+instead of a listing of all of its fields. Fields declared with a
+<code class="docutils literal notranslate"><span class="pre">default_factory</span></code> are always included.</p>
+<p>This also fixes creating an <a class="reference internal" href="../reference/openapi/spec.html#litestar.openapi.spec.OpenAPI" title="litestar.openapi.spec.open_api.OpenAPI"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPI</span></code></a>
+without <code class="docutils literal notranslate"><span class="pre">servers</span></code>, which raised a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3379">https://github.com/litestar-org/litestar/issues/3379</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5330">https://github.com/litestar-org/litestar/pull/5330</a></span></p>
+</div>
+</dd>
+<dt>Remove the unused <code class="docutils literal notranslate"><span class="pre">PrometheusConfig.exclude_unhandled_paths</span></code> option<a class="headerlink reference internal" href="#3.0.0-remove the unused" id="3.0.0-remove the unused">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Remove <code class="docutils literal notranslate"><span class="pre">exclude_unhandled_paths</span></code> from
+<a class="reference internal" href="../reference/plugins/prometheus.html#litestar.plugins.prometheus.PrometheusConfig" title="litestar.plugins.prometheus.PrometheusConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrometheusConfig</span></code></a>. The option had no
+effect: requests that do not match a route are never recorded.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3532">https://github.com/litestar-org/litestar/issues/3532</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5322">https://github.com/litestar-org/litestar/pull/5322</a></span></p>
+</div>
+</dd>
 <dt>DTO: Store DTO backends on the route handler<a class="headerlink reference internal" href="#3.0.0-dto: store dto backends on the route handler" id="3.0.0-dto: store dto backends on the route handler">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>A route handler keeps the backends of its DTOs, instead of the DTO class keeping
 them for every handler. This changes two methods that custom DTOs may override
