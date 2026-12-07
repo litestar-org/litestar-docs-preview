@@ -668,9 +668,10 @@ number of threads, set the default executor of the loop when the application sta
 </span></pre></div>
 </div>
 <p><a class="reference internal" href="../reference/concurrency.html#litestar.concurrency.set_asyncio_executor" title="litestar.concurrency.set_asyncio_executor"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_asyncio_executor()</span></code></a> sets an executor that is used for
-route handlers but not for dependencies, and has to be called before the event loop is
-running; it raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> otherwise. Servers such as uvicorn import the application from
-within the running loop, so it can not be called from the application’s module there.</p>
+route handlers and dependencies instead of the default executor of the loop. It has to be
+called before the event loop is running; it raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> otherwise.
+Servers such as uvicorn import the application from within the running loop, so it can
+not be called from the application’s module there.</p>
 </section>
 <section id="limitations">
 <h3>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h3>
