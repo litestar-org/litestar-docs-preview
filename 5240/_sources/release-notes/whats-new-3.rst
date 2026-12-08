@@ -150,6 +150,14 @@ For those previously using the ``root_schema_site`` attribute, the migration inv
 be served at the ``/schema`` endpoint is the first plugin listed in the :attr:`OpenAPIConfig.render_plugins`.
 
 
+Removal of the ``DTO_CODEGEN`` experimental feature flag
+--------------------------------------------------------
+
+The ``ExperimentalFeatures.DTO_CODEGEN`` flag has been removed. The DTO codegen backend
+has been enabled by default since ``2.8.0``, so the flag had no effect and only emitted a
+warning. Remove it from ``Litestar(experimental_features=...)``.
+
+
 Removal of the RapiDoc OpenAPI UI plugin
 ----------------------------------------
 
@@ -158,31 +166,6 @@ The ``RapidocRenderPlugin`` has been removed due to lack of upstream maintenance
 If you were using ``RapidocRenderPlugin``, migrate to one of the other bundled UI plugins
 via :attr:`OpenAPIConfig.render_plugins`, e.g. :class:`ScalarRenderPlugin` (the default),
 :class:`SwaggerRenderPlugin`, :class:`RedocRenderPlugin` or :class:`StoplightRenderPlugin`.
-
-
-OpenAPI model schemas generated with pydantic and msgspec
----------------------------------------------------------
-
-pydantic models are documented by pydantic, and dataclasses, msgspec Structs,
-``TypedDict``\ s and attrs classes by msgspec, which changes component names and shapes
-and splits a model into ``<Name>-Input`` and ``<Name>-Output`` components when its request
-and response schemas differ. See :ref:`usage/openapi/schema_generation:Model schemas`.
-
-``PydanticSchemaPlugin.for_pydantic_model`` has been removed. To customize a pydantic
-model's schema, use pydantic's own options, or override ``to_openapi_schema`` in a subclass
-of :class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` and return your own schema. The
-``pydantic`` extra now requires pydantic 2.11 or later.
-
-A :class:`~litestar.params.KwargDefinition` on a field of a model that pydantic or msgspec
-documents only sets the field's ``title``, ``description`` and ``examples``; constraints
-such as ``ge`` or ``max_length`` are no longer documented, since the server does not enforce
-them on these fields.
-
-IP networks and interfaces are documented with the ``ipv4-cidr`` and ``ipv6-cidr`` formats
-instead of ``ipv4`` and ``ipv6``. Pydantic's ``IPvAny*`` types are documented as an
-``anyOf`` of the IPv4 and IPv6 formats, except through ``PydanticDTO``, which documents them
-as plain strings. Component schemas of DTOs that forbid unknown fields set
-``additionalProperties`` to ``false``.
 
 
 OpenAPI security schemes of the JWT backends
@@ -830,3 +813,28 @@ parameter and forward it, because :func:`~.handlers.asgi` always passes it.
 .. seealso::
 
     :ref:`usage/routing/handlers:ASGI route handler considerations`
+
+
+Channels subscriber backlog is limited by default
+--------------------------------------------------
+
+``subscriber_max_backlog`` of :class:`~litestar.channels.plugin.ChannelsPlugin` defaults
+to ``1000`` events. In 2.x the backlog of a subscriber was unlimited, so a recipient that
+did not consume its events, such as a WebSocket client that stopped reading, made it grow
+without bound.
+
+With the default ``backoff`` strategy, new events are dropped for a subscriber while its
+backlog is full. A subscriber that processes its events without waiting still receives a
+burst of more events than the limit; one that has to wait while processing an event
+receives about as many events of such a burst as its backlog holds. Of a history of more
+entries than the limit, the newest are kept.
+
+To get the previous behaviour, remove the limit:
+
+.. code-block:: python
+
+    channels = ChannelsPlugin(backend=..., channels=[...], subscriber_max_backlog=None)
+
+.. seealso::
+
+    :doc:`/usage/channels`

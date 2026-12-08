@@ -208,7 +208,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html">Configuring schema generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#configuring-schema-generation-on-a-route-handler">Configuring schema generation on a route handler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#accessing-the-openapi-schema-in-code">Accessing the OpenAPI schema in code</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#model-schemas">Model schemas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#customizing-pydantic-model-schemas">Customizing Pydantic model schemas</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#customizing-operation-class">Customizing <code class="docutils literal notranslate"><span class="pre">Operation</span></code> class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/schema_generation.html#generating-examples">Generating examples</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/openapi/ui_plugins.html">OpenAPI UI Plugins</a></li>
@@ -613,7 +613,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="104">                    <span class="n">validate_strict</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">validate_strict</span><span class="p">,</span>
 </span><span data-line="105">                    <span class="n">round_trip</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">round_trip</span><span class="p">,</span>
 </span><span data-line="106">                <span class="p">),</span>
-</span><span data-line="107">                <span class="n">PydanticSchemaPlugin</span><span class="p">(),</span>
+</span><span data-line="107">                <span class="n">PydanticSchemaPlugin</span><span class="p">(</span><span class="n">prefer_alias</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">prefer_alias</span><span class="p">),</span>
 </span><span data-line="108">                <span class="n">PydanticDIPlugin</span><span class="p">(),</span>
 </span><span data-line="109">            <span class="p">]</span>
 </span><span data-line="110">        <span class="p">)</span>

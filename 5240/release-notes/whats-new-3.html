@@ -208,7 +208,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html">Configuring schema generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#configuring-schema-generation-on-a-route-handler">Configuring schema generation on a route handler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#accessing-the-openapi-schema-in-code">Accessing the OpenAPI schema in code</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#model-schemas">Model schemas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#customizing-pydantic-model-schemas">Customizing Pydantic model schemas</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#customizing-operation-class">Customizing <code class="docutils literal notranslate"><span class="pre">Operation</span></code> class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/schema_generation.html#generating-examples">Generating examples</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/openapi/ui_plugins.html">OpenAPI UI Plugins</a></li>
@@ -456,8 +456,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#modification-to-root-schema-site-handling">Modification to <code class="docutils literal notranslate"><span class="pre">root_schema_site</span></code> Handling</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#removal-of-the-dto-codegen-experimental-feature-flag">Removal of the <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code> experimental feature flag</a></li>
 <li><a class="reference internal" href="#removal-of-the-rapidoc-openapi-ui-plugin">Removal of the RapiDoc OpenAPI UI plugin</a></li>
-<li><a class="reference internal" href="#openapi-model-schemas-generated-with-pydantic-and-msgspec">OpenAPI model schemas generated with pydantic and msgspec</a></li>
 <li><a class="reference internal" href="#openapi-security-schemes-of-the-jwt-backends">OpenAPI security schemes of the JWT backends</a></li>
 <li><a class="reference internal" href="#deprecated-app-parameter-for-response-to-asgi-response-has-been-removed">Deprecated <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter for <code class="docutils literal notranslate">to_asgi_response</span></code> has been removed</a></li>
 <li><a class="reference internal" href="#deprecated-scope-state-utilities-removed">Deprecated scope state utilities removed</a></li>
@@ -486,6 +486,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#removal-of-resolve-symlinks-parameter-to-create-static-files-router">Removal of <code class="docutils literal notranslate"><span class="pre">resolve_symlinks</span></code> parameter to <code class="docutils literal notranslate"><span class="pre">create_static_files_router</span></code></a></li>
 <li><a class="reference internal" href="#middleware-configuration-constraints">Middleware configuration constraints</a></li>
 <li><a class="reference internal" href="#copy-scope-defaults-to-true-for-asgi-handlers"><code class="docutils literal notranslate"><span class="pre">copy_scope</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code> for ASGI handlers</a></li>
+<li><a class="reference internal" href="#channels-subscriber-backlog-is-limited-by-default">Channels subscriber backlog is limited by default</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
   data-type="github" data-user="litestar-org" data-repo="litestar">
@@ -723,32 +724,18 @@ the root path (<code class="docutils literal notranslate"><span class="pre">/</s
 be served at the <code class="docutils literal notranslate"><span class="pre">/schema</span></code> endpoint is the first plugin listed in the <a class="reference internal" href="../reference/openapi/openapi.html#litestar.openapi.OpenAPIConfig.render_plugins" title="litestar.openapi.OpenAPIConfig.render_plugins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpenAPIConfig.render_plugins</span></code></a>.</p>
 </section>
 </section>
+<section id="removal-of-the-dto-codegen-experimental-feature-flag">
+<h2>Removal of the <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code> experimental feature flag<a class="headerlink" href="#removal-of-the-dto-codegen-experimental-feature-flag" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ExperimentalFeatures.DTO_CODEGEN</span></code> flag has been removed. The DTO codegen backend
+has been enabled by default since <code class="docutils literal notranslate"><span class="pre">2.8.0</span></code>, so the flag had no effect and only emitted a
+warning. Remove it from <code class="docutils literal notranslate"><span class="pre">Litestar(experimental_features=...)</span></code>.</p>
+</section>
 <section id="removal-of-the-rapidoc-openapi-ui-plugin">
 <h2>Removal of the RapiDoc OpenAPI UI plugin<a class="headerlink" href="#removal-of-the-rapidoc-openapi-ui-plugin" title="Link to this heading">¶</a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">RapidocRenderPlugin</span></code> has been removed due to lack of upstream maintenance.</p>
 <p>If you were using <code class="docutils literal notranslate"><span class="pre">RapidocRenderPlugin</span></code>, migrate to one of the other bundled UI plugins
 via <a class="reference internal" href="../reference/openapi/openapi.html#litestar.openapi.OpenAPIConfig.render_plugins" title="litestar.openapi.OpenAPIConfig.render_plugins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpenAPIConfig.render_plugins</span></code></a>, e.g. <a class="reference internal" href="../reference/openapi/plugins.html#litestar.openapi.plugins.ScalarRenderPlugin" title="litestar.openapi.plugins.ScalarRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScalarRenderPlugin</span></code></a> (the default),
 <a class="reference internal" href="../reference/openapi/plugins.html#litestar.openapi.plugins.SwaggerRenderPlugin" title="litestar.openapi.plugins.SwaggerRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">SwaggerRenderPlugin</span></code></a>, <a class="reference internal" href="../reference/openapi/plugins.html#litestar.openapi.plugins.RedocRenderPlugin" title="litestar.openapi.plugins.RedocRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedocRenderPlugin</span></code></a> or <a class="reference internal" href="../reference/openapi/plugins.html#litestar.openapi.plugins.StoplightRenderPlugin" title="litestar.openapi.plugins.StoplightRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">StoplightRenderPlugin</span></code></a>.</p>
-</section>
-<section id="openapi-model-schemas-generated-with-pydantic-and-msgspec">
-<h2>OpenAPI model schemas generated with pydantic and msgspec<a class="headerlink" href="#openapi-model-schemas-generated-with-pydantic-and-msgspec" title="Link to this heading">¶</a></h2>
-<p>pydantic models are documented by pydantic, and dataclasses, msgspec Structs,
-<code class="docutils literal notranslate"><span class="pre">TypedDict</span></code>s and attrs classes by msgspec, which changes component names and shapes
-and splits a model into <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;-Input</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;-Output</span></code> components when its request
-and response schemas differ. See <a class="reference internal" href="../usage/openapi/schema_generation.html#model-schemas"><span class="std std-ref">Model schemas</span></a>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">PydanticSchemaPlugin.for_pydantic_model</span></code> has been removed. To customize a pydantic
-model’s schema, use pydantic’s own options, or override <code class="docutils literal notranslate"><span class="pre">to_openapi_schema</span></code> in a subclass
-of <a class="reference internal" href="../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticSchemaPlugin" title="litestar.plugins.pydantic.PydanticSchemaPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">PydanticSchemaPlugin</span></code></a> and return your own schema. The
-<code class="docutils literal notranslate"><span class="pre">pydantic</span></code> extra now requires pydantic 2.11 or later.</p>
-<p>A <a class="reference internal" href="../reference/params.html#litestar.params.KwargDefinition" title="litestar.params.KwargDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">KwargDefinition</span></code></a> on a field of a model that pydantic or msgspec
-documents only sets the field’s <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">description</span></code> and <code class="docutils literal notranslate"><span class="pre">examples</span></code>; constraints
-such as <code class="docutils literal notranslate"><span class="pre">ge</span></code> or <code class="docutils literal notranslate"><span class="pre">max_length</span></code> are no longer documented, since the server does not enforce
-them on these fields.</p>
-<p>IP networks and interfaces are documented with the <code class="docutils literal notranslate"><span class="pre">ipv4-cidr</span></code> and <code class="docutils literal notranslate"><span class="pre">ipv6-cidr</span></code> formats
-instead of <code class="docutils literal notranslate"><span class="pre">ipv4</span></code> and <code class="docutils literal notranslate"><span class="pre">ipv6</span></code>. Pydantic’s <code class="docutils literal notranslate"><span class="pre">IPvAny*</span></code> types are documented as an
-<code class="docutils literal notranslate"><span class="pre">anyOf</span></code> of the IPv4 and IPv6 formats, except through <code class="docutils literal notranslate"><span class="pre">PydanticDTO</span></code>, which documents them
-as plain strings. Component schemas of DTOs that forbid unknown fields set
-<code class="docutils literal notranslate"><span class="pre">additionalProperties</span></code> to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
 </section>
 <section id="openapi-security-schemes-of-the-jwt-backends">
 <h2>OpenAPI security schemes of the JWT backends<a class="headerlink" href="#openapi-security-schemes-of-the-jwt-backends" title="Link to this heading">¶</a></h2>
@@ -1329,6 +1316,26 @@ parameter and forward it, because <a class="reference internal" href="../referen
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../usage/routing/handlers.html#asgi-route-handler-considerations"><span class="std std-ref">ASGI route handler considerations</span></a></p>
+</div>
+</section>
+<section id="channels-subscriber-backlog-is-limited-by-default">
+<h2>Channels subscriber backlog is limited by default<a class="headerlink" href="#channels-subscriber-backlog-is-limited-by-default" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">subscriber_max_backlog</span></code> of <a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> defaults
+to <code class="docutils literal notranslate"><span class="pre">1000</span></code> events. In 2.x the backlog of a subscriber was unlimited, so a recipient that
+did not consume its events, such as a WebSocket client that stopped reading, made it grow
+without bound.</p>
+<p>With the default <code class="docutils literal notranslate"><span class="pre">backoff</span></code> strategy, new events are dropped for a subscriber while its
+backlog is full. A subscriber that processes its events without waiting still receives a
+burst of more events than the limit; one that has to wait while processing an event
+receives about as many events of such a burst as its backlog holds. Of a history of more
+entries than the limit, the newest are kept.</p>
+<p>To get the previous behaviour, remove the limit:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">channels</span> <span class="o">=</span> <span class="n">ChannelsPlugin</span><span class="p">(</span><span class="n">backend</span><span class="o">=...</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">],</span> <span class="n">subscriber_max_backlog</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/channels.html"><span class="doc">Channels</span></a></p>
 </div>
 </section>
 </section>
