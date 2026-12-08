@@ -729,6 +729,13 @@ make OpenAPI schema generation fail.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5163">https://github.com/litestar-org/litestar/pull/5163</a></span></p>
 </div>
 </dd>
+<dt>Remove the deprecated <code class="docutils literal notranslate"><span class="pre">ExperimentalFeatures.DTO_CODEGEN</span></code> flag<a class="headerlink reference internal" href="#3.0.0-remove the deprecated" id="3.0.0-remove the deprecated">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>The <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code> experimental feature flag has been removed. The DTO codegen
+backend has been enabled by default since <code class="docutils literal notranslate"><span class="pre">2.8.0</span></code>, so the flag was a no-op that
+only emitted a warning. Drop it from <code class="docutils literal notranslate"><span class="pre">Litestar(experimental_features=...)</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5162">https://github.com/litestar-org/litestar/pull/5162</a></span></p>
+</div>
+</dd>
 <dt>Require “reserved kwargs” to be declared with their type<a class="headerlink reference internal" href="#3.0.0-require &quot;reserved kwargs&quot; to be declared with their type" id="3.0.0-require &quot;reserved kwargs&quot; to be declared with their type">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>Declaring the “reserved kwargs” <code class="docutils literal notranslate"><span class="pre">body</span></code>, <code class="docutils literal notranslate"><span class="pre">cookies</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code>,
 <code class="docutils literal notranslate"><span class="pre">headers</span></code>, <code class="docutils literal notranslate"><span class="pre">query</span></code>, <code class="docutils literal notranslate"><span class="pre">request</span></code>, <code class="docutils literal notranslate"><span class="pre">scope</span></code> and <code class="docutils literal notranslate"><span class="pre">socket</span></code> without the type
@@ -1561,6 +1568,24 @@ registered on a router or the application. An overridden handler keeps the
 position of the handler it overrides. Generated schemas and the output of
 <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> change order accordingly; routing is not affected.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3130">https://github.com/litestar-org/litestar/issues/3130</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5354">https://github.com/litestar-org/litestar/pull/5354</a></span></p>
+</div>
+</dd>
+<dt>Show option names in full in the CLI <code class="docutils literal notranslate"><span class="pre">--help</span></code> output<a class="headerlink reference internal" href="#3.0.0-show option names in full in the cli" id="3.0.0-show option names in full in the cli">#</a></dt><dd><div class="changelog-change docutils container">
+<p>With <code class="docutils literal notranslate"><span class="pre">rich-click</span></code> installed, the <code class="docutils literal notranslate"><span class="pre">--help</span></code> output of the CLI commands cut off
+long option names such as <code class="docutils literal notranslate"><span class="pre">--create-self-signed-cert</span></code> on a terminal 80 columns
+wide. The separate column for the type of an option is removed to make room for
+the names; the type is still shown after the description of the option.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3822">https://github.com/litestar-org/litestar/issues/3822</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5346">https://github.com/litestar-org/litestar/pull/5346</a></span></p>
+</div>
+</dd>
+<dt>Expire the session cookie when a server-side session is cleared<a class="headerlink reference internal" href="#3.0.0-expire the session cookie when a server-side session is cleared" id="3.0.0-expire the session cookie when a server-side session is cleared">#</a></dt><dd><div class="changelog-change docutils container">
+<p>The cookie set by
+<a class="reference internal" href="../reference/middleware/session/server_side.html#litestar.middleware.session.server_side.ServerSideSessionBackend" title="litestar.middleware.session.server_side.ServerSideSessionBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSideSessionBackend</span></code></a> after
+the session was cleared, for example with <code class="docutils literal notranslate"><span class="pre">request.clear_session()</span></code>, still
+carried the configured <code class="docutils literal notranslate"><span class="pre">Max-Age</span></code>. As <code class="docutils literal notranslate"><span class="pre">Max-Age</span></code> takes precedence over
+<code class="docutils literal notranslate"><span class="pre">Expires</span></code>, browsers kept the <code class="docutils literal notranslate"><span class="pre">null</span></code> cookie and sent it with every request.
+The cookie is now set with <code class="docutils literal notranslate"><span class="pre">Max-Age=0</span></code>, so it is removed.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/5171">https://github.com/litestar-org/litestar/issues/5171</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5341">https://github.com/litestar-org/litestar/pull/5341</a></span></p>
 </div>
 </dd>
 <dt>Run <code class="docutils literal notranslate"><span class="pre">sync_to_thread</span></code> dependencies in the executor set with <code class="docutils literal notranslate"><span class="pre">set_asyncio_executor</span></code><a class="headerlink reference internal" href="#3.0.0-run" id="3.0.0-run">#</a></dt><dd><div class="changelog-change docutils container">
