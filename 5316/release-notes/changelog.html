@@ -1591,16 +1591,18 @@ the key instead of renewing it.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5320">https://github.com/litestar-org/litestar/pull/5320</a></span></p>
 </div>
 </dd>
-<dt>Raise an exception for conflicting declarations of a parameter or request body<a class="headerlink reference internal" href="#3.0.0-raise an exception for conflicting declarations of a parameter or request body" id="3.0.0-raise an exception for conflicting declarations of a parameter or request body">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<dt>Raise an exception for multiple declarations of a parameter or request body<a class="headerlink reference internal" href="#3.0.0-raise an exception for multiple declarations of a parameter or request body" id="3.0.0-raise an exception for multiple declarations of a parameter or request body">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p>Fix a bug where a declaration was silently ignored if it was combined with
 another one on the same annotation, for example the <code class="docutils literal notranslate"><span class="pre">Body(...)</span></code> in
 <code class="docutils literal notranslate"><span class="pre">Annotated[MultipartBody[dict[str,</span> <span class="pre">Any]],</span> <span class="pre">Body(multipart_form_part_limit=1)]</span></code>,
 where <code class="docutils literal notranslate"><span class="pre">MultipartBody</span></code> already is a declaration. An
 <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a> is now raised at
-startup if the ignored declaration is of a different kind, or sets an option
-to a value that is neither its default nor the value of the declaration in
-use. Declare the parameter or request body once instead, for example with a
-single <code class="docutils literal notranslate"><span class="pre">Body(media_type=RequestEncodingType.MULTI_PART,</span> <span class="pre">multipart_form_part_limit=1)</span></code>.</p>
+startup if an annotation contains more than one declaration of a parameter
+or request body, including nested shorthands such as
+<code class="docutils literal notranslate"><span class="pre">FromQuery[Annotated[int,</span> <span class="pre">QueryParameter(gt=0)]]</span></code> or
+<code class="docutils literal notranslate"><span class="pre">JSONBody[MultipartBody[dict[str,</span> <span class="pre">Any]]]</span></code>. Declare the parameter or request
+body once instead, for example with a single
+<code class="docutils literal notranslate"><span class="pre">Body(media_type=RequestEncodingType.MULTI_PART,</span> <span class="pre">multipart_form_part_limit=1)</span></code>.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/5135">https://github.com/litestar-org/litestar/issues/5135</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5316">https://github.com/litestar-org/litestar/pull/5316</a></span></p>
 </div>
 </dd>
