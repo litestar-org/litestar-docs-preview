@@ -9,6 +9,7 @@
     .. change:: Raise an exception for route handlers whose paths differ only in their path parameters
         :type: bugfix
         :breaking:
+        :pr: 5356
         :issue: 3622
 
         Route handlers for the same HTTP method whose paths differ only in the name or
@@ -44,6 +45,28 @@
         registered on a router or the application. An overridden handler keeps the
         position of the handler it overrides. Generated schemas and the output of
         ``litestar routes`` change order accordingly; routing is not affected.
+
+    .. change:: Show option names in full in the CLI ``--help`` output
+        :type: bugfix
+        :pr: 5346
+        :issue: 3822
+
+        With ``rich-click`` installed, the ``--help`` output of the CLI commands cut off
+        long option names such as ``--create-self-signed-cert`` on a terminal 80 columns
+        wide. The separate column for the type of an option is removed to make room for
+        the names; the type is still shown after the description of the option.
+
+    .. change:: Expire the session cookie when a server-side session is cleared
+        :type: bugfix
+        :pr: 5341
+        :issue: 5171
+
+        The cookie set by
+        :class:`~litestar.middleware.session.server_side.ServerSideSessionBackend` after
+        the session was cleared, for example with ``request.clear_session()``, still
+        carried the configured ``Max-Age``. As ``Max-Age`` takes precedence over
+        ``Expires``, browsers kept the ``null`` cookie and sent it with every request.
+        The cookie is now set with ``Max-Age=0``, so it is removed.
 
     .. change:: Run ``sync_to_thread`` dependencies in the executor set with ``set_asyncio_executor``
         :type: bugfix
