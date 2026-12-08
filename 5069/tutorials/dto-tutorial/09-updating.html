@@ -591,6 +591,14 @@ full data model to be submitted for update.</p>
 <p>In the handler, we create an instance of <code class="docutils literal notranslate"><span class="pre">Person</span></code>, simulating a database lookup, and then pass it to the
 <a class="reference internal" href="../../reference/dto/data_structures.html#litestar.dto.data_structures.DTOData.update_instance" title="litestar.dto.data_structures.DTOData.update_instance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DTOData.update_instance()</span></code></a> method, which returns the same instance
 after modifying it with the submitted data.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="../../reference/dto/data_structures.html#litestar.dto.data_structures.DTOData.update_instance" title="litestar.dto.data_structures.DTOData.update_instance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DTOData.update_instance()</span></code></a> performs a <em>shallow</em>
+update: each top-level field of the submitted data is assigned to the instance with <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#setattr" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">setattr()</span></code></a>. Nested
+models and relationships are not merged in place, and nested values are assigned as builtins (for example
+<code class="docutils literal notranslate"><span class="pre">dict</span></code> or <code class="docutils literal notranslate"><span class="pre">list[dict]</span></code>) rather than as model instances. If you need nested values rebuilt into model
+instances, use <a class="reference internal" href="../../reference/dto/data_structures.html#litestar.dto.data_structures.DTOData.create_instance" title="litestar.dto.data_structures.DTOData.create_instance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DTOData.create_instance()</span></code></a> instead.</p>
+</div>
 <img alt="../../_images/put_handlers.png" class="align-center" src="../../_images/put_handlers.png" />
 </section>
 <section id="patch-handlers">
