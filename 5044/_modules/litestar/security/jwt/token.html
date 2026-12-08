@@ -584,181 +584,185 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="Token.validate_issued_claims">
 <a class="viewcode-back" href="../../../../reference/security/jwt.html#litestar.security.jwt.Token.validate_issued_claims">[docs]</a>
 </span><span data-line="80">    <span class="k">def</span><span class="w"> </span><span class="nf">validate_issued_claims</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="81"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Verify token is fit to be issued.&quot;&quot;&quot;</span>
-</span><span data-line="82">        <span class="n">now</span> <span class="o">=</span> <span class="n">_normalize_datetime</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">))</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
-</span><span data-line="83">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="p">,</span> <span class="n">datetime</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">now</span><span class="p">:</span>
-</span><span data-line="84">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;exp value must be a datetime in the future&quot;</span><span class="p">)</span>
-</span><span data-line="85">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">iat</span><span class="p">,</span> <span class="n">datetime</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">iat</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">now</span><span class="p">:</span>
-</span><span data-line="86">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;iat must be a current or past time&quot;</span><span class="p">)</span></div>
+</span><span data-line="81"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Verify token is fit to be issued.</span>
+</span><span data-line="82">
+</span><span data-line="83"><span class="sd">        Only called by :meth:`encode`. When a token is decoded, the ``exp``, ``iat`` and</span>
+</span><span data-line="84"><span class="sd">        ``nbf`` claims are validated by PyJWT in :meth:`decode`.</span>
+</span><span data-line="85"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="86">        <span class="n">now</span> <span class="o">=</span> <span class="n">_normalize_datetime</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">))</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
+</span><span data-line="87">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">now</span><span class="p">:</span>
+</span><span data-line="88">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;exp value must be a datetime in the future&quot;</span><span class="p">)</span>
+</span><span data-line="89">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">iat</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">now</span><span class="p">:</span>
+</span><span data-line="90">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;iat must be a current or past time&quot;</span><span class="p">)</span></div>
 
-</span><span data-line="87">
+</span><span data-line="91">
 <div class="viewcode-block" id="Token.decode_payload">
 <a class="viewcode-back" href="../../../../reference/security/jwt.html#litestar.security.jwt.Token.decode_payload">[docs]</a>
-</span><span data-line="88">    <span class="nd">@classmethod</span>
-</span><span data-line="89">    <span class="k">def</span><span class="w"> </span><span class="nf">decode_payload</span><span class="p">(</span>
-</span><span data-line="90">        <span class="bp">cls</span><span class="p">,</span>
-</span><span data-line="91">        <span class="n">encoded_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="92">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
-</span><span data-line="93">        <span class="n">algorithms</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-</span><span data-line="94">        <span class="n">issuer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="95">        <span class="n">audience</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="96">        <span class="n">options</span><span class="p">:</span> <span class="n">JWTDecodeOptions</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="97">        <span class="n">leeway</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="98">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="99"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Decode and verify the JWT and return its payload&quot;&quot;&quot;</span>
-</span><span data-line="100">        <span class="k">return</span> <span class="n">jwt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
-</span><span data-line="101">            <span class="n">jwt</span><span class="o">=</span><span class="n">encoded_token</span><span class="p">,</span>
-</span><span data-line="102">            <span class="n">key</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
-</span><span data-line="103">            <span class="n">algorithms</span><span class="o">=</span><span class="n">algorithms</span><span class="p">,</span>
-</span><span data-line="104">            <span class="n">issuer</span><span class="o">=</span><span class="n">issuer</span><span class="p">,</span>
-</span><span data-line="105">            <span class="n">audience</span><span class="o">=</span><span class="n">audience</span><span class="p">,</span>
-</span><span data-line="106">            <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
-</span><span data-line="107">            <span class="n">leeway</span><span class="o">=</span><span class="n">leeway</span><span class="p">,</span>
-</span><span data-line="108">        <span class="p">)</span></div>
+</span><span data-line="92">    <span class="nd">@classmethod</span>
+</span><span data-line="93">    <span class="k">def</span><span class="w"> </span><span class="nf">decode_payload</span><span class="p">(</span>
+</span><span data-line="94">        <span class="bp">cls</span><span class="p">,</span>
+</span><span data-line="95">        <span class="n">encoded_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="96">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
+</span><span data-line="97">        <span class="n">algorithms</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span data-line="98">        <span class="n">issuer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="99">        <span class="n">audience</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="100">        <span class="n">options</span><span class="p">:</span> <span class="n">JWTDecodeOptions</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="101">        <span class="n">leeway</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="102">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="103"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Decode and verify the JWT and return its payload&quot;&quot;&quot;</span>
+</span><span data-line="104">        <span class="k">return</span> <span class="n">jwt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
+</span><span data-line="105">            <span class="n">jwt</span><span class="o">=</span><span class="n">encoded_token</span><span class="p">,</span>
+</span><span data-line="106">            <span class="n">key</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
+</span><span data-line="107">            <span class="n">algorithms</span><span class="o">=</span><span class="n">algorithms</span><span class="p">,</span>
+</span><span data-line="108">            <span class="n">issuer</span><span class="o">=</span><span class="n">issuer</span><span class="p">,</span>
+</span><span data-line="109">            <span class="n">audience</span><span class="o">=</span><span class="n">audience</span><span class="p">,</span>
+</span><span data-line="110">            <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
+</span><span data-line="111">            <span class="n">leeway</span><span class="o">=</span><span class="n">leeway</span><span class="p">,</span>
+</span><span data-line="112">        <span class="p">)</span></div>
 
-</span><span data-line="109">
+</span><span data-line="113">
 <div class="viewcode-block" id="Token.decode">
 <a class="viewcode-back" href="../../../../reference/security/jwt.html#litestar.security.jwt.Token.decode">[docs]</a>
-</span><span data-line="110">    <span class="nd">@classmethod</span>
-</span><span data-line="111">    <span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span>
-</span><span data-line="112">        <span class="bp">cls</span><span class="p">,</span>
-</span><span data-line="113">        <span class="n">encoded_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="114">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
-</span><span data-line="115">        <span class="n">algorithm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="116">        <span class="n">audience</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="117">        <span class="n">issuer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="118">        <span class="n">require_claims</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="119">        <span class="n">verify_exp</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="120">        <span class="n">verify_nbf</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="121">        <span class="n">strict_audience</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="122">        <span class="n">leeway</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="123">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="124"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Decode a passed in token string and return a Token instance.</span>
-</span><span data-line="125">
-</span><span data-line="126"><span class="sd">        Args:</span>
-</span><span data-line="127"><span class="sd">            encoded_token: A base64 string containing an encoded JWT.</span>
-</span><span data-line="128"><span class="sd">            secret: The secret with which the JWT is encoded.</span>
-</span><span data-line="129"><span class="sd">            algorithm: The algorithm used to encode the JWT.</span>
-</span><span data-line="130"><span class="sd">            audience: Verify the audience when decoding the token. If the audience in</span>
-</span><span data-line="131"><span class="sd">                the token does not match any audience given, raise a</span>
-</span><span data-line="132"><span class="sd">                :exc:`NotAuthorizedException`</span>
-</span><span data-line="133"><span class="sd">            issuer: Verify the issuer when decoding the token. If the issuer in the</span>
-</span><span data-line="134"><span class="sd">                token does not match any issuer given, raise a</span>
-</span><span data-line="135"><span class="sd">                :exc:`NotAuthorizedException`</span>
-</span><span data-line="136"><span class="sd">            require_claims: Verify that the given claims are present in the token</span>
-</span><span data-line="137"><span class="sd">            verify_exp: Verify that the value of the ``exp`` (*expiration*) claim is in</span>
-</span><span data-line="138"><span class="sd">                the future</span>
-</span><span data-line="139"><span class="sd">            verify_nbf: Verify that the value of the ``nbf`` (*not before*) claim is in</span>
-</span><span data-line="140"><span class="sd">                the past</span>
-</span><span data-line="141"><span class="sd">            strict_audience: Verify that the value of the ``aud`` (*audience*) claim is</span>
-</span><span data-line="142"><span class="sd">                a single value, and not a list of values, and matches ``audience``</span>
-</span><span data-line="143"><span class="sd">                exactly. Requires the value passed to the ``audience`` to be a sequence</span>
-</span><span data-line="144"><span class="sd">                of length 1</span>
-</span><span data-line="145"><span class="sd">            leeway: The number of potential seconds as a clock error for expired tokens.</span>
-</span><span data-line="146">
-</span><span data-line="147"><span class="sd">        Returns:</span>
-</span><span data-line="148"><span class="sd">            A decoded Token instance.</span>
-</span><span data-line="149">
-</span><span data-line="150"><span class="sd">        Raises:</span>
-</span><span data-line="151"><span class="sd">            NotAuthorizedException: If the token is invalid.</span>
-</span><span data-line="152"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="114">    <span class="nd">@classmethod</span>
+</span><span data-line="115">    <span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span>
+</span><span data-line="116">        <span class="bp">cls</span><span class="p">,</span>
+</span><span data-line="117">        <span class="n">encoded_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="118">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
+</span><span data-line="119">        <span class="n">algorithm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="120">        <span class="n">audience</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="121">        <span class="n">issuer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="122">        <span class="n">require_claims</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="123">        <span class="n">verify_exp</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="124">        <span class="n">verify_nbf</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="125">        <span class="n">strict_audience</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="126">        <span class="n">leeway</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="127">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="128"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Decode a passed in token string and return a Token instance.</span>
+</span><span data-line="129">
+</span><span data-line="130"><span class="sd">        Args:</span>
+</span><span data-line="131"><span class="sd">            encoded_token: A base64 string containing an encoded JWT.</span>
+</span><span data-line="132"><span class="sd">            secret: The secret with which the JWT is encoded.</span>
+</span><span data-line="133"><span class="sd">            algorithm: The algorithm used to encode the JWT.</span>
+</span><span data-line="134"><span class="sd">            audience: Verify the audience when decoding the token. If the audience in</span>
+</span><span data-line="135"><span class="sd">                the token does not match any audience given, raise a</span>
+</span><span data-line="136"><span class="sd">                :exc:`NotAuthorizedException`</span>
+</span><span data-line="137"><span class="sd">            issuer: Verify the issuer when decoding the token. If the issuer in the</span>
+</span><span data-line="138"><span class="sd">                token does not match any issuer given, raise a</span>
+</span><span data-line="139"><span class="sd">                :exc:`NotAuthorizedException`</span>
+</span><span data-line="140"><span class="sd">            require_claims: Verify that the given claims are present in the token</span>
+</span><span data-line="141"><span class="sd">            verify_exp: Verify that the value of the ``exp`` (*expiration*) claim is in</span>
+</span><span data-line="142"><span class="sd">                the future</span>
+</span><span data-line="143"><span class="sd">            verify_nbf: Verify that the value of the ``nbf`` (*not before*) claim is in</span>
+</span><span data-line="144"><span class="sd">                the past</span>
+</span><span data-line="145"><span class="sd">            strict_audience: Verify that the value of the ``aud`` (*audience*) claim is</span>
+</span><span data-line="146"><span class="sd">                a single value, and not a list of values, and matches ``audience``</span>
+</span><span data-line="147"><span class="sd">                exactly. Requires the value passed to the ``audience`` to be a sequence</span>
+</span><span data-line="148"><span class="sd">                of length 1</span>
+</span><span data-line="149"><span class="sd">            leeway: The number of potential seconds as a clock error for expired tokens.</span>
+</span><span data-line="150">
+</span><span data-line="151"><span class="sd">        Returns:</span>
+</span><span data-line="152"><span class="sd">            A decoded Token instance.</span>
 </span><span data-line="153">
-</span><span data-line="154">        <span class="n">options</span><span class="p">:</span> <span class="n">JWTDecodeOptions</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="155">            <span class="s2">&quot;verify_aud&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">audience</span><span class="p">),</span>
-</span><span data-line="156">            <span class="s2">&quot;verify_iss&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">issuer</span><span class="p">),</span>
-</span><span data-line="157">        <span class="p">}</span>
-</span><span data-line="158">        <span class="k">if</span> <span class="n">require_claims</span><span class="p">:</span>
-</span><span data-line="159">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;require&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">require_claims</span><span class="p">)</span>
-</span><span data-line="160">        <span class="k">if</span> <span class="n">verify_exp</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-</span><span data-line="161">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;verify_exp&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="162">        <span class="k">if</span> <span class="n">verify_nbf</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-</span><span data-line="163">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;verify_nbf&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="164">        <span class="k">if</span> <span class="n">strict_audience</span><span class="p">:</span>
-</span><span data-line="165">            <span class="k">if</span> <span class="n">audience</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">audience</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">audience</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">):</span>
-</span><span data-line="166">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;When using &#39;strict_audience=True&#39;, &#39;audience&#39; must be a sequence of length 1&quot;</span><span class="p">)</span>
-</span><span data-line="167">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;strict_aud&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="168">            <span class="c1"># although not documented, pyjwt requires audience to be a string if</span>
-</span><span data-line="169">            <span class="c1"># using the strict_aud option</span>
-</span><span data-line="170">            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">audience</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="171">                <span class="n">audience</span> <span class="o">=</span> <span class="n">audience</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="172">
-</span><span data-line="173">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="174">            <span class="n">payload</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">decode_payload</span><span class="p">(</span>
-</span><span data-line="175">                <span class="n">encoded_token</span><span class="o">=</span><span class="n">encoded_token</span><span class="p">,</span>
-</span><span data-line="176">                <span class="n">secret</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
-</span><span data-line="177">                <span class="n">algorithms</span><span class="o">=</span><span class="p">[</span><span class="n">algorithm</span><span class="p">],</span>
-</span><span data-line="178">                <span class="n">audience</span><span class="o">=</span><span class="n">audience</span><span class="p">,</span>
-</span><span data-line="179">                <span class="n">issuer</span><span class="o">=</span><span class="n">issuer</span><span class="p">,</span>
-</span><span data-line="180">                <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
-</span><span data-line="181">                <span class="n">leeway</span><span class="o">=</span><span class="n">leeway</span><span class="p">,</span>
-</span><span data-line="182">            <span class="p">)</span>
-</span><span data-line="183">            <span class="c1"># msgspec can do these conversions as well, but to keep backwards</span>
-</span><span data-line="184">            <span class="c1"># compatibility, we do it ourselves, since the datetime parsing works a</span>
-</span><span data-line="185">            <span class="c1"># little bit different there</span>
-</span><span data-line="186">            <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;exp&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_decode_datetime_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;exp&quot;</span><span class="p">)</span>
-</span><span data-line="187">            <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;iat&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_decode_datetime_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;iat&quot;</span><span class="p">)</span>
-</span><span data-line="188">            <span class="bp">cls</span><span class="o">.</span><span class="n">_require_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;sub&quot;</span><span class="p">)</span>
-</span><span data-line="189">            <span class="n">extra_fields</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">-</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span>
-</span><span data-line="190">            <span class="n">extras</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;extras&quot;</span><span class="p">,</span> <span class="p">{})</span>
-</span><span data-line="191">            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">extra_fields</span><span class="p">:</span>
-</span><span data-line="192">                <span class="n">extras</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-</span><span data-line="193">            <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="bp">cls</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span data-line="194">        <span class="k">except</span> <span class="p">(</span>
-</span><span data-line="195">            <span class="ne">KeyError</span><span class="p">,</span>
-</span><span data-line="196">            <span class="n">jwt</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">InvalidTokenError</span><span class="p">,</span>
-</span><span data-line="197">            <span class="n">ImproperlyConfiguredException</span><span class="p">,</span>
-</span><span data-line="198">            <span class="n">msgspec</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">,</span>
-</span><span data-line="199">        <span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="200">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+</span><span data-line="154"><span class="sd">        Raises:</span>
+</span><span data-line="155"><span class="sd">            NotAuthorizedException: If the token is invalid.</span>
+</span><span data-line="156"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="157">
+</span><span data-line="158">        <span class="n">options</span><span class="p">:</span> <span class="n">JWTDecodeOptions</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="159">            <span class="s2">&quot;verify_aud&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">audience</span><span class="p">),</span>
+</span><span data-line="160">            <span class="s2">&quot;verify_iss&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">issuer</span><span class="p">),</span>
+</span><span data-line="161">        <span class="p">}</span>
+</span><span data-line="162">        <span class="k">if</span> <span class="n">require_claims</span><span class="p">:</span>
+</span><span data-line="163">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;require&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">require_claims</span><span class="p">)</span>
+</span><span data-line="164">        <span class="k">if</span> <span class="n">verify_exp</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+</span><span data-line="165">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;verify_exp&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="166">        <span class="k">if</span> <span class="n">verify_nbf</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+</span><span data-line="167">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;verify_nbf&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="168">        <span class="k">if</span> <span class="n">strict_audience</span><span class="p">:</span>
+</span><span data-line="169">            <span class="k">if</span> <span class="n">audience</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">audience</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">audience</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">):</span>
+</span><span data-line="170">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;When using &#39;strict_audience=True&#39;, &#39;audience&#39; must be a sequence of length 1&quot;</span><span class="p">)</span>
+</span><span data-line="171">            <span class="n">options</span><span class="p">[</span><span class="s2">&quot;strict_aud&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="172">            <span class="c1"># although not documented, pyjwt requires audience to be a string if</span>
+</span><span data-line="173">            <span class="c1"># using the strict_aud option</span>
+</span><span data-line="174">            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">audience</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="175">                <span class="n">audience</span> <span class="o">=</span> <span class="n">audience</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="176">
+</span><span data-line="177">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="178">            <span class="n">payload</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">decode_payload</span><span class="p">(</span>
+</span><span data-line="179">                <span class="n">encoded_token</span><span class="o">=</span><span class="n">encoded_token</span><span class="p">,</span>
+</span><span data-line="180">                <span class="n">secret</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
+</span><span data-line="181">                <span class="n">algorithms</span><span class="o">=</span><span class="p">[</span><span class="n">algorithm</span><span class="p">],</span>
+</span><span data-line="182">                <span class="n">audience</span><span class="o">=</span><span class="n">audience</span><span class="p">,</span>
+</span><span data-line="183">                <span class="n">issuer</span><span class="o">=</span><span class="n">issuer</span><span class="p">,</span>
+</span><span data-line="184">                <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
+</span><span data-line="185">                <span class="n">leeway</span><span class="o">=</span><span class="n">leeway</span><span class="p">,</span>
+</span><span data-line="186">            <span class="p">)</span>
+</span><span data-line="187">            <span class="c1"># msgspec can do these conversions as well, but to keep backwards</span>
+</span><span data-line="188">            <span class="c1"># compatibility, we do it ourselves, since the datetime parsing works a</span>
+</span><span data-line="189">            <span class="c1"># little bit different there</span>
+</span><span data-line="190">            <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;exp&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_decode_datetime_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;exp&quot;</span><span class="p">)</span>
+</span><span data-line="191">            <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;iat&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_decode_datetime_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;iat&quot;</span><span class="p">)</span>
+</span><span data-line="192">            <span class="bp">cls</span><span class="o">.</span><span class="n">_require_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">&quot;sub&quot;</span><span class="p">)</span>
+</span><span data-line="193">            <span class="n">extra_fields</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">-</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span>
+</span><span data-line="194">            <span class="n">extras</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;extras&quot;</span><span class="p">,</span> <span class="p">{})</span>
+</span><span data-line="195">            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">extra_fields</span><span class="p">:</span>
+</span><span data-line="196">                <span class="n">extras</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span data-line="197">            <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="bp">cls</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="198">        <span class="k">except</span> <span class="p">(</span>
+</span><span data-line="199">            <span class="ne">KeyError</span><span class="p">,</span>
+</span><span data-line="200">            <span class="n">jwt</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">InvalidTokenError</span><span class="p">,</span>
+</span><span data-line="201">            <span class="n">ImproperlyConfiguredException</span><span class="p">,</span>
+</span><span data-line="202">            <span class="n">msgspec</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">,</span>
+</span><span data-line="203">        <span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="204">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
 
-</span><span data-line="201">
-</span><span data-line="202">    <span class="nd">@classmethod</span>
-</span><span data-line="203">    <span class="k">def</span><span class="w"> </span><span class="nf">_require_claim</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">claim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="204">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="205">            <span class="k">return</span> <span class="n">payload</span><span class="p">[</span><span class="n">claim</span><span class="p">]</span>
-</span><span data-line="206">        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="207">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span data-line="208">
-</span><span data-line="209">    <span class="nd">@classmethod</span>
-</span><span data-line="210">    <span class="k">def</span><span class="w"> </span><span class="nf">_decode_datetime_claim</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">claim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
-</span><span data-line="211">        <span class="n">claim_value</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_require_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">claim</span><span class="p">)</span>
-</span><span data-line="212">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="213">            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">claim_value</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
-</span><span data-line="214">        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
-</span><span data-line="215">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-</span><span data-line="216">
+</span><span data-line="205">
+</span><span data-line="206">    <span class="nd">@classmethod</span>
+</span><span data-line="207">    <span class="k">def</span><span class="w"> </span><span class="nf">_require_claim</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">claim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="208">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="209">            <span class="k">return</span> <span class="n">payload</span><span class="p">[</span><span class="n">claim</span><span class="p">]</span>
+</span><span data-line="210">        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="211">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span data-line="212">
+</span><span data-line="213">    <span class="nd">@classmethod</span>
+</span><span data-line="214">    <span class="k">def</span><span class="w"> </span><span class="nf">_decode_datetime_claim</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">claim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
+</span><span data-line="215">        <span class="n">claim_value</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_require_claim</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">claim</span><span class="p">)</span>
+</span><span data-line="216">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="217">            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">claim_value</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
+</span><span data-line="218">        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+</span><span data-line="219">            <span class="k">raise</span> <span class="n">NotAuthorizedException</span><span class="p">(</span><span class="s2">&quot;Invalid token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="220">
 <div class="viewcode-block" id="Token.encode">
 <a class="viewcode-back" href="../../../../reference/security/jwt.html#litestar.security.jwt.Token.encode">[docs]</a>
-</span><span data-line="217">    <span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span>
-</span><span data-line="218">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="219">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
-</span><span data-line="220">        <span class="n">algorithm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="221">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="222">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="223"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Encode the token instance into a string.</span>
-</span><span data-line="224">
-</span><span data-line="225"><span class="sd">        Args:</span>
-</span><span data-line="226"><span class="sd">            secret: The secret with which the JWT is encoded.</span>
-</span><span data-line="227"><span class="sd">            algorithm: The algorithm used to encode the JWT.</span>
-</span><span data-line="228"><span class="sd">            headers: Optional headers to include in the JWT (e.g., {&quot;kid&quot;: &quot;...&quot;}).</span>
-</span><span data-line="229">
-</span><span data-line="230"><span class="sd">        Returns:</span>
-</span><span data-line="231"><span class="sd">            An encoded token string.</span>
-</span><span data-line="232">
-</span><span data-line="233"><span class="sd">        Raises:</span>
-</span><span data-line="234"><span class="sd">            ImproperlyConfiguredException: If the token is not fit to be issued, or if</span>
-</span><span data-line="235"><span class="sd">                encoding fails.</span>
-</span><span data-line="236"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="237">        <span class="bp">self</span><span class="o">.</span><span class="n">validate_issued_claims</span><span class="p">()</span>
-</span><span data-line="238">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="239">            <span class="k">return</span> <span class="n">jwt</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
-</span><span data-line="240">                <span class="n">payload</span><span class="o">=</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">},</span>
-</span><span data-line="241">                <span class="n">key</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
-</span><span data-line="242">                <span class="n">algorithm</span><span class="o">=</span><span class="n">algorithm</span><span class="p">,</span>
-</span><span data-line="243">                <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="244">            <span class="p">)</span>
-</span><span data-line="245">        <span class="k">except</span> <span class="p">(</span><span class="n">jwt</span><span class="o">.</span><span class="n">DecodeError</span><span class="p">,</span> <span class="ne">NotImplementedError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="246">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;Failed to encode token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+</span><span data-line="221">    <span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span>
+</span><span data-line="222">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="223">        <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
+</span><span data-line="224">        <span class="n">algorithm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="225">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="226">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="227"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Encode the token instance into a string.</span>
+</span><span data-line="228">
+</span><span data-line="229"><span class="sd">        Args:</span>
+</span><span data-line="230"><span class="sd">            secret: The secret with which the JWT is encoded.</span>
+</span><span data-line="231"><span class="sd">            algorithm: The algorithm used to encode the JWT.</span>
+</span><span data-line="232"><span class="sd">            headers: Optional headers to include in the JWT (e.g., {&quot;kid&quot;: &quot;...&quot;}).</span>
+</span><span data-line="233">
+</span><span data-line="234"><span class="sd">        Returns:</span>
+</span><span data-line="235"><span class="sd">            An encoded token string.</span>
+</span><span data-line="236">
+</span><span data-line="237"><span class="sd">        Raises:</span>
+</span><span data-line="238"><span class="sd">            ImproperlyConfiguredException: If the token is not fit to be issued, or if</span>
+</span><span data-line="239"><span class="sd">                encoding fails.</span>
+</span><span data-line="240"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="241">        <span class="bp">self</span><span class="o">.</span><span class="n">validate_issued_claims</span><span class="p">()</span>
+</span><span data-line="242">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="243">            <span class="k">return</span> <span class="n">jwt</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+</span><span data-line="244">                <span class="n">payload</span><span class="o">=</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">},</span>
+</span><span data-line="245">                <span class="n">key</span><span class="o">=</span><span class="n">secret</span><span class="p">,</span>
+</span><span data-line="246">                <span class="n">algorithm</span><span class="o">=</span><span class="n">algorithm</span><span class="p">,</span>
+</span><span data-line="247">                <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="248">            <span class="p">)</span>
+</span><span data-line="249">        <span class="k">except</span> <span class="p">(</span><span class="n">jwt</span><span class="o">.</span><span class="n">DecodeError</span><span class="p">,</span> <span class="ne">NotImplementedError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="250">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;Failed to encode token&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
 </div>
 
 </span></pre></div>
