@@ -1572,9 +1572,9 @@ to indicate whether to bypass the middleware for the current request.</p>
 <dt>Let <code class="docutils literal notranslate"><span class="pre">URL.with_replacements</span></code> clear the scheme, netloc, path and fragment<a class="headerlink reference internal" href="#3.0.0-let" id="3.0.0-let">#</a></dt><dd><div class="changelog-change docutils container">
 <p><a class="reference internal" href="../reference/datastructures/index.html#litestar.datastructures.URL.with_replacements" title="litestar.datastructures.URL.with_replacements"><code class="xref py py-meth docutils literal notranslate"><span class="pre">URL.with_replacements()</span></code></a>
 ignored an empty string passed for <code class="docutils literal notranslate"><span class="pre">scheme</span></code>, <code class="docutils literal notranslate"><span class="pre">netloc</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code> or
-<code class="docutils literal notranslate"><span class="pre">fragment</span></code>, so those components could not be removed. They now use the
-<code class="docutils literal notranslate"><span class="pre">Empty</span></code> sentinel like <code class="docutils literal notranslate"><span class="pre">query</span></code>: omitting a component keeps it, and passing
-<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> clears it.</p>
+<code class="docutils literal notranslate"><span class="pre">fragment</span></code>, so those components could not be removed. They now work like
+<code class="docutils literal notranslate"><span class="pre">query</span></code>: omitting a component keeps it, and passing <code class="docutils literal notranslate"><span class="pre">None</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>)
+clears it.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5074">https://github.com/litestar-org/litestar/pull/5074</a></span></p>
 </div>
 </dd>

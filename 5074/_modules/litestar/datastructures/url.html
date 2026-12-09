@@ -720,16 +720,16 @@ data-aria-dark="Switch to auto color mode">
 <a class="viewcode-back" href="../../../reference/datastructures/index.html#litestar.datastructures.URL.with_replacements">[docs]</a>
 </span><span data-line="203">    <span class="k">def</span><span class="w"> </span><span class="nf">with_replacements</span><span class="p">(</span>
 </span><span data-line="204">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="205">        <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
-</span><span data-line="206">        <span class="n">netloc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
-</span><span data-line="207">        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="205">        <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="206">        <span class="n">netloc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="207">        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
 </span><span data-line="208">        <span class="n">query</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">MultiDict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
-</span><span data-line="209">        <span class="n">fragment</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="209">        <span class="n">fragment</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
 </span><span data-line="210">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 </span><span data-line="211"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a new URL, replacing the given components.</span>
 </span><span data-line="212">
-</span><span data-line="213"><span class="sd">        A component that is not passed keeps its current value. Passing an empty</span>
-</span><span data-line="214"><span class="sd">        string clears it.</span>
+</span><span data-line="213"><span class="sd">        A component that is not passed keeps its current value. Passing ``None``</span>
+</span><span data-line="214"><span class="sd">        (or an empty string) clears it.</span>
 </span><span data-line="215">
 </span><span data-line="216"><span class="sd">        Args:</span>
 </span><span data-line="217"><span class="sd">            scheme: URL scheme</span>
@@ -744,44 +744,45 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="226">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">MultiDict</span><span class="p">):</span>
 </span><span data-line="227">            <span class="n">query</span> <span class="o">=</span> <span class="n">urlencode</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">)</span>
 </span><span data-line="228">
-</span><span data-line="229">        <span class="n">query</span> <span class="o">=</span> <span class="p">(</span><span class="n">query</span> <span class="k">if</span> <span class="n">query</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">query</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
-</span><span data-line="230">
-</span><span data-line="231">        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">from_components</span><span class="p">(</span>
-</span><span data-line="232">            <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span> <span class="k">if</span> <span class="n">scheme</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">scheme</span><span class="p">,</span>
-</span><span data-line="233">            <span class="n">netloc</span><span class="o">=</span><span class="n">netloc</span> <span class="k">if</span> <span class="n">netloc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">netloc</span><span class="p">,</span>
-</span><span data-line="234">            <span class="n">path</span><span class="o">=</span><span class="n">path</span> <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
-</span><span data-line="235">            <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
-</span><span data-line="236">            <span class="n">fragment</span><span class="o">=</span><span class="n">fragment</span> <span class="k">if</span> <span class="n">fragment</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">fragment</span><span class="p">,</span>
-</span><span data-line="237">        <span class="p">)</span></div>
+</span><span data-line="229">        <span class="k">def</span><span class="w"> </span><span class="nf">replace</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EmptyType</span><span class="p">,</span> <span class="n">current</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="230">            <span class="k">return</span> <span class="n">current</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">Empty</span> <span class="k">else</span> <span class="n">value</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+</span><span data-line="231">
+</span><span data-line="232">        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">from_components</span><span class="p">(</span>
+</span><span data-line="233">            <span class="n">scheme</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">scheme</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">scheme</span><span class="p">),</span>
+</span><span data-line="234">            <span class="n">netloc</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">netloc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">netloc</span><span class="p">),</span>
+</span><span data-line="235">            <span class="n">path</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">),</span>
+</span><span data-line="236">            <span class="n">query</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">query</span><span class="p">),</span>
+</span><span data-line="237">            <span class="n">fragment</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">fragment</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fragment</span><span class="p">),</span>
+</span><span data-line="238">        <span class="p">)</span></div>
 
-</span><span data-line="238">
-</span><span data-line="239">    <span class="nd">@property</span>
-</span><span data-line="240">    <span class="k">def</span><span class="w"> </span><span class="nf">query_params</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MultiDict</span><span class="p">:</span>
-</span><span data-line="241"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Query parameters of a URL as a :class:`MultiDict &lt;.datastructures.multi_dicts.MultiDict&gt;`</span>
-</span><span data-line="242">
-</span><span data-line="243"><span class="sd">        Returns:</span>
-</span><span data-line="244"><span class="sd">            A :class:`MultiDict &lt;.datastructures.multi_dicts.MultiDict&gt;` with query parameters</span>
-</span><span data-line="245">
-</span><span data-line="246"><span class="sd">        Notes:</span>
-</span><span data-line="247"><span class="sd">            - The returned ``MultiDict`` is mutable, :class:`URL` itself is *immutable*,</span>
-</span><span data-line="248"><span class="sd">                therefore mutating the query parameters will not directly mutate the ``URL``.</span>
-</span><span data-line="249"><span class="sd">                If you want to modify query parameters, make  modifications in the</span>
-</span><span data-line="250"><span class="sd">                multidict and pass them back to :meth:`with_replacements`</span>
-</span><span data-line="251"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="252">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
-</span><span data-line="253">            <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span> <span class="o">=</span> <span class="n">MultiDict</span><span class="p">(</span><span class="n">parse_query_string</span><span class="p">(</span><span class="n">query_string</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">query</span><span class="o">.</span><span class="n">encode</span><span class="p">()))</span>
-</span><span data-line="254">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span>
-</span><span data-line="255">
-</span><span data-line="256">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="257">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_url</span>
-</span><span data-line="258">
-</span><span data-line="259">    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="260">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">URL</span><span class="p">)):</span>
-</span><span data-line="261">            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
-</span><span data-line="262">        <span class="k">return</span> <span class="bp">NotImplemented</span>  <span class="c1"># pragma: no cover</span>
-</span><span data-line="263">
-</span><span data-line="264">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="265">        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_url</span><span class="si">!r}</span><span class="s2">)&quot;</span></div>
+</span><span data-line="239">
+</span><span data-line="240">    <span class="nd">@property</span>
+</span><span data-line="241">    <span class="k">def</span><span class="w"> </span><span class="nf">query_params</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MultiDict</span><span class="p">:</span>
+</span><span data-line="242"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Query parameters of a URL as a :class:`MultiDict &lt;.datastructures.multi_dicts.MultiDict&gt;`</span>
+</span><span data-line="243">
+</span><span data-line="244"><span class="sd">        Returns:</span>
+</span><span data-line="245"><span class="sd">            A :class:`MultiDict &lt;.datastructures.multi_dicts.MultiDict&gt;` with query parameters</span>
+</span><span data-line="246">
+</span><span data-line="247"><span class="sd">        Notes:</span>
+</span><span data-line="248"><span class="sd">            - The returned ``MultiDict`` is mutable, :class:`URL` itself is *immutable*,</span>
+</span><span data-line="249"><span class="sd">                therefore mutating the query parameters will not directly mutate the ``URL``.</span>
+</span><span data-line="250"><span class="sd">                If you want to modify query parameters, make  modifications in the</span>
+</span><span data-line="251"><span class="sd">                multidict and pass them back to :meth:`with_replacements`</span>
+</span><span data-line="252"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="253">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
+</span><span data-line="254">            <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span> <span class="o">=</span> <span class="n">MultiDict</span><span class="p">(</span><span class="n">parse_query_string</span><span class="p">(</span><span class="n">query_string</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">query</span><span class="o">.</span><span class="n">encode</span><span class="p">()))</span>
+</span><span data-line="255">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_query_params</span>
+</span><span data-line="256">
+</span><span data-line="257">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="258">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_url</span>
+</span><span data-line="259">
+</span><span data-line="260">    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="261">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">URL</span><span class="p">)):</span>
+</span><span data-line="262">            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+</span><span data-line="263">        <span class="k">return</span> <span class="bp">NotImplemented</span>  <span class="c1"># pragma: no cover</span>
+</span><span data-line="264">
+</span><span data-line="265">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="266">        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_url</span><span class="si">!r}</span><span class="s2">)&quot;</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
