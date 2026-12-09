@@ -63,7 +63,10 @@
             <span>About</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev/about">
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev">
+                <span>Official Website</span>
+                <small>The Litestar project website</small>
+              </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
               </a></li><li><a href="https://litestar.dev/about/litestar-releases">
@@ -96,9 +99,6 @@
               </a></li><li><a href="https://github.com/orgs/litestar-org/discussions">
                 <span>GitHub Discussions</span>
                 <small>GitHub Discussions</small>
-              </a></li><li><a href="https://stackoverflow.com/questions/tagged/litestar">
-                <span>Stack Overflow</span>
-                <small>We monitor the <code><b>litestar</b></code> tag on Stack Overflow</small>
               </a></li></ul>
       </li><li class="link">
           <a href="https://github.com/sponsors/Litestar-Org">
@@ -290,7 +290,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/allowed_hosts.html">allowed_hosts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/authentication.html">authentication</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/compression.html">compression</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../reference/middleware/csrf.html">csrf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/logging.html">logging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/rate_limit.html">rate_limit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/middleware/session/index.html">session</a><ul>
@@ -308,7 +307,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../reference/openapi/spec.html">spec</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../reference/pagination.html">pagination</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/params.html">params</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/plugins/index.html">plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../reference/plugins/attrs.html">attrs</a></li>
@@ -451,6 +449,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#enabling-all-cli-features">Enabling all CLI features</a></li>
 <li><a class="reference internal" href="#autodiscovery">Autodiscovery</a></li>
 <li><a class="reference internal" href="#specifying-an-application-explicitly">Specifying an application explicitly</a></li>
+<li><a class="reference internal" href="#loading-environment-variables-from-a-file">Loading environment variables from a file</a></li>
+<li><a class="reference internal" href="#configuring-uvicorn-with-environment-variables">Configuring uvicorn with environment variables</a></li>
 <li><a class="reference internal" href="#extending-the-cli">Extending the CLI</a><ul>
 <li><a class="reference internal" href="#using-entry-points">Using entry points</a></li>
 <li><a class="reference internal" href="#using-a-plugin">Using a plugin</a></li>
@@ -588,10 +588,10 @@ callables annotated to return a <a class="reference internal" href="../reference
 </ol>
 <p>Within these locations, Litestar CLI looks for:</p>
 <ol class="arabic simple">
-<li><p>An <a class="reference external" href="https://docs.python.org/3/glossary.html#term-object" title="(in Python v3.14)"><span class="xref std std-term">object</span></a> named <code class="docutils literal notranslate"><span class="pre">app</span></code> that is an instance of <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a></p></li>
+<li><p>An <a class="reference external" href="https://docs.python.org/3/glossary.html#term-object" title="(in Python v3.15)"><span class="xref std std-term">object</span></a> named <code class="docutils literal notranslate"><span class="pre">app</span></code> that is an instance of <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a></p></li>
 <li><p>An object named <code class="docutils literal notranslate"><span class="pre">application</span></code> that is an instance of <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a></p></li>
 <li><p>Any object that is an instance of <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a></p></li>
-<li><p>A <a class="reference external" href="https://docs.python.org/3/glossary.html#term-callable" title="(in Python v3.14)"><span class="xref std std-term">callable</span></a> named <code class="docutils literal notranslate"><span class="pre">create_app</span></code></p></li>
+<li><p>A <a class="reference external" href="https://docs.python.org/3/glossary.html#term-callable" title="(in Python v3.15)"><span class="xref std std-term">callable</span></a> named <code class="docutils literal notranslate"><span class="pre">create_app</span></code></p></li>
 <li><p>A callable annotated to return an instance of <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a></p></li>
 </ol>
 </section>
@@ -615,6 +615,44 @@ the environment variable.</p>
 </div>
 </div>
 </section>
+<section id="loading-environment-variables-from-a-file">
+<h2>Loading environment variables from a file<a class="headerlink" href="#loading-environment-variables-from-a-file" title="Link to this heading">¶</a></h2>
+<p>If <a class="reference external" href="https://pypi.org/project/python-dotenv/">python-dotenv</a> is installed, the CLI loads
+environment variables from a <code class="docutils literal notranslate"><span class="pre">.env</span></code> file before the application is loaded. Variables
+that are already set in the environment are not overridden.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> to load one or more specific files instead of the default <code class="docutils literal notranslate"><span class="pre">.env</span></code>
+file. If several files define the same variable, the file given last wins.
+<code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> disables loading of the default <code class="docutils literal notranslate"><span class="pre">.env</span></code> file.</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">Using ‘litestar run’ with specific env files</span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">litestar<span class="w"> </span>--env-file<span class="o">=</span>.env<span class="w"> </span>--env-file<span class="o">=</span>.env.local<span class="w"> </span>run
+</span></pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">Using ‘litestar run’ without loading the default ‘.env’ file</span><a class="headerlink" href="#id6" title="Link to this code">¶</a></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">litestar<span class="w"> </span>--no-env-file<span class="w"> </span>run
+</span></pre></div>
+</div>
+</div>
+</section>
+<section id="configuring-uvicorn-with-environment-variables">
+<h2>Configuring uvicorn with environment variables<a class="headerlink" href="#configuring-uvicorn-with-environment-variables" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> honours the <code class="docutils literal notranslate"><span class="pre">UVICORN_*</span></code> environment variables read by
+<a class="reference external" href="https://www.uvicorn.org/settings/">uvicorn’s own CLI</a>, for example <code class="docutils literal notranslate"><span class="pre">UVICORN_LOOP</span></code>
+or <code class="docutils literal notranslate"><span class="pre">UVICORN_LOG_LEVEL</span></code>.</p>
+<p>The application, the host and port, reloading and the number of workers are always
+controlled by the options of <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> and their <code class="docutils literal notranslate"><span class="pre">LITESTAR_*</span></code> variables, so
+<code class="docutils literal notranslate"><span class="pre">UVICORN_APP_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">UVICORN_HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">UVICORN_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">UVICORN_RELOAD*</span></code> and
+<code class="docutils literal notranslate"><span class="pre">UVICORN_WORKERS</span></code> are ignored. Other options given to <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code>, such as
+<code class="docutils literal notranslate"><span class="pre">--uds</span></code> or <code class="docutils literal notranslate"><span class="pre">--ssl-certfile</span></code>, take precedence over the corresponding variable.</p>
+<div class="literal-block-wrapper docutils container" id="id7">
+<div class="code-block-caption"><span class="caption-text">Using ‘litestar run’ with the asyncio event loop</span><a class="headerlink" href="#id7" title="Link to this code">¶</a></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">UVICORN_LOOP</span><span class="o">=</span>asyncio<span class="w"> </span>litestar<span class="w"> </span>run
+</span></pre></div>
+</div>
+</div>
+</section>
 <section id="extending-the-cli">
 <h2>Extending the CLI<a class="headerlink" href="#extending-the-cli" title="Link to this heading">¶</a></h2>
 <p>Litestar’s CLI is built with <a class="reference external" href="https://click.palletsprojects.com/">click</a> and can be extended by making use of
@@ -623,13 +661,13 @@ or by creating a plugin inheriting from <a class="reference internal" href="../r
 <section id="using-entry-points">
 <h3>Using entry points<a class="headerlink" href="#using-entry-points" title="Link to this heading">¶</a></h3>
 <p>Entry points for the CLI can be added under the <code class="docutils literal notranslate"><span class="pre">litestar.commands</span></code> group. These
-entries should point to a <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Command" title="(in Click v8.5.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Command</span></code></a> or <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Group" title="(in Click v8.5.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Group</span></code></a>:</p>
+entries should point to a <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Command" title="(in Click v9.0.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Command</span></code></a> or <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Group" title="(in Click v9.0.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Group</span></code></a>:</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
 <label class="sd-tab-label" for="sd-tab-item-0">
 setup.py</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://setuptools.pypa.io/en/latest/">setuptools</a></span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id8">
+<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://setuptools.pypa.io/en/latest/">setuptools</a></span><a class="headerlink" href="#id8" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">setuptools</span><span class="w"> </span><span class="kn">import</span> <span class="n">setup</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">setup</span><span class="p">(</span>
@@ -646,8 +684,8 @@ setup.py</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
 <label class="sd-tab-label" for="sd-tab-item-1">
 pdm</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id6">
-<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://pdm.fming.dev/">PDM</a></span><a class="headerlink" href="#id6" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id9">
+<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://pdm.fming.dev/">PDM</a></span><a class="headerlink" href="#id9" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[project.scripts]</span>
 </span><span data-line="2"><span class="n">my_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_litestar_plugin.cli:main&quot;</span>
 </span><span data-line="3">
@@ -662,8 +700,8 @@ pdm</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
 <label class="sd-tab-label" for="sd-tab-item-2">
 poetry</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id7">
-<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://python-poetry.org/">poetry</a></span><a class="headerlink" href="#id7" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id10">
+<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://python-poetry.org/">poetry</a></span><a class="headerlink" href="#id10" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[project.entry-points.</span><span class="s2">&quot;litestar.commands&quot;</span><span class="k">]</span>
 </span><span data-line="2"><span class="n">my_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_litestar_plugin.cli:main&quot;</span>
 </span></pre></div>
@@ -673,8 +711,8 @@ poetry</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
 <label class="sd-tab-label" for="sd-tab-item-3">
 uv</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id8">
-<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://docs.astral.sh/uv/">uv</a></span><a class="headerlink" href="#id8" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id11">
+<div class="code-block-caption"><span class="caption-text">Using <a class="reference external" href="https://docs.astral.sh/uv/">uv</a></span><a class="headerlink" href="#id11" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[project.entry-points.</span><span class="s2">&quot;litestar.commands&quot;</span><span class="k">]</span>
 </span><span data-line="2"><span class="n">my_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_litestar_plugin.cli:main&quot;</span>
 </span></pre></div>
@@ -687,9 +725,9 @@ uv</label><div class="sd-tab-content docutils">
 <h3>Using a plugin<a class="headerlink" href="#using-a-plugin" title="Link to this heading">¶</a></h3>
 <p>A plugin extending the CLI can be created using the <a class="reference internal" href="../reference/plugins/index.html#litestar.plugins.CLIPlugin" title="litestar.plugins.CLIPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">CLIPlugin</span></code></a>.
 Its <a class="reference internal" href="../reference/plugins/index.html#litestar.plugins.CLIPlugin.on_cli_init" title="litestar.plugins.CLIPlugin.on_cli_init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">on_cli_init()</span></code></a> will be called during the initialization of the CLI,
-and receive the root <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Group" title="(in Click v8.5.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Group</span></code></a> as its first argument, which can then be used to add or override commands:</p>
-<div class="literal-block-wrapper docutils container" id="id9">
-<div class="code-block-caption"><span class="caption-text">Creating a CLI plugin</span><a class="headerlink" href="#id9" title="Link to this code">¶</a></div>
+and receive the root <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Group" title="(in Click v9.0.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Group</span></code></a> as its first argument, which can then be used to add or override commands:</p>
+<div class="literal-block-wrapper docutils container" id="id12">
+<div class="code-block-caption"><span class="caption-text">Creating a CLI plugin</span><a class="headerlink" href="#id12" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLIPlugin</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">click</span><span class="w"> </span><span class="kn">import</span> <span class="n">Group</span>
@@ -712,8 +750,8 @@ and receive the root <a class="reference external" href="https://click.palletspr
 <p>When extending the Litestar CLI, you will most likely need access to the loaded <code class="docutils literal notranslate"><span class="pre">Litestar</span></code> instance.
 You can achieve this by adding the special <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter to your CLI functions. This will cause the
 <code class="docutils literal notranslate"><span class="pre">Litestar</span></code> instance to be injected into the function whenever it is called from a click-context.</p>
-<div class="literal-block-wrapper docutils container" id="id10">
-<div class="code-block-caption"><span class="caption-text">Accessing the app instance programmatically</span><a class="headerlink" href="#id10" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id13">
+<div class="code-block-caption"><span class="caption-text">Accessing the app instance programmatically</span><a class="headerlink" href="#id13" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
 </span><span data-line="3">
@@ -732,8 +770,8 @@ You can achieve this by adding the special <code class="docutils literal notrans
 <input id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="3.11" for="sd-tab-item-4">
 Python 3.11+</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id11">
-<div class="code-block-caption"><span class="caption-text">Using the <cite>server_lifespan</cite> hook</span><a class="headerlink" href="#id11" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id14">
+<div class="code-block-caption"><span class="caption-text">Using the <cite>server_lifespan</cite> hook</span><a class="headerlink" href="#id14" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generator</span>
 </span><span data-line="3">
@@ -760,8 +798,8 @@ Python 3.11+</label><div class="sd-tab-content docutils">
 <input checked="checked" id="sd-tab-item-5" name="sd-tab-set-1" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="3.13" for="sd-tab-item-5">
 Python 3.13+</label><div class="sd-tab-content docutils">
-<div class="literal-block-wrapper docutils container" id="id12">
-<div class="code-block-caption"><span class="caption-text">Using the <cite>server_lifespan</cite> hook</span><a class="headerlink" href="#id12" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id15">
+<div class="code-block-caption"><span class="caption-text">Using the <cite>server_lifespan</cite> hook</span><a class="headerlink" href="#id15" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generator</span>
 </span><span data-line="3">
@@ -791,8 +829,8 @@ Python 3.13+</label><div class="sd-tab-content docutils">
 <section id="cli-reference">
 <h2>CLI Reference<a class="headerlink" href="#cli-reference" title="Link to this heading">¶</a></h2>
 <p>The most up-to-date reference for the Litestar CLI can be found by running:</p>
-<div class="literal-block-wrapper docutils container" id="id13">
-<div class="code-block-caption"><span class="caption-text">Display the CLI help</span><a class="headerlink" href="#id13" title="Link to this code">¶</a></div>
+<div class="literal-block-wrapper docutils container" id="id16">
+<div class="code-block-caption"><span class="caption-text">Display the CLI help</span><a class="headerlink" href="#id16" title="Link to this code">¶</a></div>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">litestar<span class="w"> </span>--help
 </span></pre></div>
 </div>
