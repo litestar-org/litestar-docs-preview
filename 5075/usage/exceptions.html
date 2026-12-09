@@ -702,7 +702,15 @@ exception handler with a handler that returns plain-text responses you could do 
 </div>
 <p>The above will define a top level exception handler that will apply the
 <code class="docutils literal notranslate"><span class="pre">plain_text_exception_handler</span></code> function to all exceptions that inherit from
-<code class="docutils literal notranslate"><span class="pre">HTTPException</span></code>. You could of course be more granular:</p>
+<code class="docutils literal notranslate"><span class="pre">HTTPException</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Make sure to use <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.HTTPException" title="litestar.exceptions.HTTPException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">litestar.exceptions.HTTPException</span></code></a>. The standard library
+has a class of the same name, <a class="reference external" href="https://docs.python.org/3/library/http.client.html#http.client.HTTPException" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">http.client.HTTPException</span></code></a>, which editors may
+suggest first. A handler registered for that class is never called for Litestar’s
+exceptions, and no error is raised.</p>
+</div>
+<p>You could of course be more granular:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">MediaType</span><span class="p">,</span> <span class="n">Request</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPException</span><span class="p">,</span> <span class="n">ValidationException</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">FromQuery</span>
@@ -761,7 +769,7 @@ exception handler with a handler that returns plain-text responses you could do 
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/validation-error
-</span><span data-line="2">validation<span class="w"> </span>error:<span class="w"> </span>Missing<span class="w"> </span>required<span class="w"> </span>query<span class="w"> </span>parameter<span class="w"> </span><span class="s1">&#39;some_query_param&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>path<span class="w"> </span>/validation-error
+</span><span data-line="2">validation<span class="w"> </span>error:<span class="w"> </span>Validation<span class="w"> </span>failed<span class="w"> </span><span class="k">for</span><span class="w"> </span>GET<span class="w"> </span>/validation-error
 </span><span data-line="3">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/server-error
 </span><span data-line="4">server<span class="w"> </span>error:<span class="w"> </span><span class="m">500</span>:<span class="w"> </span>Internal<span class="w"> </span>Server<span class="w"> </span>Error
 </span><span data-line="5">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/value-error
