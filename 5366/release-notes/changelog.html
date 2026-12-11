@@ -1569,6 +1569,17 @@ to indicate whether to bypass the middleware for the current request.</p>
 <section id="3.0.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#3.0.0-bugfix" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">500</span></code> response for a list of file uploads sent without a file<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a route handler declaring a list as its multipart request
+body (e.g. <code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">MultipartBody[list[UploadFile]]</span></code>) failed with a <code class="docutils literal notranslate"><span class="pre">500</span></code>
+error when the request had no body or its form was empty.</p>
+<p>Such a request now responds with a regular validation error response. If the
+list is declared as optional
+(e.g. <code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">MultipartBody[Optional[list[UploadFile]]]</span> <span class="pre">=</span> <span class="pre">None</span></code>), the route
+handler receives <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5366">https://github.com/litestar-org/litestar/pull/5366</a></span></p>
+</div>
+</dd>
 <dt>Fix <code class="docutils literal notranslate"><span class="pre">500</span></code> response for optional file upload sent with a file<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Fix a bug where a route handler declaring an optional <code class="docutils literal notranslate"><span class="pre">UploadFile</span></code> as its
 request body (e.g. <code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">MultipartBody[Optional[UploadFile]]</span> <span class="pre">=</span> <span class="pre">None</span></code>)
