@@ -150,6 +150,14 @@ For those previously using the ``root_schema_site`` attribute, the migration inv
 be served at the ``/schema`` endpoint is the first plugin listed in the :attr:`OpenAPIConfig.render_plugins`.
 
 
+Removal of the ``DTO_CODEGEN`` experimental feature flag
+--------------------------------------------------------
+
+The ``ExperimentalFeatures.DTO_CODEGEN`` flag has been removed. The DTO codegen backend
+has been enabled by default since ``2.8.0``, so the flag had no effect and only emitted a
+warning. Remove it from ``Litestar(experimental_features=...)``.
+
+
 Removal of the RapiDoc OpenAPI UI plugin
 ----------------------------------------
 
@@ -158,31 +166,6 @@ The ``RapidocRenderPlugin`` has been removed due to lack of upstream maintenance
 If you were using ``RapidocRenderPlugin``, migrate to one of the other bundled UI plugins
 via :attr:`OpenAPIConfig.render_plugins`, e.g. :class:`ScalarRenderPlugin` (the default),
 :class:`SwaggerRenderPlugin`, :class:`RedocRenderPlugin` or :class:`StoplightRenderPlugin`.
-
-
-OpenAPI model schemas generated with pydantic and msgspec
----------------------------------------------------------
-
-pydantic models are documented by pydantic, and dataclasses, msgspec Structs,
-``TypedDict``\ s and attrs classes by msgspec, which changes component names and shapes
-and splits a model into ``<Name>-Input`` and ``<Name>-Output`` components when its request
-and response schemas differ. See :ref:`usage/openapi/schema_generation:Model schemas`.
-
-``PydanticSchemaPlugin.for_pydantic_model`` has been removed. To customize a pydantic
-model's schema, use pydantic's own options, or override ``to_openapi_schema`` in a subclass
-of :class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` and return your own schema. The
-``pydantic`` extra now requires pydantic 2.11 or later.
-
-A :class:`~litestar.params.KwargDefinition` on a field of a model that pydantic or msgspec
-documents only sets the field's ``title``, ``description`` and ``examples``; constraints
-such as ``ge`` or ``max_length`` are no longer documented, since the server does not enforce
-them on these fields.
-
-IP networks and interfaces are documented with the ``ipv4-cidr`` and ``ipv6-cidr`` formats
-instead of ``ipv4`` and ``ipv6``. Pydantic's ``IPvAny*`` types are documented as an
-``anyOf`` of the IPv4 and IPv6 formats, except through ``PydanticDTO``, which documents them
-as plain strings. Component schemas of DTOs that forbid unknown fields set
-``additionalProperties`` to ``false``.
 
 
 Deprecated ``app`` parameter for ``Response.to_asgi_response`` has been removed
@@ -456,8 +439,10 @@ Built-in middleware migrated to ``ASGIMiddleware``
 
 Litestar's built-in middleware are being moved from the legacy ``AbstractMiddleware`` and
 ``MiddlewareProtocol`` bases onto :class:`~litestar.middleware.ASGIMiddleware`.
-``CORSMiddleware``, ``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have made this
-move. ``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have also been moved into
+``CORSMiddleware``, ``ResponseCacheMiddleware``, ``CSRFMiddleware``,
+``CompressionMiddleware``, ``AllowedHostsMiddleware``, ``RateLimitMiddleware``,
+``PrometheusMiddleware`` and ``SessionMiddleware`` have made this move.
+``ResponseCacheMiddleware`` and ``CSRFMiddleware`` have also been moved into
 ``litestar.middleware._internal``, removing them from the public API; for CSRF this
 includes the ``litestar.middleware.csrf`` module and its ``generate_csrf_token`` /
 ``generate_csrf_hash`` helpers.
@@ -467,14 +452,34 @@ CSRF, via a ``from_config`` classmethod on the middleware), so applications that
 configure them - for CORS, via
 :class:`~litestar.config.cors.CORSConfig`, for response caching, via
 :class:`~litestar.config.response_cache.ResponseCacheConfig` and the handler-level
-``cache`` argument, and for CSRF, via :class:`~litestar.config.csrf.CSRFConfig` - are
-unaffected, with one exception: :attr:`~litestar.config.csrf.CSRFConfig.exclude`
-patterns are now matched against the **handler's path template**
-(e.g. ``/user/{user_id:int}``) at startup, instead of the request path
-(e.g. ``/user/1``) at runtime. Patterns targeting literal paths keep working; patterns
-written to match expanded path parameters must be rewritten against the template.
+``cache`` argument, for CSRF, via :class:`~litestar.config.csrf.CSRFConfig`, for
+compression, via :class:`~litestar.config.compression.CompressionConfig`, and for
+allowed hosts, via :class:`~litestar.config.allowed_hosts.AllowedHostsConfig` - are
+unaffected. Their ``exclude`` patterns are still matched against the request path;
+``CSRFConfig``, ``CompressionConfig`` and ``AllowedHostsConfig`` additionally accept
+``exclude_path_pattern``, which is matched against the handler's path (e.g.
+``/user/{user_id:int}``) at startup,
+as described in :attr:`~litestar.middleware.ASGIMiddleware.exclude_path_pattern`.
 
-Code that composed one of them directly into an ASGI stack must drop the ``app``
+``CompressionMiddleware`` keeps its ``CompressionConfig``-based constructor (minus the
+``app`` argument), since the config remains part of the public ``CompressionFacade``
+protocol, which is unchanged. Subclasses set via
+:attr:`~litestar.config.compression.CompressionConfig.middleware_class` must rename
+``__call__`` to ``handle``, which receives the next ASGI app as an additional
+``next_app`` argument in place of ``self.app``.
+
+``SessionMiddleware`` keeps its backend-based constructor (minus the ``app`` argument),
+since the session backends remain a public extension point that receives the
+configuration unchanged. The ``middleware`` property of the session configurations now
+returns a ``SessionMiddleware`` instance instead of a ``DefineMiddleware``, so
+``middleware=[session_config.middleware]`` keeps working, while code reaching into
+``session_config.middleware.kwargs["backend"]`` must use
+``session_config.middleware.backend`` instead. The ``exclude`` patterns of the session
+configurations are still matched against the request path; the new
+``exclude_path_pattern`` option matches against the handler's path (e.g.
+``/user/{user_id:int}``) at startup.
+
+Code that composed one of the others directly into an ASGI stack must drop the ``app``
 argument, pass the settings as keyword arguments rather than a configuration object, and
 apply the instance to the next ASGI app:
 
@@ -504,6 +509,17 @@ attribute of each layer.
 
 Subclasses must also rename ``__call__`` to ``handle``, which receives the next ASGI app
 as an additional ``next_app`` argument in place of ``self.app``.
+
+For rate limiting and Prometheus metrics,
+:class:`~litestar.middleware.rate_limit.RateLimitMiddleware` and
+:class:`~litestar.plugins.prometheus.PrometheusMiddleware` are now directly
+constructible, making the :class:`~litestar.middleware.rate_limit.RateLimitConfig` and
+:class:`~litestar.plugins.prometheus.PrometheusConfig` objects obsolete: their
+``middleware`` properties are deprecated and will be removed in ``4.0``. Pass a
+configured middleware instance to the middleware list instead, e.g.
+``middleware=[RateLimitMiddleware(rate_limit=("minute", 10))]``. The ``exclude``
+patterns are still matched against the request path; the new ``exclude_path_pattern``
+argument matches against the handler's path (e.g. ``/user/{user_id:int}``) at startup.
 
 .. seealso::
     :ref:`asgi-middleware-migration`
@@ -719,3 +735,28 @@ parameter and forward it, because :func:`~.handlers.asgi` always passes it.
 .. seealso::
 
     :ref:`usage/routing/handlers:ASGI route handler considerations`
+
+
+Channels subscriber backlog is limited by default
+--------------------------------------------------
+
+``subscriber_max_backlog`` of :class:`~litestar.channels.plugin.ChannelsPlugin` defaults
+to ``1000`` events. In 2.x the backlog of a subscriber was unlimited, so a recipient that
+did not consume its events, such as a WebSocket client that stopped reading, made it grow
+without bound.
+
+With the default ``backoff`` strategy, new events are dropped for a subscriber while its
+backlog is full. A subscriber that processes its events without waiting still receives a
+burst of more events than the limit; one that has to wait while processing an event
+receives about as many events of such a burst as its backlog holds. Of a history of more
+entries than the limit, the newest are kept.
+
+To get the previous behaviour, remove the limit:
+
+.. code-block:: python
+
+    channels = ChannelsPlugin(backend=..., channels=[...], subscriber_max_backlog=None)
+
+.. seealso::
+
+    :doc:`/usage/channels`

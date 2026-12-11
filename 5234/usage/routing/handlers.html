@@ -208,7 +208,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html">Configuring schema generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#configuring-schema-generation-on-a-route-handler">Configuring schema generation on a route handler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#accessing-the-openapi-schema-in-code">Accessing the OpenAPI schema in code</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#model-schemas">Model schemas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#customizing-pydantic-model-schemas">Customizing Pydantic model schemas</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#customizing-operation-class">Customizing <code class="docutils literal notranslate"><span class="pre">Operation</span></code> class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../openapi/schema_generation.html#generating-examples">Generating examples</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../openapi/ui_plugins.html">OpenAPI UI Plugins</a></li>
@@ -963,7 +963,8 @@ an informative exception will be raised.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">scope</span></code> the handler receives is a copy, whether or not the handler is a mount, so top-level keys the wrapped
 application adds, replaces or removes are not seen by the outer application. The copy is shallow, so nested values such
 as <code class="docutils literal notranslate"><span class="pre">scope[&quot;state&quot;]</span></code> are still shared. Pass <code class="docutils literal notranslate"><span class="pre">copy_scope=False</span></code> if the wrapped application is meant to communicate with
-the outer application through the scope.</p>
+the outer application through the scope. If applications should only share the scope, but not its state, set
+<code class="docutils literal notranslate"><span class="pre">copy_state=True</span></code>.</p>
 <p>See the <a class="reference internal" href="../../reference/handlers.html#litestar.handlers.ASGIRouteHandler" title="litestar.handlers.asgi_handlers.ASGIRouteHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASGIRouteHandler</span> <span class="pre">API</span> <span class="pre">reference</span> <span class="pre">documentation</span></code></a> for full
 details on the <a class="reference internal" href="../../reference/handlers.html#litestar.handlers.asgi" title="litestar.handlers.asgi"><code class="xref py py-func docutils literal notranslate"><span class="pre">&#64;asgi()</span></code></a> <a class="reference external" href="https://docs.python.org/3/glossary.html#term-decorator" title="(in Python v3.15)"><span class="xref std std-term">decorator</span></a> and the <a class="reference external" href="https://docs.python.org/3/glossary.html#term-argument" title="(in Python v3.15)"><span class="xref std std-term">kwargs</span></a> it accepts.</p>
 </section>

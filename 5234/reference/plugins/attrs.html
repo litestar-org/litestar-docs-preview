@@ -208,7 +208,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html">Configuring schema generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#configuring-schema-generation-on-a-route-handler">Configuring schema generation on a route handler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#accessing-the-openapi-schema-in-code">Accessing the OpenAPI schema in code</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#model-schemas">Model schemas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#customizing-pydantic-model-schemas">Customizing Pydantic model schemas</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#customizing-operation-class">Customizing <code class="docutils literal notranslate"><span class="pre">Operation</span></code> class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/schema_generation.html#generating-examples">Generating examples</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/openapi/ui_plugins.html">OpenAPI UI Plugins</a></li>
@@ -448,6 +448,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#litestar.plugins.attrs.AttrsSchemaPlugin"><code class="docutils literal notranslate"><span class="pre">AttrsSchemaPlugin</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.plugins.attrs.AttrsSchemaPlugin.is_plugin_supported_type"><code class="docutils literal notranslate">is_plugin_supported_type()</span></code></a></li>
+<li><a class="reference internal" href="#litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema"><code class="docutils literal notranslate">to_openapi_schema()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.plugins.attrs.is_attrs_class"><code class="docutils literal notranslate"><span class="pre">is_attrs_class()</span></code></a></li>
@@ -552,7 +553,7 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py class">
 <dt class="sig sig-object py" id="litestar.plugins.attrs.AttrsSchemaPlugin">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.plugins.attrs.</span></span><span class="sig-name descname"><span class="pre">AttrsSchemaPlugin</span></span><a class="reference internal" href="../../_modules/litestar/plugins/attrs.html#AttrsSchemaPlugin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.attrs.AttrsSchemaPlugin" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">MsgspecRoutedPlugin</span></code></p>
+<dd><p>Bases: <a class="reference internal" href="index.html#litestar.plugins.OpenAPISchemaPlugin" title="litestar.plugins.base.OpenAPISchemaPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPISchemaPlugin</span></code></a></p>
 <dl class="py method">
 <dt class="sig sig-object py" id="litestar.plugins.attrs.AttrsSchemaPlugin.is_plugin_supported_type">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_plugin_supported_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/litestar/plugins/attrs.html#AttrsSchemaPlugin.is_plugin_supported_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.attrs.AttrsSchemaPlugin.is_plugin_supported_type" title="Link to this definition">¶</a></dt>
@@ -565,6 +566,23 @@ backwards compatibility. User’s should prefer to override that method instead.
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A bool indicating whether the value is supported by the plugin.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema">
+<span class="sig-name descname"><span class="pre">to_openapi_schema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field_definition</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../typing.html#litestar.typing.FieldDefinition" title="litestar.typing.FieldDefinition"><span class="pre">FieldDefinition</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_creator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SchemaCreator</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../openapi/spec.html#litestar.openapi.spec.Schema" title="litestar.openapi.spec.Schema"><span class="pre">Schema</span></a></span></span><a class="reference internal" href="../../_modules/litestar/plugins/attrs.html#AttrsSchemaPlugin.to_openapi_schema"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema" title="Link to this definition">¶</a></dt>
+<dd><p>Given a type annotation, transform it into an OpenAPI schema class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><span class="target" id="litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema.params.field_definition"></span><strong>field_definition</strong><a class="paramlink headerlink reference internal" href="#litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema.params.field_definition">¶</a> – FieldDefinition instance.</p></li>
+<li><p><span class="target" id="litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema.params.schema_creator"></span><strong>schema_creator</strong><a class="paramlink headerlink reference internal" href="#litestar.plugins.attrs.AttrsSchemaPlugin.to_openapi_schema.params.schema_creator">¶</a> – An instance of the schema creator class</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An <a class="reference internal" href="../openapi/spec.html#litestar.openapi.spec.Schema" title="litestar.openapi.spec.schema.Schema"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPI</span></code></a> instance.</p>
 </dd>
 </dl>
 </dd></dl>
