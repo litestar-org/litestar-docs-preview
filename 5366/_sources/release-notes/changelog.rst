@@ -8,7 +8,7 @@
 
     .. change:: Fix ``500`` response for optional file upload sent with a file
         :type: bugfix
-        :pr: TBD
+        :pr: 5366
 
         Fix a bug where a route handler declaring an optional ``UploadFile`` as its
         request body (e.g. ``data: MultipartBody[Optional[UploadFile]] = None``)
@@ -20,7 +20,7 @@
 
     .. change:: Fix ``Unsupported type`` error for a required file upload sent without a file
         :type: bugfix
-        :pr: TBD
+        :pr: 5366
 
         Fix a bug where a route handler declaring an ``UploadFile`` as its request
         body (e.g. ``data: MultipartBody[UploadFile]``) would raise
