@@ -6,8 +6,166 @@
 .. changelog:: 3.0.0
     :date: 2364-01-27
 
+    .. change:: Channels: Remove channels and subscribers that are no longer subscribed
+        :type: bugfix
+        :pr: 5281
+
+        With ``arbitrary_channels_allowed=True``, the
+        :class:`~litestar.channels.plugin.ChannelsPlugin` kept an entry for every channel
+        name ever subscribed to, and every unsubscribe iterated over all of them. A
+        channel that was not passed to ``channels`` is now removed once its last
+        subscriber unsubscribes.
+
+        If subscribing failed, because the backend raised, the history could not be
+        fetched or one of several channels was unknown, the new subscriber stayed
+        registered and the channel was never subscribed to on the backend again. The
+        subscriber is now removed and the error is raised as before; subscribers of the
+        same channel that were subscribing at the same time are not affected.
+
+        Unsubscribing from a channel that is not known no longer raises a ``KeyError``.
+
+    .. change:: Keep the definition order of the route handlers of a ``Controller``
+        :type: bugfix
+        :breaking:
+        :pr: 5354
+        :issue: 3130
+
+        :meth:`Controller.get_route_handlers() <litestar.controller.Controller.get_route_handlers>`
+        now returns the route handlers in the order they are defined on the class,
+        handlers inherited from a base class first, instead of sorting them
+        alphabetically by name. The paths of a controller are therefore listed in
+        definition order in the OpenAPI schema, as they already are for route handlers
+        registered on a router or the application. An overridden handler keeps the
+        position of the handler it overrides. Generated schemas and the output of
+        ``litestar routes`` change order accordingly; routing is not affected.
+
+    .. change:: Channels: Redis streams backend can keep streams without a TTL
+        :type: feature
+        :breaking:
+        :pr: 5352
+        :issue: 3609
+
+        :class:`~litestar.channels.backends.redis.RedisChannelsStreamBackend` accepts
+        ``stream_ttl=None`` to not set a TTL on its streams, which are then kept until
+        they are deleted. Their length stays limited by ``history``.
+
+        A ``stream_ttl`` of ``0`` or less now raises an
+        :exc:`~litestar.exceptions.ImproperlyConfiguredException` when the backend is
+        created. Such a value was passed to ``PEXPIRE`` as is, which made Redis delete
+        the stream on every publish.
+
+    .. change:: Show option names in full in the CLI ``--help`` output
+        :type: bugfix
+        :pr: 5346
+        :issue: 3822
+
+        With ``rich-click`` installed, the ``--help`` output of the CLI commands cut off
+        long option names such as ``--create-self-signed-cert`` on a terminal 80 columns
+        wide. The separate column for the type of an option is removed to make room for
+        the names; the type is still shown after the description of the option.
+
+    .. change:: Expire the session cookie when a server-side session is cleared
+        :type: bugfix
+        :pr: 5341
+        :issue: 5171
+
+        The cookie set by
+        :class:`~litestar.middleware.session.server_side.ServerSideSessionBackend` after
+        the session was cleared, for example with ``request.clear_session()``, still
+        carried the configured ``Max-Age``. As ``Max-Age`` takes precedence over
+        ``Expires``, browsers kept the ``null`` cookie and sent it with every request.
+        The cookie is now set with ``Max-Age=0``, so it is removed.
+
+    .. change:: Run ``sync_to_thread`` dependencies in the executor set with ``set_asyncio_executor``
+        :type: bugfix
+        :pr: 5332
+
+        Fix a bug where a synchronous dependency declared with ``sync_to_thread=True``
+        always ran in the default executor of the event loop, ignoring the one set with
+        :func:`~litestar.concurrency.set_asyncio_executor`, which route handlers and
+        synchronous generator dependencies use.
+
+        Also fix a ``TypeError`` raised when a synchronous route handler run with
+        ``sync_to_thread=True`` had a parameter named ``fn``.
+
+    .. change:: Shorter ``repr`` of parameter declarations and OpenAPI spec objects
+        :type: misc
+        :pr: 5330
+        :issue: 3379
+
+        The ``repr`` of :class:`~litestar.params.KwargDefinition` and its subclasses, such
+        as :class:`~litestar.params.QueryParameter`, and of the classes in
+        :mod:`litestar.openapi.spec` no longer includes the fields that are set to their
+        default value: ``repr(QueryParameter(ge=3))`` is now ``QueryParameter(ge=3)``
+        instead of a listing of all of its fields. Fields declared with a
+        ``default_factory`` are always included.
+
+        This also fixes creating an :class:`~litestar.openapi.spec.open_api.OpenAPI`
+        without ``servers``, which raised a :exc:`TypeError`.
+
+    .. change:: Honour ``UVICORN_*`` environment variables in ``litestar run``
+        :type: bugfix
+        :pr: 5325
+        :issue: 4415
+
+        Fix a bug where ``litestar run`` ignored uvicorn's ``UVICORN_*`` environment
+        variables, such as ``UVICORN_LOOP``, unless ``--reload`` or more than one
+        worker was used. The application, host, port, reload and worker settings are
+        always controlled by ``litestar run``, and its other options take precedence
+        over the corresponding variable when given.
+
+    .. change:: CLI: Look for the ``.env`` file in the application and current working directory
+        :type: bugfix
+        :breaking:
+        :pr: 5324
+
+        Fix a bug where the ``litestar`` CLI looked for the ``.env`` file to load
+        starting from the directory Litestar is installed in, instead of the current
+        working directory. A ``.env`` file in the project directory was only found if
+        the virtual environment was located inside that directory.
+
+        The file is now taken from the directory given with ``--app-dir`` if it has
+        one, and otherwise from the current working directory or one of its parents.
+        A ``.env`` file that is only reachable from the directory Litestar is
+        installed in is no longer loaded.
+
+    .. change:: Remove the unused ``PrometheusConfig.exclude_unhandled_paths`` option
+        :type: misc
+        :breaking:
+        :pr: 5322
+        :issue: 3532
+
+        Remove ``exclude_unhandled_paths`` from
+        :class:`~litestar.plugins.prometheus.PrometheusConfig`. The option had no
+        effect: requests that do not match a route are never recorded.
+
+    .. change:: Fix ``RedisStore.get`` and ``ValkeyStore.get`` with a ``renew_for`` of a day or longer
+        :type: bugfix
+        :pr: 5320
+
+        Fix a bug where :meth:`RedisStore.get <litestar.stores.redis.RedisStore.get>` and
+        :meth:`ValkeyStore.get <litestar.stores.valkey.ValkeyStore.get>` converted a
+        :class:`~datetime.timedelta` passed as ``renew_for`` with ``timedelta.seconds``,
+        which drops whole days. ``timedelta(days=1)`` became ``0`` seconds and deleted
+        the key instead of renewing it.
+
+    .. change:: Add ``--env-file`` and ``--no-env-file`` options to the CLI
+        :type: feature
+        :pr: 5319
+        :issue: 4211, 3217
+
+        Add the ``--env-file`` option to the ``litestar`` command, to load environment
+        variables from one or more specific files instead of the default ``.env``
+        file, and the ``--no-env-file`` option, to not load the default ``.env`` file.
+        If several files are given, later ones take precedence. Variables already set
+        in the environment are never overridden.
+
+        .. seealso::
+            :ref:`usage/cli:Loading environment variables from a file`
+
     .. change:: Accept any sequence for the ``CORSConfig`` collections and treat a string as one value
         :type: bugfix
+        :pr: 5315
         :issue: 4143
 
         Annotate ``allow_origins``, ``allow_methods``, ``allow_headers`` and
@@ -20,6 +178,30 @@
         equivalent to ``allow_methods=["*"]``. Previously, a string was iterated
         character by character, and an ``allow_origins`` string containing a ``*``
         allowed every origin.
+    .. change:: Fix the type of ``headers`` on ``ASGIStreamingResponse``
+        :type: bugfix
+        :pr: 5314
+        :issue: 4780
+
+        Annotate the ``headers`` parameter of
+        :class:`~litestar.response.streaming.ASGIStreamingResponse` as accepting an
+        iterable of ``(name, value)`` tuples, as its base class
+        :class:`~litestar.response.base.ASGIResponse` already does.
+
+    .. change:: Fix ``MemoryStore`` and ``FileStore`` treating ``expires_in=0`` as no expiry
+        :type: bugfix
+        :pr: 5313
+        :issue: 5308
+
+        Fix a bug where a value set with ``expires_in=0`` or ``expires_in=timedelta(0)``
+        on a :class:`~litestar.stores.memory.MemoryStore` or
+        :class:`~litestar.stores.file.FileStore` never expired. Such a value now
+        expires immediately.
+
+        This also applies to a
+        :class:`~litestar.config.response_cache.ResponseCacheConfig` with
+        ``default_expiration=0``, which cached responses indefinitely with these
+        stores. Use ``default_expiration=None`` for that.
 
     .. change:: Escape cookie key in ``ClientSideSessionBackend`` regex
         :type: bugfix
@@ -140,6 +322,18 @@
         to a channel name that is longer than 63 bytes or contains a NUL character, at
         which psycopg also cut the name. A channel passed to ``channels`` with such a
         name raises on startup.
+
+    .. change:: Channels: Keep delivering events after a backend error
+        :type: bugfix
+        :pr: 5283
+
+        If streaming events from the backend raised, for example because the connection
+        to Redis was lost, the :class:`~litestar.channels.plugin.ChannelsPlugin` stopped
+        delivering events to its subscribers for good and raised the error again on
+        shutdown. The error is now logged and the stream is started again after one
+        second, so the Redis backends deliver events again once Redis is reachable. The
+        delay can be set with the new ``backend_retry_delay`` argument of the plugin.
+        The PostgreSQL backends do not reconnect their listener connection.
 
     .. change:: Run dependencies and ``before_request`` hooks before serving a cached response
         :type: bugfix
@@ -742,6 +936,15 @@
         ignored in 2.x and only emitted a deprecation warning. Remove the declaration and
         use ``Annotated[int, DTOField(mark="read-only")]`` instead; leaving it in place can
         make OpenAPI schema generation fail.
+
+    .. change:: Remove the deprecated ``ExperimentalFeatures.DTO_CODEGEN`` flag
+        :type: feature
+        :breaking:
+        :pr: 5162
+
+        The ``DTO_CODEGEN`` experimental feature flag has been removed. The DTO codegen
+        backend has been enabled by default since ``2.8.0``, so the flag was a no-op that
+        only emitted a warning. Drop it from ``Litestar(experimental_features=...)``.
 
     .. change:: Declare ``socket`` in the original signature of a ``websocket_stream`` handler
         :type: bugfix
