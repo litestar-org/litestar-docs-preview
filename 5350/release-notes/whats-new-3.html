@@ -456,6 +456,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#modification-to-root-schema-site-handling">Modification to <code class="docutils literal notranslate"><span class="pre">root_schema_site</span></code> Handling</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#removal-of-the-dto-codegen-experimental-feature-flag">Removal of the <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code> experimental feature flag</a></li>
 <li><a class="reference internal" href="#removal-of-the-rapidoc-openapi-ui-plugin">Removal of the RapiDoc OpenAPI UI plugin</a></li>
 <li><a class="reference internal" href="#deprecated-app-parameter-for-response-to-asgi-response-has-been-removed">Deprecated <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter for <code class="docutils literal notranslate">to_asgi_response</span></code> has been removed</a></li>
 <li><a class="reference internal" href="#deprecated-scope-state-utilities-removed">Deprecated scope state utilities removed</a></li>
@@ -485,6 +486,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#middleware-configuration-constraints">Middleware configuration constraints</a></li>
 <li><a class="reference internal" href="#copy-scope-defaults-to-true-for-asgi-handlers"><code class="docutils literal notranslate"><span class="pre">copy_scope</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code> for ASGI handlers</a></li>
 <li><a class="reference internal" href="#channels-subscriber-backlog-is-limited-by-default">Channels subscriber backlog is limited by default</a></li>
+<li><a class="reference internal" href="#emitting-an-event-without-listeners-is-ignored">Emitting an event without listeners is ignored</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
   data-type="github" data-user="litestar-org" data-repo="litestar">
@@ -721,6 +723,12 @@ the root path (<code class="docutils literal notranslate"><span class="pre">/</s
 <p>For those previously using the <code class="docutils literal notranslate"><span class="pre">root_schema_site</span></code> attribute, the migration involves ensuring that the UI intended to
 be served at the <code class="docutils literal notranslate"><span class="pre">/schema</span></code> endpoint is the first plugin listed in the <a class="reference internal" href="../reference/openapi/openapi.html#litestar.openapi.OpenAPIConfig.render_plugins" title="litestar.openapi.OpenAPIConfig.render_plugins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpenAPIConfig.render_plugins</span></code></a>.</p>
 </section>
+</section>
+<section id="removal-of-the-dto-codegen-experimental-feature-flag">
+<h2>Removal of the <code class="docutils literal notranslate"><span class="pre">DTO_CODEGEN</span></code> experimental feature flag<a class="headerlink" href="#removal-of-the-dto-codegen-experimental-feature-flag" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ExperimentalFeatures.DTO_CODEGEN</span></code> flag has been removed. The DTO codegen backend
+has been enabled by default since <code class="docutils literal notranslate"><span class="pre">2.8.0</span></code>, so the flag had no effect and only emitted a
+warning. Remove it from <code class="docutils literal notranslate"><span class="pre">Litestar(experimental_features=...)</span></code>.</p>
 </section>
 <section id="removal-of-the-rapidoc-openapi-ui-plugin">
 <h2>Removal of the RapiDoc OpenAPI UI plugin<a class="headerlink" href="#removal-of-the-rapidoc-openapi-ui-plugin" title="Link to this heading">¶</a></h2>
@@ -1251,6 +1259,21 @@ entries than the limit, the newest are kept.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../usage/channels.html"><span class="doc">Channels</span></a></p>
+</div>
+</section>
+<section id="emitting-an-event-without-listeners-is-ignored">
+<h2>Emitting an event without listeners is ignored<a class="headerlink" href="#emitting-an-event-without-listeners-is-ignored" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../reference/app.html#litestar.app.Litestar.emit" title="litestar.app.Litestar.emit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Litestar.emit</span></code></a> and
+<a class="reference internal" href="../reference/events.html#litestar.events.SimpleEventEmitter.emit" title="litestar.events.SimpleEventEmitter.emit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SimpleEventEmitter.emit</span></code></a> no longer raise
+an <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a> if no listener is registered
+for the event ID; the event is dropped. In 2.x, code emitting an optional event, such as
+a plugin, had to know whether the application listened to it.</p>
+<p>A misspelled event ID is no longer reported, and a <code class="docutils literal notranslate"><span class="pre">try</span></code>/<code class="docutils literal notranslate"><span class="pre">except</span>
+<span class="pre">ImproperlyConfiguredException</span></code> around <code class="docutils literal notranslate"><span class="pre">emit()</span></code> is now dead code. Define event IDs once,
+for example as constants, to catch typos before runtime.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../usage/events.html"><span class="doc">Events</span></a></p>
 </div>
 </section>
 </section>
