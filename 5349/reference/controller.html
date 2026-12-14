@@ -462,6 +462,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#litestar.controller.Controller.response_class"><code class="docutils literal notranslate">response_class</span></code></a></li>
 <li><a class="reference internal" href="#litestar.controller.Controller.tags"><code class="docutils literal notranslate">tags</span></code></a></li>
 <li><a class="reference internal" href="#litestar.controller.Controller.security"><code class="docutils literal notranslate">security</span></code></a></li>
+<li><a class="reference internal" href="#litestar.controller.Controller.resolved_type_vars"><code class="docutils literal notranslate">resolved_type_vars</span></code></a></li>
 <li><a class="reference internal" href="#litestar.controller.Controller.signature_types"><code class="docutils literal notranslate">signature_types</span></code></a></li>
 <li><a class="reference internal" href="#litestar.controller.Controller.type_decoders"><code class="docutils literal notranslate">type_decoders</span></code></a></li>
 <li><a class="reference internal" href="#litestar.controller.Controller.type_encoders"><code class="docutils literal notranslate">type_encoders</span></code></a></li>
@@ -678,6 +679,14 @@ handlers under the controller.</p>
 <dt class="sig sig-object py" id="litestar.controller.Controller.security">
 <span class="sig-name descname"><span class="pre">security</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="openapi/spec.html#litestar.openapi.spec.SecurityRequirement" title="litestar.openapi.spec.SecurityRequirement"><span class="pre">SecurityRequirement</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#litestar.controller.Controller.security" title="Link to this definition">¶</a></dt>
 <dd><p>A sequence of dictionaries that to the schema of all route handlers under the controller.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="litestar.controller.Controller.resolved_type_vars">
+<span class="sig-name descname"><span class="pre">resolved_type_vars</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">TypeVar</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">mappingproxy({})</span></span><a class="headerlink" href="#litestar.controller.Controller.resolved_type_vars" title="Link to this definition">¶</a></dt>
+<dd><p>A read-only mapping of the type variables of a generic controller’s bases to the types they are bound to.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">UserController(BaseController[User])</span></code>, where <code class="docutils literal notranslate"><span class="pre">BaseController</span></code> is generic in <code class="docutils literal notranslate"><span class="pre">T</span></code>, this is
+<code class="docutils literal notranslate"><span class="pre">{T:</span> <span class="pre">User}</span></code>. Set when the class is created; do not assign it.</p>
 </dd></dl>
 
 <dl class="py attribute">

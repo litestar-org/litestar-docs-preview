@@ -743,7 +743,7 @@ defined for the route handlers declared on it. Thus, in the above example, <code
 </div>
 <section id="generic-controllers">
 <h3>Generic controllers<a class="headerlink" href="#generic-controllers" title="Link to this heading">¶</a></h3>
-<p>A controller can be generic, which allows to declare route handlers once on a base class and reuse them for
+<p>A controller can be generic, which lets you declare route handlers once on a base class and reuse them for
 different types. The type variables used in the annotations of the route handlers are replaced with the types the
 base class is parametrised with, for validation as well as for the OpenAPI schema:</p>
 <div class="sd-tab-set docutils">
@@ -834,11 +834,32 @@ Python 3.12+</label><div class="sd-tab-content docutils">
 </div>
 </div>
 </div>
-<p>A type variable that is not bound to a type by any class in the hierarchy is not resolved, and neither is one that
-the hierarchy binds to different types, for example when a class reuses the type variable of its base with another
-meaning. To set or override the type for a type variable explicitly, map the type variable to the type in the
-controller’s <code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code>, for example <code class="docutils literal notranslate"><span class="pre">signature_namespace</span> <span class="pre">=</span> <span class="pre">{T:</span> <span class="pre">User}</span></code>. An inferred type takes
-precedence over an entry for the type variable in the <code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code> of a router or the application.</p>
+<p>The resolved types are available at runtime in
+<a class="reference internal" href="../../reference/controller.html#litestar.controller.Controller.resolved_type_vars" title="litestar.controller.Controller.resolved_type_vars"><code class="xref py py-attr docutils literal notranslate"><span class="pre">resolved_type_vars</span></code></a>, a mapping of each type variable to its type, for example to query
+the model a controller is parametrised with:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">select</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.ext.asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncSession</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">get</span>
+</span><span data-line="5">
+</span><span data-line="6">
+</span><span data-line="7"><span class="k">class</span><span class="w"> </span><span class="nc">ReadController</span><span class="p">(</span><span class="n">Controller</span><span class="p">,</span> <span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
+</span><span data-line="8">    <span class="nd">@get</span><span class="p">()</span>
+</span><span data-line="9">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">list_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
+</span><span data-line="10">        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">resolved_type_vars</span><span class="p">[</span><span class="n">T</span><span class="p">]</span>
+</span><span data-line="11">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">scalars</span><span class="p">(</span><span class="n">select</span><span class="p">(</span><span class="n">model</span><span class="p">)))</span>
+</span></pre></div>
+</div>
+<p>A type variable is not resolved, and is absent from <code class="docutils literal notranslate"><span class="pre">resolved_type_vars</span></code>, if no class in the hierarchy binds it to a
+type, if it is bound with a forward reference such as <code class="docutils literal notranslate"><span class="pre">CreateController[&quot;User&quot;]</span></code>, or if the hierarchy binds it to
+different types. The latter happens when a class reuses the type variable of its base with another meaning, or when a
+controller inherits from two generic bases that share a type variable, such as <code class="docutils literal notranslate"><span class="pre">CreateController[User]</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AuditMixin[Order]</span></code> both declared with <code class="docutils literal notranslate"><span class="pre">T</span></code>.</p>
+<p>To set or override the type for a type variable explicitly, map the type variable to the type in the controller’s
+<code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code>, for example <code class="docutils literal notranslate"><span class="pre">signature_namespace</span> <span class="pre">=</span> <span class="pre">{T:</span> <span class="pre">User}</span></code>. An inferred type takes precedence over an
+entry for the type variable in the <code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code> of a router or the application; registering such a
+controller emits a warning about the conflicting entries. <code class="docutils literal notranslate"><span class="pre">resolved_type_vars</span></code> only holds the inferred types and does
+not reflect entries of <code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Only the annotations of the route handlers are resolved this way. Values set on the controller, such as
