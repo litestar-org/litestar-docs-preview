@@ -1577,6 +1577,15 @@ Litestar 3.0. Use the marker of the layer parameter’s type instead, e.g.
 <section id="2.26.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#2.26.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>Load Redoc 2 on the Redoc page by default<a class="headerlink reference internal" href="#2.26.0-load redoc 2 on the redoc page by default" id="2.26.0-load redoc 2 on the redoc page by default">#</a></dt><dd><div class="changelog-change docutils container">
+<p>The Redoc page was blank because the default Redoc version, <code class="docutils literal notranslate"><span class="pre">&quot;latest&quot;</span></code>, now
+resolves to Redoc 3, which the page cannot load. The default of
+<a class="reference internal" href="../reference/openapi/plugins.html#litestar.openapi.plugins.RedocRenderPlugin" title="litestar.openapi.plugins.RedocRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedocRenderPlugin</span></code></a> and
+<code class="docutils literal notranslate"><span class="pre">OpenAPIController.redoc_version</span></code>
+is now <code class="docutils literal notranslate"><span class="pre">&quot;v2.x&quot;</span></code>. Redoc 3 and newer are not supported.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/issues/5309">litestar-org/litestar#5309</a></span>, <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5311">litestar-org/litestar#5311</a></span></p>
+</div>
+</dd>
 <dt>Clean up generator dependencies when a later dependency fails<a class="headerlink reference internal" href="#2.26.0-clean up generator dependencies when a later dependency fails" id="2.26.0-clean up generator dependencies when a later dependency fails">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Generator dependencies were only closed on garbage collection when a dependency
 resolved after them raised, or when a websocket handler’s parameters failed
