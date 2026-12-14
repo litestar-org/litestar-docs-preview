@@ -547,6 +547,44 @@ data-aria-dark="Switch to auto color mode">
 <strong>Released: </strong>2364-01-27<section id="3.0.0-feature">
 <h3>Features<a class="headerlink" href="#3.0.0-feature" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Add a <code class="docutils literal notranslate"><span class="pre">--format</span></code> option to the <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> command<a class="headerlink reference internal" href="#3.0.0-add a" id="3.0.0-add a">#</a></dt><dd><div class="changelog-change docutils container">
+<p>The <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> CLI command accepts a new <code class="docutils literal notranslate"><span class="pre">--format</span></code> option. With
+<code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> the routes are printed as a JSON array with one object per
+route path and handler, containing the keys <code class="docutils literal notranslate"><span class="pre">path</span></code>, <code class="docutils literal notranslate"><span class="pre">methods</span></code>, <code class="docutils literal notranslate"><span class="pre">handler</span></code>
+(the name of the handler function), <code class="docutils literal notranslate"><span class="pre">name</span></code> (the name given to the handler, or
+<code class="docutils literal notranslate"><span class="pre">null</span></code>) and <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">http</span></code>, <code class="docutils literal notranslate"><span class="pre">websocket</span></code> or <code class="docutils literal notranslate"><span class="pre">asgi</span></code>), which can be
+consumed by other tools. The default, <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">tree</span></code>, is the existing output.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4417">https://github.com/litestar-org/litestar/issues/4417</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5348">https://github.com/litestar-org/litestar/pull/5348</a></span></p>
+</div>
+</dd>
+<dt>Allow weak references to <code class="docutils literal notranslate"><span class="pre">Litestar</span></code> instances<a class="headerlink reference internal" href="#3.0.0-allow weak references to" id="3.0.0-allow weak references to">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a> no longer defines <code class="docutils literal notranslate"><span class="pre">__slots__</span></code>, so its instances
+can be weakly referenced, for example as keys of a
+<a class="reference external" href="https://docs.python.org/3/library/weakref.html#weakref.WeakKeyDictionary" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">weakref.WeakKeyDictionary</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4186">https://github.com/litestar-org/litestar/issues/4186</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5339">https://github.com/litestar-org/litestar/pull/5339</a></span></p>
+</div>
+</dd>
+<dt>Channels: Redis streams backend can keep streams without a TTL<a class="headerlink reference internal" href="#3.0.0-channels: redis streams backend can keep streams without a ttl" id="3.0.0-channels: redis streams backend can keep streams without a ttl">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/channels/backends/redis.html#litestar.channels.backends.redis.RedisChannelsStreamBackend" title="litestar.channels.backends.redis.RedisChannelsStreamBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisChannelsStreamBackend</span></code></a> accepts
+<code class="docutils literal notranslate"><span class="pre">stream_ttl=None</span></code> to not set a TTL on its streams, which are then kept until
+they are deleted. Their length stays limited by <code class="docutils literal notranslate"><span class="pre">history</span></code>.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">stream_ttl</span></code> of <code class="docutils literal notranslate"><span class="pre">0</span></code> or less now raises an
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a> when the backend is
+created. Such a value was passed to <code class="docutils literal notranslate"><span class="pre">PEXPIRE</span></code> as is, which made Redis delete
+the stream on every publish.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3609">https://github.com/litestar-org/litestar/issues/3609</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5352">https://github.com/litestar-org/litestar/pull/5352</a></span></p>
+</div>
+</dd>
+<dt>Events: Allow emitting an event that has no listeners<a class="headerlink reference internal" href="#3.0.0-events: allow emitting an event that has no listeners" id="3.0.0-events: allow emitting an event that has no listeners">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/events.html#litestar.events.SimpleEventEmitter.emit" title="litestar.events.SimpleEventEmitter.emit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SimpleEventEmitter.emit</span></code></a>, and
+with it <a class="reference internal" href="../reference/app.html#litestar.app.Litestar.emit" title="litestar.app.Litestar.emit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Litestar.emit</span></code></a>, no longer raises an
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a> if no listener is
+registered for the emitted event ID. Such an event is now ignored, so the code
+emitting an event does not need to know whether anything listens to it.
+As a consequence, a misspelled event ID is no longer reported.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4263">https://github.com/litestar-org/litestar/issues/4263</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5338">https://github.com/litestar-org/litestar/pull/5338</a></span></p>
+</div>
+</dd>
 <dt>Add <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-env-file</span></code> options to the CLI<a class="headerlink reference internal" href="#3.0.0-add" id="3.0.0-add">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Add the <code class="docutils literal notranslate"><span class="pre">--env-file</span></code> option to the <code class="docutils literal notranslate"><span class="pre">litestar</span></code> command, to load environment
 variables from one or more specific files instead of the default <code class="docutils literal notranslate"><span class="pre">.env</span></code>
@@ -1658,6 +1696,75 @@ to indicate whether to bypass the middleware for the current request.</p>
 <section id="3.0.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#3.0.0-bugfix" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Channels: Redis streams backend no longer replays earlier events to new subscriptions<a class="headerlink reference internal" href="#3.0.0-channels: redis streams backend no longer replays earlier events to new subscriptions" id="3.0.0-channels: redis streams backend no longer replays earlier events to new subscriptions">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/channels/backends/redis.html#litestar.channels.backends.redis.RedisChannelsStreamBackend" title="litestar.channels.backends.redis.RedisChannelsStreamBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisChannelsStreamBackend</span></code></a> read a
+stream from its beginning the first time a channel was subscribed to, and again
+every time the channels plugin started reading events, for example after a
+restart of the application or of its subscriber worker, so subscribers received
+the events still stored in the stream as new events. A subscription now starts
+at the last event of the stream; earlier events are available through the
+history only. A channel subscribed to again after being unsubscribed from also
+no longer receives the events published in between.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5282">https://github.com/litestar-org/litestar/pull/5282</a></span></p>
+</div>
+</dd>
+<dt>OpenAPI: Fix fields with constraints not matching their type documented as array<a class="headerlink reference internal" href="#3.0.0-openapi: fix fields with constraints not matching their type documented as array" id="3.0.0-openapi: fix fields with constraints not matching their type documented as array">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where the schema of a constrained was set as <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">array</span></code>
+if the field type was not a number, string, or a date, e.g.
+<code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[Any,</span> <span class="pre">QueryParameter(gt=3)]</span></code> was documented as
+<code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;array&quot;,</span> <span class="pre">&quot;exclusiveMinimum&quot;:</span> <span class="pre">3}</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5367">https://github.com/litestar-org/litestar/pull/5367</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">AppConfig.request_max_body_size</span></code> having no default<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where an application created with
+<a class="reference internal" href="../reference/app.html#litestar.app.Litestar.from_config" title="litestar.app.Litestar.from_config"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Litestar.from_config</span></code></a> raised an
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a> if it had HTTP route
+handlers and <code class="docutils literal notranslate"><span class="pre">request_max_body_size</span></code> was not set on any layer.
+<a class="reference internal" href="../reference/config.html#litestar.config.app.AppConfig.request_max_body_size" title="litestar.config.app.AppConfig.request_max_body_size"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AppConfig.request_max_body_size</span></code></a>
+now defaults to 10MB, the same default as <a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4296">https://github.com/litestar-org/litestar/issues/4296</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5344">https://github.com/litestar-org/litestar/pull/5344</a></span></p>
+</div>
+</dd>
+<dt>Infer the <code class="docutils literal notranslate"><span class="pre">text/plain</span></code> media type for a <code class="docutils literal notranslate"><span class="pre">Literal</span></code> of strings return annotation<a class="headerlink reference internal" href="#3.0.0-infer the" id="3.0.0-infer the">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where a route handler annotated as returning a <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Literal</span></code></a>
+of strings, such as <code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">Literal[&quot;enabled&quot;,</span> <span class="pre">&quot;disabled&quot;]</span></code>, was inferred to have
+the <code class="docutils literal notranslate"><span class="pre">application/json</span></code> media type, while the returned string was sent as is,
+resulting in an invalid JSON response. Such a handler is now treated like one
+annotated with <code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">str</span></code> and its media type is inferred as <code class="docutils literal notranslate"><span class="pre">text/plain</span></code>, in the
+response and in the OpenAPI schema. An explicitly set <code class="docutils literal notranslate"><span class="pre">media_type</span></code> is not
+affected.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4473">https://github.com/litestar-org/litestar/issues/4473</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5343">https://github.com/litestar-org/litestar/pull/5343</a></span></p>
+</div>
+</dd>
+<dt>Validation error <code class="docutils literal notranslate"><span class="pre">key</span></code> keeps paths starting with an index and formats indices with brackets<a class="headerlink reference internal" href="#3.0.0-validation error" id="3.0.0-validation error">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>The <code class="docutils literal notranslate"><span class="pre">key</span></code> of a validation error message lost the location of the invalid value
+if its path started with an index or a dictionary key: an invalid item in a
+<code class="docutils literal notranslate"><span class="pre">list[int]</span></code> body was reported as <code class="docutils literal notranslate"><span class="pre">data</span></code>, and in a <code class="docutils literal notranslate"><span class="pre">list[int]</span></code> query parameter
+as the name of the parameter. The index is now included, as <code class="docutils literal notranslate"><span class="pre">[2]</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dataList[2]</span></code>. A single invalid value of a list parameter is therefore reported
+as <code class="docutils literal notranslate"><span class="pre">dataList[0]</span></code>.</p>
+<p>Indices in paths reported by Pydantic models are now formatted the same way, in
+brackets and without a leading dot: a <code class="docutils literal notranslate"><span class="pre">key</span></code> that was <code class="docutils literal notranslate"><span class="pre">other_child.val.1</span></code> is
+now <code class="docutils literal notranslate"><span class="pre">other_child.val[1]</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4215">https://github.com/litestar-org/litestar/issues/4215</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5353">https://github.com/litestar-org/litestar/pull/5353</a></span></p>
+</div>
+</dd>
+<dt>Channels: Remove channels and subscribers that are no longer subscribed<a class="headerlink reference internal" href="#3.0.0-channels: remove channels and subscribers that are no longer subscribed" id="3.0.0-channels: remove channels and subscribers that are no longer subscribed">#</a></dt><dd><div class="changelog-change docutils container">
+<p>With <code class="docutils literal notranslate"><span class="pre">arbitrary_channels_allowed=True</span></code>, the
+<a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> kept an entry for every channel
+name ever subscribed to, and every unsubscribe iterated over all of them. A
+channel that was not passed to <code class="docutils literal notranslate"><span class="pre">channels</span></code> is now removed once its last
+subscriber unsubscribes.</p>
+<p>If subscribing failed, because the backend raised, the history could not be
+fetched or one of several channels was unknown, the new subscriber stayed
+registered and the channel was never subscribed to on the backend again. The
+subscriber is now removed and the error is raised as before; subscribers of the
+same channel that were subscribing at the same time are not affected.</p>
+<p>Unsubscribing from a channel that is not known no longer raises a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5281">https://github.com/litestar-org/litestar/pull/5281</a></span></p>
+</div>
+</dd>
 <dt>Keep the definition order of the route handlers of a <code class="docutils literal notranslate"><span class="pre">Controller</span></code><a class="headerlink reference internal" href="#3.0.0-keep the definition order of the route handlers of a" id="3.0.0-keep the definition order of the route handlers of a">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
 <p><a class="reference internal" href="../reference/controller.html#litestar.controller.Controller.get_route_handlers" title="litestar.controller.Controller.get_route_handlers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Controller.get_route_handlers()</span></code></a>
 now returns the route handlers in the order they are defined on the class,
@@ -1726,6 +1833,26 @@ installed in is no longer loaded.</p>
 which drops whole days. <code class="docutils literal notranslate"><span class="pre">timedelta(days=1)</span></code> became <code class="docutils literal notranslate"><span class="pre">0</span></code> seconds and deleted
 the key instead of renewing it.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5320">https://github.com/litestar-org/litestar/pull/5320</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">MutableScopeHeaders.__setitem__</span></code> with more than two duplicate headers<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where setting a header that was present more than twice raised an
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#IndexError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IndexError</span></code></a>, or removed an unrelated header and left a stale duplicate
+in place.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/5147">https://github.com/litestar-org/litestar/issues/5147</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5312">https://github.com/litestar-org/litestar/pull/5312</a></span></p>
+</div>
+</dd>
+<dt>Accept any sequence for the <code class="docutils literal notranslate"><span class="pre">CORSConfig</span></code> collections and treat a string as one value<a class="headerlink reference internal" href="#3.0.0-accept any sequence for the" id="3.0.0-accept any sequence for the">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Annotate <code class="docutils literal notranslate"><span class="pre">allow_origins</span></code>, <code class="docutils literal notranslate"><span class="pre">allow_methods</span></code>, <code class="docutils literal notranslate"><span class="pre">allow_headers</span></code> and
+<code class="docutils literal notranslate"><span class="pre">expose_headers</span></code> of <a class="reference internal" href="../reference/config.html#litestar.config.cors.CORSConfig" title="litestar.config.cors.CORSConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CORSConfig</span></code></a> as
+<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a> instead of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>. Since <code class="docutils literal notranslate"><span class="pre">list</span></code> is
+invariant, a <code class="docutils literal notranslate"><span class="pre">list[Method]</span></code> passed as <code class="docutils literal notranslate"><span class="pre">allow_methods</span></code> was rejected by type
+checkers.</p>
+<p>A single string is now treated as one value, so <code class="docutils literal notranslate"><span class="pre">allow_methods=&quot;*&quot;</span></code> is
+equivalent to <code class="docutils literal notranslate"><span class="pre">allow_methods=[&quot;*&quot;]</span></code>. Previously, a string was iterated
+character by character, and an <code class="docutils literal notranslate"><span class="pre">allow_origins</span></code> string containing a <code class="docutils literal notranslate"><span class="pre">*</span></code>
+allowed every origin.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/4143">https://github.com/litestar-org/litestar/issues/4143</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5315">https://github.com/litestar-org/litestar/pull/5315</a></span></p>
 </div>
 </dd>
 <dt>Fix the type of <code class="docutils literal notranslate"><span class="pre">headers</span></code> on <code class="docutils literal notranslate"><span class="pre">ASGIStreamingResponse</span></code><a class="headerlink reference internal" href="#3.0.0-fix the type of" id="3.0.0-fix the type of">#</a></dt><dd><div class="changelog-change docutils container">
