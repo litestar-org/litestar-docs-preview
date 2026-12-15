@@ -452,6 +452,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#using-a-custom-router-class">Using a custom router class</a></li>
 <li><a class="reference internal" href="#retrieving-paths-to-static-files">Retrieving paths to static files</a></li>
 <li><a class="reference internal" href="#remote-file-systems">(Remote) file systems</a></li>
+<li><a class="reference internal" href="#handling-dot-segments">Handling dot segments</a></li>
 <li><a class="reference internal" href="#handling-symlinks">Handling symlinks</a><ul>
 <li><a class="reference internal" href="#security-considerations">Security considerations</a></li>
 <li><a class="reference internal" href="#behavior-based-on-file-system-support">Behavior based on file system support</a></li>
@@ -781,6 +782,29 @@ with support for popular cloud providers available via 3rd party implementations
 </span><span data-line="14"><span class="p">)</span>
 </span></pre></div>
 </div>
+</div>
+</section>
+<section id="handling-dot-segments">
+<h2>Handling dot segments<a class="headerlink" href="#handling-dot-segments" title="Link to this heading">¶</a></h2>
+<p>Requests whose path contains a <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code> segment, for example
+<code class="docutils literal notranslate"><span class="pre">/static/public/../private.txt</span></code>, receive a <code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">-</span> <span class="pre">Not</span> <span class="pre">Found</span></code> response by default
+(with the <code class="docutils literal notranslate"><span class="pre">404.html</span></code> page as its body in HTML mode, if there is one). Clients
+following <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4">RFC 3986</a> remove
+literal dot segments before sending a request, so this does not affect regular usage.
+Paths in which the segments only appear after percent-decoding, such as
+<code class="docutils literal notranslate"><span class="pre">/static/public%2F..%2Fprivate.txt</span></code>, are rejected as well.</p>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">allow_dot_segments=True</span></code> passes these paths to the file system as they
+are. Local file systems resolve the segments, so the file served may be located
+outside the directory the request path appears to refer to. It is still confined to
+the configured <code class="docutils literal notranslate"><span class="pre">directories</span></code>, unless <code class="docutils literal notranslate"><span class="pre">allow_symlinks_outside_directory</span></code> is enabled
+as well.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Anything matching against the request path, such as a middleware’s <code class="docutils literal notranslate"><span class="pre">exclude</span></code>
+pattern or a guard inspecting <code class="docutils literal notranslate"><span class="pre">request.url.path</span></code>, sees the request path with its
+dot segments unresolved.
+With <code class="docutils literal notranslate"><span class="pre">allow_dot_segments=True</span></code>, <code class="docutils literal notranslate"><span class="pre">/static/public/../private.txt</span></code> matches a
+pattern like <code class="docutils literal notranslate"><span class="pre">^/static/public</span></code>, while <code class="docutils literal notranslate"><span class="pre">private.txt</span></code> is served.</p>
 </div>
 </section>
 <section id="handling-symlinks">

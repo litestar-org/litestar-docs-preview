@@ -6,6 +6,14 @@
 .. changelog:: 3.0.0
     :date: 2364-01-27
 
+    .. change:: CLI: List a handler serving several HTTP methods once in ``HTTPRoute.route_handlers``
+        :type: bugfix
+        :pr: 5369
+
+        Fix a bug where ``route_handlers`` of :class:`~litestar.routes.HTTPRoute`
+        contained a route handler serving several HTTP methods once per method, which
+        also made ``litestar routes`` print such a handler several times.
+
     .. change:: Channels: Redis streams backend no longer replays earlier events to new subscriptions
         :type: bugfix
         :pr: 5282
@@ -27,6 +35,38 @@
         if the field type was not a number, string, or a date, e.g.
         ``limit: Annotated[Any, QueryParameter(gt=3)]`` was documented as
         ``{"type": "array", "exclusiveMinimum": 3}``.
+
+    .. change:: Fix ASGI apps mounted at ``/`` shadowing route handlers with path parameters
+        :type: bugfix
+        :breaking:
+        :pr: 5359
+        :issue: 3535
+
+        Fix a request for a route handler with path parameters, such as
+        ``/users/{user_id:int}``, being passed to an ASGI app mounted at ``/`` instead
+        of the route handler. Route handlers registered below a mount path now always
+        take precedence over the mounted application, which receives the requests for
+        paths that are not registered for a route handler.
+
+        This changes the handling of some requests below a mount path:
+
+        - The app mounted at ``/`` receives ``scope["path"]`` with its leading slash,
+          ``/users/`` instead of ``users/``
+        - A request for the path of a route handler registered below a mount at ``/``
+          is no longer passed to the mounted application if it cannot be handled: it
+          receives a ``404 - Not Found`` response if the value of a path parameter is
+          not of the declared type, and a ``405 - Method Not Allowed`` response if
+          there is no handler for its method. A WebSocket connection to the path of
+          an HTTP route handler is rejected. This also applies to route handlers with
+          a path parameter directly below any other mount path, which could not be
+          reached before
+        - A request for a path that only starts like the path of a route handler, such
+          as ``/admin/users/1/unknown`` if ``/admin/users/{user_id:int}`` is registered
+          below a mount at ``/admin``, is passed to the mounted application instead of
+          receiving a ``404 - Not Found`` response
+
+        Also fix an ASGI route handler with path parameters, such as
+        ``@asgi("/files/{name:str}")``, responding with a ``500`` to HTTP requests.
 
     .. change:: Add a ``--format`` option to the ``litestar routes`` command
         :type: feature
@@ -235,6 +275,20 @@
         Remove ``exclude_unhandled_paths`` from
         :class:`~litestar.plugins.prometheus.PrometheusConfig`. The option had no
         effect: requests that do not match a route are never recorded.
+
+    .. change:: Fix ``litestar run --debug`` raising an ``AttributeError``
+        :type: bugfix
+        :pr: 5321
+
+        Fix a bug where ``litestar run --debug``, or ``litestar run`` with
+        ``LITESTAR_DEBUG`` set, failed with
+        ``AttributeError: property 'debug' of 'Litestar' object has no setter``.
+
+        ``--debug`` and ``--pdb`` are now applied before the application is loaded,
+        through the new ``LITESTAR_FORCE_DEBUG`` and ``LITESTAR_FORCE_PDB`` environment
+        variables, instead of being set on the application afterwards. These variables
+        take precedence over the ``debug`` and ``pdb_on_exception`` arguments of
+        :class:`~litestar.app.Litestar`.
 
     .. change:: Fix ``RedisStore.get`` and ``ValkeyStore.get`` with a ``renew_for`` of a day or longer
         :type: bugfix
@@ -532,18 +586,20 @@
         parameters; when a limit is exceeded, the oldest values are deleted. No limit is
         applied by default.
 
-    .. change:: Static files: Return ``404`` for paths containing ``.`` or ``..`` segments
-        :type: bugfix
+    .. change:: Static files: Reject paths containing ``.`` or ``..`` segments by default
+        :type: feature
         :breaking:
         :pr: 5279
 
         The handlers created by
-        :func:`~litestar.static_files.create_static_files_router` resolved ``.`` and
-        ``..`` segments of the requested path, while middleware ``exclude`` patterns
-        and guards saw the unresolved path. A request such as
-        ``/static/public/../private.txt`` was therefore served ``private.txt``, even if
-        only ``^/static/public`` was excluded from authentication. Such paths now
-        receive a ``404 - Not Found`` response.
+        :func:`~litestar.static_files.create_static_files_router` now respond with
+        ``404 - Not Found`` to requests whose path contains a ``.`` or ``..`` segment.
+        Such paths were previously passed on to the file system, so a request for
+        ``/static/public/../private.txt`` was served ``private.txt``. Pass
+        ``allow_dot_segments=True`` to restore the previous behaviour.
+
+        .. seealso::
+            :ref:`usage/static-files:Handling dot segments`
 
     .. change:: DTO: Store DTO backends on the route handler
         :type: misc
@@ -565,6 +621,60 @@
         DTOs always transfer data through the codegen backend, the default since
         ``2.8.0``. The ``DTOConfig.experimental_codegen_backend`` option and the private
         ``DTOCodegenBackend`` class are removed.
+
+    .. change:: Remove ``AbstractMiddleware`` and ``MiddlewareProtocol``
+        :type: feature
+        :pr: 5245
+        :issue: 4009
+        :breaking:
+
+        Remove ``AbstractMiddleware`` and ``MiddlewareProtocol``. Use
+        :class:`~litestar.middleware.ASGIMiddleware` instead.
+
+        .. seealso::
+            :ref:`asgi-middleware-migration`
+
+    .. change:: Migrate ``OpenTelemetryInstrumentationMiddleware`` to ``ASGIMiddleware``
+        :type: feature
+        :pr: 5244
+        :issue: 4009
+        :breaking:
+
+        :class:`~litestar.plugins.opentelemetry.OpenTelemetryInstrumentationMiddleware`
+        has been moved from the legacy ``AbstractMiddleware`` base to
+        :class:`~litestar.middleware.ASGIMiddleware`, as part of migrating all built-in
+        middleware off the legacy bases.
+
+        The middleware keeps its
+        :class:`~litestar.plugins.opentelemetry.OpenTelemetryConfig`-based constructor,
+        but no longer takes an ``app`` argument, and ``config`` is now keyword-only. Code
+        that wrapped an ASGI app directly must apply the instance to it instead:
+
+        .. code-block:: python
+
+            # before
+            asgi_app = OpenTelemetryInstrumentationMiddleware(next_app, config)
+
+            # after
+            asgi_app = OpenTelemetryInstrumentationMiddleware(config=config)(next_app)
+
+        ``OpenTelemetryConfig.middleware`` and ``OpenTelemetryPlugin.middleware`` return a
+        middleware instance instead of a ``DefineMiddleware``, and wrapping the middleware
+        in ``DefineMiddleware`` raises a ``TypeError`` at startup.
+        ``OpenTelemetryPlugin.middleware`` now uses
+        :attr:`~litestar.plugins.opentelemetry.OpenTelemetryConfig.middleware_class`,
+        which was ignored when the middleware was registered through
+        ``plugins=[OpenTelemetryPlugin(config)]``.
+
+        Subclasses set via
+        :attr:`~litestar.plugins.opentelemetry.OpenTelemetryConfig.middleware_class` must
+        rename ``__call__`` to ``handle``, which receives the OpenTelemetry-wrapped next
+        ASGI app as an additional ``next_app`` argument, and drop the ``app`` parameter
+        from an overridden ``__init__``. Class-level ``exclude``, ``exclude_opt_key`` and
+        ``scopes`` overrides are no longer read; set them on the ``OpenTelemetryConfig``
+        instead. The ``app``, ``exclude_pattern`` and ``open_telemetry_middleware``
+        attributes have been removed, and ``scopes`` is now a tuple that also includes
+        ``ScopeType.ASGI``.
 
     .. change:: Add option to run the ASGI lifespan protocol for ``asgi`` handlers
         :type: feature
@@ -1176,6 +1286,74 @@
         A parameter named like a path segment that declares no location, the deprecated
         inferred path parameter style, now raises ``ImproperlyConfiguredException`` when
         the application is created. Declare it with ``FromPath``.
+
+    .. change:: Migrate ``AbstractAuthenticationMiddleware`` to ``ASGIMiddleware``
+        :type: feature
+        :pr: 5061
+        :issue: 4009
+        :breaking:
+
+        :class:`~litestar.middleware.authentication.AbstractAuthenticationMiddleware`, and
+        with it ``JWTAuthenticationMiddleware``, ``JWTCookieAuthenticationMiddleware`` and
+        ``SessionAuthMiddleware``, have been moved from the legacy ``__call__`` based
+        middleware shape to :class:`~litestar.middleware.ASGIMiddleware`, as part of
+        migrating all built-in middleware off the legacy bases.
+
+        Applications that configure authentication through
+        :class:`~litestar.security.jwt.JWTAuth`, :class:`~litestar.security.jwt.JWTCookieAuth`,
+        :class:`~litestar.security.jwt.OAuth2PasswordBearerAuth` or
+        :class:`~litestar.security.session_auth.SessionAuth` are unaffected. Their
+        ``middleware`` property now returns a middleware instance instead of a
+        ``DefineMiddleware``.
+
+        Subclasses of ``AbstractAuthenticationMiddleware`` keep implementing
+        ``authenticate_request``, but the ``app`` argument is gone from the constructor,
+        the remaining arguments are keyword-only, and the middleware is registered as an
+        instance:
+
+        .. code-block:: python
+
+            # before
+            middleware = DefineMiddleware(MyAuthenticationMiddleware, exclude="schema")
+
+            # after
+            middleware = MyAuthenticationMiddleware(exclude="schema")
+
+        Changes for excluded routes:
+
+        - ``exclude`` patterns are still matched against the request path. The new
+          ``exclude_path_pattern`` argument, also available on the security
+          configurations, matches against the handler's path (e.g.
+          ``/user/{user_id:int}``) instead.
+        - Handlers excluded via ``exclude_path_pattern`` or the exclude opt key now
+          bypass the middleware entirely at startup rather than per request.
+        - An empty ``exclude`` (``[]`` or ``""``) now excludes nothing, where it
+          previously matched every path and disabled authentication entirely.
+
+        Registering a subclass by passing the class itself in ``middleware=[...]`` is no
+        longer supported; pass an instance.
+
+        ``SessionAuth`` no longer wraps the session middleware inside its authentication
+        middleware. ``SessionAuth.on_app_init`` registers the session middleware and the
+        authentication middleware as two application-level middleware, and
+        ``SessionAuth.middleware`` returns the authentication middleware only, so using it
+        on a handler or router requires the session middleware to be installed on the
+        application. As a side effect, the ``litestar sessions`` CLI commands now also work
+        for applications configured through ``SessionAuth``.
+
+        The :class:`~litestar.plugins.flash.FlashPlugin` requires a session middleware on
+        the application and no longer accepts ``SessionAuth.middleware`` in its place.
+
+        Since the authentication middleware is now registered as an instance,
+        :class:`~litestar.middleware.constraints.MiddlewareConstraints` referencing
+        ``AbstractAuthenticationMiddleware`` now also apply to the middleware created by
+        these configurations, where they were previously not matched. Note that
+        ``on_app_init`` registers the authentication middleware first, so a constraint
+        requiring another middleware to run before it can only be satisfied by registering
+        the middleware manually.
+
+        .. seealso::
+            :ref:`asgi-middleware-migration`
 
     .. change:: Migrate ``SessionMiddleware`` to ``ASGIMiddleware``
         :type: feature
@@ -2066,9 +2244,6 @@
         functions. If a middleware had defined ``scopes = (ScopeType.HTTP,)``, it would
         still be called for *every* request, regardless of the scope type. Only for
         requests with the type ``HTTP``, it would then call the user's function.
-
-        .. note::
-            This behaviour is still true for the legacy ``AbstractMiddleware``
 
         With *zero cost exclusion*, the exclusion is being evaluated statically. At app
         creation time, when route handlers are registered and their middleware stacks
