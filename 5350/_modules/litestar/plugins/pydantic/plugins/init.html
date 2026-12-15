@@ -507,7 +507,7 @@ data-aria-dark="Switch to auto color mode">
 <span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">suppress</span>
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span><span class="p">,</span> <span class="n">partial</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 </span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">TypeGuard</span><span class="p">,</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">cast</span>
 </span><span data-line="6">
 </span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">pydantic</span>
@@ -535,169 +535,171 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="29">        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 </span><span data-line="30">
 </span><span data-line="31">
-</span><span data-line="32"><span class="nd">@cache</span>
-</span><span data-line="33"><span class="k">def</span><span class="w"> </span><span class="nf">_type_adapter</span><span class="p">(</span><span class="n">target_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="34">    <span class="k">return</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">(</span><span class="n">target_type</span><span class="p">)</span>
-</span><span data-line="35">
-</span><span data-line="36">
-</span><span data-line="37"><span class="k">def</span><span class="w"> </span><span class="nf">_dec_pydantic_custom_type</span><span class="p">(</span><span class="n">target_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="38">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="39">        <span class="k">return</span> <span class="n">_type_adapter</span><span class="p">(</span><span class="n">target_type</span><span class="p">)</span><span class="o">.</span><span class="n">validate_python</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="40">    <span class="k">except</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">ValidationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="41">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">error</span><span class="p">[</span><span class="s2">&quot;msg&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">e</span><span class="o">.</span><span class="n">errors</span><span class="p">(</span><span class="n">include_input</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span data-line="32"><span class="k">def</span><span class="w"> </span><span class="nf">_create_pydantic_custom_type_decoder</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="33">    <span class="n">type_adapters</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="34">
+</span><span data-line="35">    <span class="k">def</span><span class="w"> </span><span class="nf">decoder</span><span class="p">(</span><span class="n">target_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="36">        <span class="k">if</span> <span class="p">(</span><span class="n">type_adapter</span> <span class="o">:=</span> <span class="n">type_adapters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target_type</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="37">            <span class="n">type_adapter</span> <span class="o">=</span> <span class="n">type_adapters</span><span class="p">[</span><span class="n">target_type</span><span class="p">]</span> <span class="o">=</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">(</span><span class="n">target_type</span><span class="p">)</span>
+</span><span data-line="38">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="39">            <span class="k">return</span> <span class="n">type_adapter</span><span class="o">.</span><span class="n">validate_python</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="40">        <span class="k">except</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">ValidationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="41">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">error</span><span class="p">[</span><span class="s2">&quot;msg&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">e</span><span class="o">.</span><span class="n">errors</span><span class="p">(</span><span class="n">include_input</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 </span><span data-line="42">
-</span><span data-line="43">
-</span><span data-line="44"><span class="k">def</span><span class="w"> </span><span class="nf">_is_pydantic_custom_type</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="45">    <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="46">        <span class="nb">isinstance</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span>
-</span><span data-line="47">        <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="s2">&quot;__get_pydantic_core_schema__&quot;</span><span class="p">)</span>
-</span><span data-line="48">        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">)</span>
-</span><span data-line="49">    <span class="p">)</span>
-</span><span data-line="50">
-</span><span data-line="51">
-</span><span data-line="52"><span class="n">_base_encoders</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="53">    <span class="n">pydantic</span><span class="o">.</span><span class="n">EmailStr</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="54">    <span class="n">pydantic</span><span class="o">.</span><span class="n">NameEmail</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="55">    <span class="n">pydantic</span><span class="o">.</span><span class="n">ByteSize</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="n">val</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
-</span><span data-line="56"><span class="p">}</span>
-</span><span data-line="57">
-</span><span data-line="58">
-</span><span data-line="59"><span class="k">def</span><span class="w"> </span><span class="nf">is_pydantic_v2_model_class</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeGuard</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">]]:</span>  <span class="c1"># pyright: ignore[reportInvalidTypeForm]</span>
-</span><span data-line="60">    <span class="k">return</span> <span class="n">is_class_and_subclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
-</span><span data-line="61">
-</span><span data-line="62">
+</span><span data-line="43">    <span class="k">return</span> <span class="n">decoder</span>
+</span><span data-line="44">
+</span><span data-line="45">
+</span><span data-line="46"><span class="k">def</span><span class="w"> </span><span class="nf">_is_pydantic_custom_type</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="47">    <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="48">        <span class="nb">isinstance</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span>
+</span><span data-line="49">        <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="s2">&quot;__get_pydantic_core_schema__&quot;</span><span class="p">)</span>
+</span><span data-line="50">        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">)</span>
+</span><span data-line="51">    <span class="p">)</span>
+</span><span data-line="52">
+</span><span data-line="53">
+</span><span data-line="54"><span class="n">_base_encoders</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="55">    <span class="n">pydantic</span><span class="o">.</span><span class="n">EmailStr</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="56">    <span class="n">pydantic</span><span class="o">.</span><span class="n">NameEmail</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="57">    <span class="n">pydantic</span><span class="o">.</span><span class="n">ByteSize</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="n">val</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>
+</span><span data-line="58"><span class="p">}</span>
+</span><span data-line="59">
+</span><span data-line="60">
+</span><span data-line="61"><span class="k">def</span><span class="w"> </span><span class="nf">is_pydantic_v2_model_class</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeGuard</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">]]:</span>  <span class="c1"># pyright: ignore[reportInvalidTypeForm]</span>
+</span><span data-line="62">    <span class="k">return</span> <span class="n">is_class_and_subclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
+</span><span data-line="63">
+</span><span data-line="64">
 <div class="viewcode-block" id="PydanticInitPlugin">
 <a class="viewcode-back" href="../../../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticInitPlugin">[docs]</a>
-</span><span data-line="63"><span class="k">class</span><span class="w"> </span><span class="nc">PydanticInitPlugin</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">):</span>
-</span><span data-line="64">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="65">        <span class="s2">&quot;exclude&quot;</span><span class="p">,</span>
-</span><span data-line="66">        <span class="s2">&quot;exclude_defaults&quot;</span><span class="p">,</span>
-</span><span data-line="67">        <span class="s2">&quot;exclude_none&quot;</span><span class="p">,</span>
-</span><span data-line="68">        <span class="s2">&quot;exclude_unset&quot;</span><span class="p">,</span>
-</span><span data-line="69">        <span class="s2">&quot;include&quot;</span><span class="p">,</span>
-</span><span data-line="70">        <span class="s2">&quot;prefer_alias&quot;</span><span class="p">,</span>
-</span><span data-line="71">        <span class="s2">&quot;round_trip&quot;</span><span class="p">,</span>
-</span><span data-line="72">        <span class="s2">&quot;validate_strict&quot;</span><span class="p">,</span>
-</span><span data-line="73">    <span class="p">)</span>
-</span><span data-line="74">
+</span><span data-line="65"><span class="k">class</span><span class="w"> </span><span class="nc">PydanticInitPlugin</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">):</span>
+</span><span data-line="66">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="67">        <span class="s2">&quot;exclude&quot;</span><span class="p">,</span>
+</span><span data-line="68">        <span class="s2">&quot;exclude_defaults&quot;</span><span class="p">,</span>
+</span><span data-line="69">        <span class="s2">&quot;exclude_none&quot;</span><span class="p">,</span>
+</span><span data-line="70">        <span class="s2">&quot;exclude_unset&quot;</span><span class="p">,</span>
+</span><span data-line="71">        <span class="s2">&quot;include&quot;</span><span class="p">,</span>
+</span><span data-line="72">        <span class="s2">&quot;prefer_alias&quot;</span><span class="p">,</span>
+</span><span data-line="73">        <span class="s2">&quot;round_trip&quot;</span><span class="p">,</span>
+</span><span data-line="74">        <span class="s2">&quot;validate_strict&quot;</span><span class="p">,</span>
+</span><span data-line="75">    <span class="p">)</span>
+</span><span data-line="76">
 <div class="viewcode-block" id="PydanticInitPlugin.__init__">
 <a class="viewcode-back" href="../../../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticInitPlugin.__init__">[docs]</a>
-</span><span data-line="75">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="76">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="77">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="78">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="79">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="80">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="81">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="82">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="83">        <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="84">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="85">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="86"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Pydantic Plugin to support serialization / validation of Pydantic types / models</span>
-</span><span data-line="87">
-</span><span data-line="88"><span class="sd">        :param exclude: Fields to exclude during serialization</span>
-</span><span data-line="89"><span class="sd">        :param exclude_defaults: Fields to exclude during serialization when they are set to their default value</span>
-</span><span data-line="90"><span class="sd">        :param exclude_none: Fields to exclude during serialization when they are set to ``None``</span>
-</span><span data-line="91"><span class="sd">        :param exclude_unset: Fields to exclude during serialization when they arenot set</span>
-</span><span data-line="92"><span class="sd">        :param include: Fields to exclude during serialization</span>
-</span><span data-line="93"><span class="sd">        :param prefer_alias: Use the ``by_alias=True`` flag when dumping models</span>
-</span><span data-line="94"><span class="sd">        :param validate_strict: Use ``strict=True`` when calling ``.model_validate`` on Pydantic 2.x models</span>
-</span><span data-line="95"><span class="sd">        :param round_trip: use ``round_trip=True`` when calling ``.model_dump``</span>
-</span><span data-line="96"><span class="sd">          and ``.model_dump_json`` on Pydantic 2.x models</span>
-</span><span data-line="97"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="98">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude</span> <span class="o">=</span> <span class="n">exclude</span>
-</span><span data-line="99">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_defaults</span> <span class="o">=</span> <span class="n">exclude_defaults</span>
-</span><span data-line="100">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_none</span> <span class="o">=</span> <span class="n">exclude_none</span>
-</span><span data-line="101">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_unset</span> <span class="o">=</span> <span class="n">exclude_unset</span>
-</span><span data-line="102">        <span class="bp">self</span><span class="o">.</span><span class="n">include</span> <span class="o">=</span> <span class="n">include</span>
-</span><span data-line="103">        <span class="bp">self</span><span class="o">.</span><span class="n">prefer_alias</span> <span class="o">=</span> <span class="n">prefer_alias</span>
-</span><span data-line="104">        <span class="bp">self</span><span class="o">.</span><span class="n">validate_strict</span> <span class="o">=</span> <span class="n">validate_strict</span>
-</span><span data-line="105">        <span class="bp">self</span><span class="o">.</span><span class="n">round_trip</span> <span class="o">=</span> <span class="n">round_trip</span></div>
+</span><span data-line="77">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="78">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="79">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="80">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="81">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="82">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="83">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="84">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="85">        <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="86">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="87">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="88"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Pydantic Plugin to support serialization / validation of Pydantic types / models</span>
+</span><span data-line="89">
+</span><span data-line="90"><span class="sd">        :param exclude: Fields to exclude during serialization</span>
+</span><span data-line="91"><span class="sd">        :param exclude_defaults: Fields to exclude during serialization when they are set to their default value</span>
+</span><span data-line="92"><span class="sd">        :param exclude_none: Fields to exclude during serialization when they are set to ``None``</span>
+</span><span data-line="93"><span class="sd">        :param exclude_unset: Fields to exclude during serialization when they arenot set</span>
+</span><span data-line="94"><span class="sd">        :param include: Fields to exclude during serialization</span>
+</span><span data-line="95"><span class="sd">        :param prefer_alias: Use the ``by_alias=True`` flag when dumping models</span>
+</span><span data-line="96"><span class="sd">        :param validate_strict: Use ``strict=True`` when calling ``.model_validate`` on Pydantic 2.x models</span>
+</span><span data-line="97"><span class="sd">        :param round_trip: use ``round_trip=True`` when calling ``.model_dump``</span>
+</span><span data-line="98"><span class="sd">          and ``.model_dump_json`` on Pydantic 2.x models</span>
+</span><span data-line="99"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="100">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude</span> <span class="o">=</span> <span class="n">exclude</span>
+</span><span data-line="101">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_defaults</span> <span class="o">=</span> <span class="n">exclude_defaults</span>
+</span><span data-line="102">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_none</span> <span class="o">=</span> <span class="n">exclude_none</span>
+</span><span data-line="103">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_unset</span> <span class="o">=</span> <span class="n">exclude_unset</span>
+</span><span data-line="104">        <span class="bp">self</span><span class="o">.</span><span class="n">include</span> <span class="o">=</span> <span class="n">include</span>
+</span><span data-line="105">        <span class="bp">self</span><span class="o">.</span><span class="n">prefer_alias</span> <span class="o">=</span> <span class="n">prefer_alias</span>
+</span><span data-line="106">        <span class="bp">self</span><span class="o">.</span><span class="n">validate_strict</span> <span class="o">=</span> <span class="n">validate_strict</span>
+</span><span data-line="107">        <span class="bp">self</span><span class="o">.</span><span class="n">round_trip</span> <span class="o">=</span> <span class="n">round_trip</span></div>
 
-</span><span data-line="106">
-</span><span data-line="107">    <span class="nd">@classmethod</span>
-</span><span data-line="108">    <span class="k">def</span><span class="w"> </span><span class="nf">encoders</span><span class="p">(</span>
-</span><span data-line="109">        <span class="bp">cls</span><span class="p">,</span>
-</span><span data-line="110">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="111">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="112">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="113">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="114">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="115">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="116">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="117">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="118">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="119">            <span class="o">**</span><span class="n">_base_encoders</span><span class="p">,</span>
-</span><span data-line="120">            <span class="o">**</span><span class="bp">cls</span><span class="o">.</span><span class="n">_create_pydantic_v2_encoders</span><span class="p">(</span>
-</span><span data-line="121">                <span class="n">prefer_alias</span><span class="o">=</span><span class="n">prefer_alias</span><span class="p">,</span>
-</span><span data-line="122">                <span class="n">exclude</span><span class="o">=</span><span class="n">exclude</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
-</span><span data-line="123">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="n">exclude_defaults</span><span class="p">,</span>
-</span><span data-line="124">                <span class="n">exclude_none</span><span class="o">=</span><span class="n">exclude_none</span><span class="p">,</span>
-</span><span data-line="125">                <span class="n">exclude_unset</span><span class="o">=</span><span class="n">exclude_unset</span><span class="p">,</span>
-</span><span data-line="126">                <span class="n">include</span><span class="o">=</span><span class="n">include</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
-</span><span data-line="127">                <span class="n">round_trip</span><span class="o">=</span><span class="n">round_trip</span><span class="p">,</span>
-</span><span data-line="128">            <span class="p">),</span>
-</span><span data-line="129">        <span class="p">}</span>
-</span><span data-line="130">
-</span><span data-line="131">    <span class="nd">@classmethod</span>
-</span><span data-line="132">    <span class="k">def</span><span class="w"> </span><span class="nf">decoders</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]]:</span>
-</span><span data-line="133">        <span class="k">return</span> <span class="p">[(</span><span class="n">is_pydantic_v2_model_class</span><span class="p">,</span> <span class="n">partial</span><span class="p">(</span><span class="n">_dec_pydantic_v2</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="n">validate_strict</span><span class="p">))]</span>
-</span><span data-line="134">
-</span><span data-line="135">    <span class="nd">@staticmethod</span>
-</span><span data-line="136">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_pydantic_v2_encoders</span><span class="p">(</span>
-</span><span data-line="137">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="138">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="139">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="140">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="141">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="142">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="143">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="144">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="145">        <span class="n">encoders</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="146">            <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">model</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
-</span><span data-line="147">                <span class="n">by_alias</span><span class="o">=</span><span class="n">prefer_alias</span><span class="p">,</span>
-</span><span data-line="148">                <span class="n">exclude</span><span class="o">=</span><span class="n">exclude</span><span class="p">,</span>
-</span><span data-line="149">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="n">exclude_defaults</span><span class="p">,</span>
-</span><span data-line="150">                <span class="n">exclude_none</span><span class="o">=</span><span class="n">exclude_none</span><span class="p">,</span>
-</span><span data-line="151">                <span class="n">exclude_unset</span><span class="o">=</span><span class="n">exclude_unset</span><span class="p">,</span>
-</span><span data-line="152">                <span class="n">include</span><span class="o">=</span><span class="n">include</span><span class="p">,</span>
-</span><span data-line="153">                <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">,</span>
-</span><span data-line="154">                <span class="n">round_trip</span><span class="o">=</span><span class="n">round_trip</span><span class="p">,</span>
-</span><span data-line="155">            <span class="p">),</span>
-</span><span data-line="156">            <span class="n">pydantic</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">SecretStr</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="s2">&quot;**********&quot;</span> <span class="k">if</span> <span class="n">val</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
-</span><span data-line="157">            <span class="n">pydantic</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">SecretBytes</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="s2">&quot;**********&quot;</span> <span class="k">if</span> <span class="n">val</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
-</span><span data-line="158">            <span class="n">pydantic</span><span class="o">.</span><span class="n">AnyUrl</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
-</span><span data-line="159">        <span class="p">}</span>
-</span><span data-line="160">
-</span><span data-line="161">        <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">ImportError</span><span class="p">):</span>
-</span><span data-line="162">            <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_extra_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span>
-</span><span data-line="163">
-</span><span data-line="164">            <span class="n">encoders</span><span class="p">[</span><span class="n">color</span><span class="o">.</span><span class="n">Color</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span>
+</span><span data-line="108">
+</span><span data-line="109">    <span class="nd">@classmethod</span>
+</span><span data-line="110">    <span class="k">def</span><span class="w"> </span><span class="nf">encoders</span><span class="p">(</span>
+</span><span data-line="111">        <span class="bp">cls</span><span class="p">,</span>
+</span><span data-line="112">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="113">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="114">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="115">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="116">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="117">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="118">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="119">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="120">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="121">            <span class="o">**</span><span class="n">_base_encoders</span><span class="p">,</span>
+</span><span data-line="122">            <span class="o">**</span><span class="bp">cls</span><span class="o">.</span><span class="n">_create_pydantic_v2_encoders</span><span class="p">(</span>
+</span><span data-line="123">                <span class="n">prefer_alias</span><span class="o">=</span><span class="n">prefer_alias</span><span class="p">,</span>
+</span><span data-line="124">                <span class="n">exclude</span><span class="o">=</span><span class="n">exclude</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
+</span><span data-line="125">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="n">exclude_defaults</span><span class="p">,</span>
+</span><span data-line="126">                <span class="n">exclude_none</span><span class="o">=</span><span class="n">exclude_none</span><span class="p">,</span>
+</span><span data-line="127">                <span class="n">exclude_unset</span><span class="o">=</span><span class="n">exclude_unset</span><span class="p">,</span>
+</span><span data-line="128">                <span class="n">include</span><span class="o">=</span><span class="n">include</span><span class="p">,</span>  <span class="c1"># type: ignore[arg-type]</span>
+</span><span data-line="129">                <span class="n">round_trip</span><span class="o">=</span><span class="n">round_trip</span><span class="p">,</span>
+</span><span data-line="130">            <span class="p">),</span>
+</span><span data-line="131">        <span class="p">}</span>
+</span><span data-line="132">
+</span><span data-line="133">    <span class="nd">@classmethod</span>
+</span><span data-line="134">    <span class="k">def</span><span class="w"> </span><span class="nf">decoders</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]]:</span>
+</span><span data-line="135">        <span class="k">return</span> <span class="p">[</span>
+</span><span data-line="136">            <span class="p">(</span><span class="n">is_pydantic_v2_model_class</span><span class="p">,</span> <span class="n">partial</span><span class="p">(</span><span class="n">_dec_pydantic_v2</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="n">validate_strict</span><span class="p">)),</span>
+</span><span data-line="137">            <span class="p">(</span><span class="n">_is_pydantic_custom_type</span><span class="p">,</span> <span class="n">_create_pydantic_custom_type_decoder</span><span class="p">()),</span>
+</span><span data-line="138">        <span class="p">]</span>
+</span><span data-line="139">
+</span><span data-line="140">    <span class="nd">@staticmethod</span>
+</span><span data-line="141">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_pydantic_v2_encoders</span><span class="p">(</span>
+</span><span data-line="142">        <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="143">        <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="144">        <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="145">        <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="146">        <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="147">        <span class="n">prefer_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="148">        <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="149">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="150">        <span class="n">encoders</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="151">            <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">model</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
+</span><span data-line="152">                <span class="n">by_alias</span><span class="o">=</span><span class="n">prefer_alias</span><span class="p">,</span>
+</span><span data-line="153">                <span class="n">exclude</span><span class="o">=</span><span class="n">exclude</span><span class="p">,</span>
+</span><span data-line="154">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="n">exclude_defaults</span><span class="p">,</span>
+</span><span data-line="155">                <span class="n">exclude_none</span><span class="o">=</span><span class="n">exclude_none</span><span class="p">,</span>
+</span><span data-line="156">                <span class="n">exclude_unset</span><span class="o">=</span><span class="n">exclude_unset</span><span class="p">,</span>
+</span><span data-line="157">                <span class="n">include</span><span class="o">=</span><span class="n">include</span><span class="p">,</span>
+</span><span data-line="158">                <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">,</span>
+</span><span data-line="159">                <span class="n">round_trip</span><span class="o">=</span><span class="n">round_trip</span><span class="p">,</span>
+</span><span data-line="160">            <span class="p">),</span>
+</span><span data-line="161">            <span class="n">pydantic</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">SecretStr</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="s2">&quot;**********&quot;</span> <span class="k">if</span> <span class="n">val</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
+</span><span data-line="162">            <span class="n">pydantic</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">SecretBytes</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">val</span><span class="p">:</span> <span class="s2">&quot;**********&quot;</span> <span class="k">if</span> <span class="n">val</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
+</span><span data-line="163">            <span class="n">pydantic</span><span class="o">.</span><span class="n">AnyUrl</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportOptionalMemberAccess]</span>
+</span><span data-line="164">        <span class="p">}</span>
 </span><span data-line="165">
-</span><span data-line="166">        <span class="k">return</span> <span class="n">encoders</span>
-</span><span data-line="167">
+</span><span data-line="166">        <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">ImportError</span><span class="p">):</span>
+</span><span data-line="167">            <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_extra_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">color</span>
+</span><span data-line="168">
+</span><span data-line="169">            <span class="n">encoders</span><span class="p">[</span><span class="n">color</span><span class="o">.</span><span class="n">Color</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span>
+</span><span data-line="170">
+</span><span data-line="171">        <span class="k">return</span> <span class="n">encoders</span>
+</span><span data-line="172">
 <div class="viewcode-block" id="PydanticInitPlugin.on_app_init">
 <a class="viewcode-back" href="../../../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticInitPlugin.on_app_init">[docs]</a>
-</span><span data-line="168">    <span class="k">def</span><span class="w"> </span><span class="nf">on_app_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app_config</span><span class="p">:</span> <span class="n">AppConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AppConfig</span><span class="p">:</span>
-</span><span data-line="169">        <span class="n">app_config</span><span class="o">.</span><span class="n">type_encoders</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="170">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">encoders</span><span class="p">(</span>
-</span><span data-line="171">                <span class="n">prefer_alias</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">prefer_alias</span><span class="p">,</span>
-</span><span data-line="172">                <span class="n">exclude</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude</span><span class="p">,</span>
-</span><span data-line="173">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_defaults</span><span class="p">,</span>
-</span><span data-line="174">                <span class="n">exclude_none</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_none</span><span class="p">,</span>
-</span><span data-line="175">                <span class="n">exclude_unset</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_unset</span><span class="p">,</span>
-</span><span data-line="176">                <span class="n">include</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">include</span><span class="p">,</span>
-</span><span data-line="177">                <span class="n">round_trip</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">round_trip</span><span class="p">,</span>
-</span><span data-line="178">            <span class="p">),</span>
-</span><span data-line="179">            <span class="o">**</span><span class="p">(</span><span class="n">app_config</span><span class="o">.</span><span class="n">type_encoders</span> <span class="ow">or</span> <span class="p">{}),</span>
-</span><span data-line="180">        <span class="p">}</span>
-</span><span data-line="181">        <span class="n">app_config</span><span class="o">.</span><span class="n">type_decoders</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="182">            <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">decoders</span><span class="p">(</span><span class="n">validate_strict</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">validate_strict</span><span class="p">),</span>
-</span><span data-line="183">            <span class="o">*</span><span class="p">(</span><span class="n">app_config</span><span class="o">.</span><span class="n">type_decoders</span> <span class="ow">or</span> <span class="p">[]),</span>
-</span><span data-line="184">            <span class="p">(</span><span class="n">_is_pydantic_custom_type</span><span class="p">,</span> <span class="n">_dec_pydantic_custom_type</span><span class="p">),</span>
-</span><span data-line="185">        <span class="p">]</span>
-</span><span data-line="186">
-</span><span data-line="187">        <span class="k">return</span> <span class="n">app_config</span></div>
+</span><span data-line="173">    <span class="k">def</span><span class="w"> </span><span class="nf">on_app_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app_config</span><span class="p">:</span> <span class="n">AppConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AppConfig</span><span class="p">:</span>
+</span><span data-line="174">        <span class="n">app_config</span><span class="o">.</span><span class="n">type_encoders</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="175">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">encoders</span><span class="p">(</span>
+</span><span data-line="176">                <span class="n">prefer_alias</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">prefer_alias</span><span class="p">,</span>
+</span><span data-line="177">                <span class="n">exclude</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude</span><span class="p">,</span>
+</span><span data-line="178">                <span class="n">exclude_defaults</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_defaults</span><span class="p">,</span>
+</span><span data-line="179">                <span class="n">exclude_none</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_none</span><span class="p">,</span>
+</span><span data-line="180">                <span class="n">exclude_unset</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_unset</span><span class="p">,</span>
+</span><span data-line="181">                <span class="n">include</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">include</span><span class="p">,</span>
+</span><span data-line="182">                <span class="n">round_trip</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">round_trip</span><span class="p">,</span>
+</span><span data-line="183">            <span class="p">),</span>
+</span><span data-line="184">            <span class="o">**</span><span class="p">(</span><span class="n">app_config</span><span class="o">.</span><span class="n">type_encoders</span> <span class="ow">or</span> <span class="p">{}),</span>
+</span><span data-line="185">        <span class="p">}</span>
+</span><span data-line="186">        <span class="n">model_decoder</span><span class="p">,</span> <span class="n">custom_type_decoder</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decoders</span><span class="p">(</span><span class="n">validate_strict</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">validate_strict</span><span class="p">)</span>
+</span><span data-line="187">        <span class="n">app_config</span><span class="o">.</span><span class="n">type_decoders</span> <span class="o">=</span> <span class="p">[</span><span class="n">model_decoder</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">app_config</span><span class="o">.</span><span class="n">type_decoders</span> <span class="ow">or</span> <span class="p">[]),</span> <span class="n">custom_type_decoder</span><span class="p">]</span>
+</span><span data-line="188">
+</span><span data-line="189">        <span class="k">return</span> <span class="n">app_config</span></div>
 </div>
 
 </span></pre></div>
