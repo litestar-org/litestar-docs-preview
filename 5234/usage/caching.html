@@ -641,8 +641,8 @@ its values can be deleted when the cache is full. Use distinct store names, or r
 <h3>Specifying a cache key builder<a class="headerlink" href="#specifying-a-cache-key-builder" title="Link to this heading">¶</a></h3>
 <p>Litestar uses the request’s path + sorted query parameters as the cache key. This can be adjusted by providing a
 “key builder” function, either at application or route handler level.</p>
-<p>The key of a <code class="docutils literal notranslate"><span class="pre">QUERY</span></code> request always includes a digest of the request body, its media type and its content coding,
-also with a custom key builder, since they identify the query.</p>
+<p>The request body is not part of the cache key: <code class="docutils literal notranslate"><span class="pre">QUERY</span></code> requests, like <code class="docutils literal notranslate"><span class="pre">POST</span></code> requests, that differ only in their
+body share one cache entry.</p>
 <div class="literal-block-wrapper docutils container" id="id4">
 <div class="code-block-caption"><span class="caption-text">Using a custom cache key builder.</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">Request</span>
