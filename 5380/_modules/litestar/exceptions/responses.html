@@ -113,7 +113,7 @@
       <span class="hidden md:inline">3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
-    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
+    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
   </div><div class="sy-head-socials">
 <a href="https://twitter.com/LitestarAPI" aria-label="X (Twitter)">
   <iconify-icon icon="prime:twitter"></iconify-icon>
@@ -341,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -502,7 +503,7 @@ data-aria-dark="Switch to auto color mode">
           <h1>Source code for litestar.exceptions.responses</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 </span><span data-line="5">
 </span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">MediaType</span><span class="p">,</span> <span class="n">Request</span><span class="p">,</span> <span class="n">Response</span>
@@ -544,93 +545,90 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="38"><span class="sd">            A response instance.</span>
 </span><span data-line="39"><span class="sd">        &quot;&quot;&quot;</span>
 </span><span data-line="40">
-</span><span data-line="41">        <span class="n">content</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="42">            <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span>
-</span><span data-line="43">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-</span><span data-line="44">            <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;headers&quot;</span><span class="p">,</span> <span class="s2">&quot;media_type&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span data-line="45">        <span class="p">}</span>
-</span><span data-line="46">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="p">,</span> <span class="p">(</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
-</span><span data-line="47">            <span class="n">content</span><span class="p">[</span><span class="s2">&quot;extra&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-</span><span data-line="48">        <span class="n">type_encoders</span> <span class="o">=</span> <span class="n">_debug_response</span><span class="o">.</span><span class="n">_get_type_encoders_for_request</span><span class="p">(</span><span class="n">request</span><span class="p">)</span> <span class="k">if</span> <span class="n">request</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="41">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">is</span> <span class="n">ExceptionResponseContent</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">detail</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="42">            <span class="n">content</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;status_code&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="s2">&quot;detail&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">detail</span><span class="p">}</span>
+</span><span data-line="43">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="44">            <span class="n">content</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;headers&quot;</span><span class="p">,</span> <span class="s2">&quot;media_type&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+</span><span data-line="45">        <span class="n">type_encoders</span> <span class="o">=</span> <span class="n">_debug_response</span><span class="o">.</span><span class="n">_get_type_encoders_for_request</span><span class="p">(</span><span class="n">request</span><span class="p">)</span> <span class="k">if</span> <span class="n">request</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="46">
+</span><span data-line="47">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="o">!=</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span><span class="p">:</span>
+</span><span data-line="48">            <span class="n">content</span> <span class="o">=</span> <span class="n">encode_json</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">get_serializer</span><span class="p">(</span><span class="n">type_encoders</span><span class="p">))</span>
 </span><span data-line="49">
-</span><span data-line="50">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="o">!=</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span><span class="p">:</span>
-</span><span data-line="51">            <span class="n">content</span> <span class="o">=</span> <span class="n">encode_json</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">get_serializer</span><span class="p">(</span><span class="n">type_encoders</span><span class="p">))</span>
-</span><span data-line="52">
-</span><span data-line="53">        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
-</span><span data-line="54">            <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
-</span><span data-line="55">            <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="56">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="57">            <span class="n">media_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="58">            <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span>
-</span><span data-line="59">        <span class="p">)</span></div>
+</span><span data-line="50">        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+</span><span data-line="51">            <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
+</span><span data-line="52">            <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="53">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="54">            <span class="n">media_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="55">            <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span>
+</span><span data-line="56">        <span class="p">)</span></div>
 </div>
 
-</span><span data-line="60">
-</span><span data-line="61">
+</span><span data-line="57">
+</span><span data-line="58">
 <div class="viewcode-block" id="create_exception_response">
 <a class="viewcode-back" href="../../../reference/exceptions.html#litestar.exceptions.responses.create_exception_response">[docs]</a>
-</span><span data-line="62"><span class="k">def</span><span class="w"> </span><span class="nf">create_exception_response</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
-</span><span data-line="63"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Construct a response from an exception.</span>
-</span><span data-line="64">
-</span><span data-line="65"><span class="sd">    Notes:</span>
-</span><span data-line="66"><span class="sd">        - For instances of :class:`HTTPException &lt;litestar.exceptions.HTTPException&gt;` or other exception classes that have a</span>
-</span><span data-line="67"><span class="sd">          ``status_code`` attribute (e.g. Starlette exceptions), the status code is drawn from the exception, otherwise</span>
-</span><span data-line="68"><span class="sd">          response status is ``HTTP_500_INTERNAL_SERVER_ERROR``.</span>
-</span><span data-line="69">
-</span><span data-line="70"><span class="sd">    Args:</span>
-</span><span data-line="71"><span class="sd">        request: The request that triggered the exception.</span>
-</span><span data-line="72"><span class="sd">        exc: An exception.</span>
-</span><span data-line="73">
-</span><span data-line="74"><span class="sd">    Returns:</span>
-</span><span data-line="75"><span class="sd">        Response: HTTP response constructed from exception details.</span>
-</span><span data-line="76"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="77">    <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
-</span><span data-line="78">    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span>
-</span><span data-line="79">
-</span><span data-line="80">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">HTTPException</span><span class="p">):</span>
-</span><span data-line="81">        <span class="n">status_code</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span>
-</span><span data-line="82">        <span class="n">headers</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">headers</span>
-</span><span data-line="83">        <span class="n">extra</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">extra</span>
-</span><span data-line="84">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="85">        <span class="n">status_code</span> <span class="o">=</span> <span class="n">HTTP_500_INTERNAL_SERVER_ERROR</span>
-</span><span data-line="86">        <span class="n">headers</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="87">        <span class="n">extra</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="88">
-</span><span data-line="89">    <span class="n">detail</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="90">        <span class="n">exc</span><span class="o">.</span><span class="n">detail</span>
-</span><span data-line="91">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">LitestarException</span><span class="p">)</span> <span class="ow">and</span> <span class="n">status_code</span> <span class="o">!=</span> <span class="n">HTTP_500_INTERNAL_SERVER_ERROR</span>
-</span><span data-line="92">        <span class="k">else</span> <span class="s2">&quot;Internal Server Error&quot;</span>
-</span><span data-line="93">    <span class="p">)</span>
-</span><span data-line="94">
-</span><span data-line="95">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="96">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">media_type</span>
-</span><span data-line="97">    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
-</span><span data-line="98">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span>
-</span><span data-line="99">
-</span><span data-line="100">    <span class="n">content</span> <span class="o">=</span> <span class="n">ExceptionResponseContent</span><span class="p">(</span>
-</span><span data-line="101">        <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="102">        <span class="n">detail</span><span class="o">=</span><span class="n">detail</span><span class="p">,</span>
-</span><span data-line="103">        <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="104">        <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">,</span>
-</span><span data-line="105">        <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="106">    <span class="p">)</span>
-</span><span data-line="107">    <span class="k">return</span> <span class="n">content</span><span class="o">.</span><span class="n">to_response</span><span class="p">(</span><span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">)</span></div>
+</span><span data-line="59"><span class="k">def</span><span class="w"> </span><span class="nf">create_exception_response</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span data-line="60"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Construct a response from an exception.</span>
+</span><span data-line="61">
+</span><span data-line="62"><span class="sd">    Notes:</span>
+</span><span data-line="63"><span class="sd">        - For instances of :class:`HTTPException &lt;litestar.exceptions.HTTPException&gt;` or other exception classes that have a</span>
+</span><span data-line="64"><span class="sd">          ``status_code`` attribute (e.g. Starlette exceptions), the status code is drawn from the exception, otherwise</span>
+</span><span data-line="65"><span class="sd">          response status is ``HTTP_500_INTERNAL_SERVER_ERROR``.</span>
+</span><span data-line="66">
+</span><span data-line="67"><span class="sd">    Args:</span>
+</span><span data-line="68"><span class="sd">        request: The request that triggered the exception.</span>
+</span><span data-line="69"><span class="sd">        exc: An exception.</span>
+</span><span data-line="70">
+</span><span data-line="71"><span class="sd">    Returns:</span>
+</span><span data-line="72"><span class="sd">        Response: HTTP response constructed from exception details.</span>
+</span><span data-line="73"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="74">    <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span data-line="75">    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span data-line="76">
+</span><span data-line="77">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">HTTPException</span><span class="p">):</span>
+</span><span data-line="78">        <span class="n">status_code</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span>
+</span><span data-line="79">        <span class="n">headers</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">headers</span>
+</span><span data-line="80">        <span class="n">extra</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">extra</span>
+</span><span data-line="81">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="82">        <span class="n">status_code</span> <span class="o">=</span> <span class="n">HTTP_500_INTERNAL_SERVER_ERROR</span>
+</span><span data-line="83">        <span class="n">headers</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="84">        <span class="n">extra</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="85">
+</span><span data-line="86">    <span class="n">detail</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="87">        <span class="n">exc</span><span class="o">.</span><span class="n">detail</span>
+</span><span data-line="88">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">LitestarException</span><span class="p">)</span> <span class="ow">and</span> <span class="n">status_code</span> <span class="o">!=</span> <span class="n">HTTP_500_INTERNAL_SERVER_ERROR</span>
+</span><span data-line="89">        <span class="k">else</span> <span class="s2">&quot;Internal Server Error&quot;</span>
+</span><span data-line="90">    <span class="p">)</span>
+</span><span data-line="91">
+</span><span data-line="92">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="93">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">media_type</span>
+</span><span data-line="94">    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
+</span><span data-line="95">        <span class="n">media_type</span> <span class="o">=</span> <span class="n">MediaType</span><span class="o">.</span><span class="n">JSON</span>
+</span><span data-line="96">
+</span><span data-line="97">    <span class="n">content</span> <span class="o">=</span> <span class="n">ExceptionResponseContent</span><span class="p">(</span>
+</span><span data-line="98">        <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="99">        <span class="n">detail</span><span class="o">=</span><span class="n">detail</span><span class="p">,</span>
+</span><span data-line="100">        <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="101">        <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">,</span>
+</span><span data-line="102">        <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="103">    <span class="p">)</span>
+</span><span data-line="104">    <span class="k">return</span> <span class="n">content</span><span class="o">.</span><span class="n">to_response</span><span class="p">(</span><span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">)</span></div>
 
-</span><span data-line="108">
-</span><span data-line="109">
+</span><span data-line="105">
+</span><span data-line="106">
 <div class="viewcode-block" id="create_debug_response">
 <a class="viewcode-back" href="../../../reference/exceptions.html#litestar.exceptions.responses.create_debug_response">[docs]</a>
-</span><span data-line="110"><span class="k">def</span><span class="w"> </span><span class="nf">create_debug_response</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
-</span><span data-line="111"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a debug response from an exception.</span>
-</span><span data-line="112">
-</span><span data-line="113"><span class="sd">    Args:</span>
-</span><span data-line="114"><span class="sd">        request: The request that triggered the exception.</span>
-</span><span data-line="115"><span class="sd">        exc: An exception.</span>
-</span><span data-line="116">
-</span><span data-line="117"><span class="sd">    Returns:</span>
-</span><span data-line="118"><span class="sd">        Response: Debug response constructed from exception details.</span>
-</span><span data-line="119"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="120">    <span class="k">return</span> <span class="n">_debug_response</span><span class="o">.</span><span class="n">create_debug_response</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span></div>
+</span><span data-line="107"><span class="k">def</span><span class="w"> </span><span class="nf">create_debug_response</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span data-line="108"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a debug response from an exception.</span>
+</span><span data-line="109">
+</span><span data-line="110"><span class="sd">    Args:</span>
+</span><span data-line="111"><span class="sd">        request: The request that triggered the exception.</span>
+</span><span data-line="112"><span class="sd">        exc: An exception.</span>
+</span><span data-line="113">
+</span><span data-line="114"><span class="sd">    Returns:</span>
+</span><span data-line="115"><span class="sd">        Response: Debug response constructed from exception details.</span>
+</span><span data-line="116"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="117">    <span class="k">return</span> <span class="n">_debug_response</span><span class="o">.</span><span class="n">create_debug_response</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
