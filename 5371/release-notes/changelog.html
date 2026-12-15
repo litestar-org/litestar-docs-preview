@@ -341,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -547,6 +548,17 @@ data-aria-dark="Switch to auto color mode">
 <strong>Released: </strong>2364-01-27<section id="3.0.0-feature">
 <h3>Features<a class="headerlink" href="#3.0.0-feature" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>Dependency injection in guards<a class="headerlink reference internal" href="#3.0.0-dependency injection in guards" id="3.0.0-dependency injection in guards">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Add the <a class="reference internal" href="../reference/security/guards.html#litestar.security.guards.guard" title="litestar.security.guards.guard"><code class="xref py py-func docutils literal notranslate"><span class="pre">guard()</span></code></a> decorator, creating a
+<a class="reference internal" href="../reference/security/guards.html#litestar.security.guards.ComposableGuard" title="litestar.security.guards.ComposableGuard"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComposableGuard</span></code></a>. These can take part in
+dependency injection and declare request parameters.</p>
+<p>Add a <code class="docutils literal notranslate"><span class="pre">dependencies</span></code> parameter to <a class="reference internal" href="../reference/handlers.html#litestar.handlers.asgi" title="litestar.handlers.asgi"><code class="xref py py-func docutils literal notranslate"><span class="pre">asgi()</span></code></a>, so it can
+declare dependencies for its guards.</p>
+<p>“Plain guards” (i.e. ones that aren’t instances of
+<a class="reference internal" href="../reference/security/guards.html#litestar.security.guards.ComposableGuard" title="litestar.security.guards.ComposableGuard"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComposableGuard</span></code></a>) keep working unchanged.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5361">https://github.com/litestar-org/litestar/pull/5361</a></span></p>
+</div>
+</dd>
 <dt>Add a <code class="docutils literal notranslate"><span class="pre">--format</span></code> option to the <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> command<a class="headerlink reference internal" href="#3.0.0-add a" id="3.0.0-add a">#</a></dt><dd><div class="changelog-change docutils container">
 <p>The <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> CLI command accepts a new <code class="docutils literal notranslate"><span class="pre">--format</span></code> option. With
 <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> the routes are printed as a JSON array with one object per
@@ -1696,6 +1708,13 @@ to indicate whether to bypass the middleware for the current request.</p>
 <section id="3.0.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#3.0.0-bugfix" title="Link to this heading">¶</a></h3>
 <dl>
+<dt>CLI: List a handler serving several HTTP methods once in <code class="docutils literal notranslate"><span class="pre">HTTPRoute.route_handlers</span></code><a class="headerlink reference internal" href="#3.0.0-cli: list a handler serving several http methods once in" id="3.0.0-cli: list a handler serving several http methods once in">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <code class="docutils literal notranslate"><span class="pre">route_handlers</span></code> of <a class="reference internal" href="../reference/routes.html#litestar.routes.HTTPRoute" title="litestar.routes.HTTPRoute"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPRoute</span></code></a>
+contained a route handler serving several HTTP methods once per method, which
+also made <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">routes</span></code> print such a handler several times.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5369">https://github.com/litestar-org/litestar/pull/5369</a></span></p>
+</div>
+</dd>
 <dt>Channels: Redis streams backend no longer replays earlier events to new subscriptions<a class="headerlink reference internal" href="#3.0.0-channels: redis streams backend no longer replays earlier events to new subscriptions" id="3.0.0-channels: redis streams backend no longer replays earlier events to new subscriptions">#</a></dt><dd><div class="changelog-change docutils container">
 <p><a class="reference internal" href="../reference/channels/backends/redis.html#litestar.channels.backends.redis.RedisChannelsStreamBackend" title="litestar.channels.backends.redis.RedisChannelsStreamBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisChannelsStreamBackend</span></code></a> read a
 stream from its beginning the first time a channel was subscribed to, and again
@@ -1714,6 +1733,34 @@ if the field type was not a number, string, or a date, e.g.
 <code class="docutils literal notranslate"><span class="pre">limit:</span> <span class="pre">Annotated[Any,</span> <span class="pre">QueryParameter(gt=3)]</span></code> was documented as
 <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;array&quot;,</span> <span class="pre">&quot;exclusiveMinimum&quot;:</span> <span class="pre">3}</span></code>.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5367">https://github.com/litestar-org/litestar/pull/5367</a></span></p>
+</div>
+</dd>
+<dt>Fix ASGI apps mounted at <code class="docutils literal notranslate"><span class="pre">/</span></code> shadowing route handlers with path parameters<a class="headerlink reference internal" href="#3.0.0-fix asgi apps mounted at" id="3.0.0-fix asgi apps mounted at">#</a><span class="breaking-change">breaking</span></dt><dd><div class="changelog-change docutils container">
+<p>Fix a request for a route handler with path parameters, such as
+<code class="docutils literal notranslate"><span class="pre">/users/{user_id:int}</span></code>, being passed to an ASGI app mounted at <code class="docutils literal notranslate"><span class="pre">/</span></code> instead
+of the route handler. Route handlers registered below a mount path now always
+take precedence over the mounted application, which receives the requests for
+paths that are not registered for a route handler.</p>
+<p>This changes the handling of some requests below a mount path:</p>
+<ul class="simple">
+<li><p>The app mounted at <code class="docutils literal notranslate"><span class="pre">/</span></code> receives <code class="docutils literal notranslate"><span class="pre">scope[&quot;path&quot;]</span></code> with its leading slash,
+<code class="docutils literal notranslate"><span class="pre">/users/</span></code> instead of <code class="docutils literal notranslate"><span class="pre">users/</span></code></p></li>
+<li><p>A request for the path of a route handler registered below a mount at <code class="docutils literal notranslate"><span class="pre">/</span></code>
+is no longer passed to the mounted application if it cannot be handled: it
+receives a <code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">-</span> <span class="pre">Not</span> <span class="pre">Found</span></code> response if the value of a path parameter is
+not of the declared type, and a <code class="docutils literal notranslate"><span class="pre">405</span> <span class="pre">-</span> <span class="pre">Method</span> <span class="pre">Not</span> <span class="pre">Allowed</span></code> response if
+there is no handler for its method. A WebSocket connection to the path of
+an HTTP route handler is rejected. This also applies to route handlers with
+a path parameter directly below any other mount path, which could not be
+reached before</p></li>
+<li><p>A request for a path that only starts like the path of a route handler, such
+as <code class="docutils literal notranslate"><span class="pre">/admin/users/1/unknown</span></code> if <code class="docutils literal notranslate"><span class="pre">/admin/users/{user_id:int}</span></code> is registered
+below a mount at <code class="docutils literal notranslate"><span class="pre">/admin</span></code>, is passed to the mounted application instead of
+receiving a <code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">-</span> <span class="pre">Not</span> <span class="pre">Found</span></code> response</p></li>
+</ul>
+<p>Also fix an ASGI route handler with path parameters, such as
+<code class="docutils literal notranslate"><span class="pre">&#64;asgi(&quot;/files/{name:str}&quot;)</span></code>, responding with a <code class="docutils literal notranslate"><span class="pre">500</span></code> to HTTP requests.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/issues/3535">https://github.com/litestar-org/litestar/issues/3535</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5359">https://github.com/litestar-org/litestar/pull/5359</a></span></p>
 </div>
 </dd>
 <dt>Fix <code class="docutils literal notranslate"><span class="pre">AppConfig.request_max_body_size</span></code> having no default<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
@@ -1824,6 +1871,18 @@ one, and otherwise from the current working directory or one of its parents.
 A <code class="docutils literal notranslate"><span class="pre">.env</span></code> file that is only reachable from the directory Litestar is
 installed in is no longer loaded.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5324">https://github.com/litestar-org/litestar/pull/5324</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span> <span class="pre">--debug</span></code> raising an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code><a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fix a bug where <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span> <span class="pre">--debug</span></code>, or <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> with
+<code class="docutils literal notranslate"><span class="pre">LITESTAR_DEBUG</span></code> set, failed with
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">property</span> <span class="pre">'debug'</span> <span class="pre">of</span> <span class="pre">'Litestar'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">setter</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--debug</span></code> and <code class="docutils literal notranslate"><span class="pre">--pdb</span></code> are now applied before the application is loaded,
+through the new <code class="docutils literal notranslate"><span class="pre">LITESTAR_FORCE_DEBUG</span></code> and <code class="docutils literal notranslate"><span class="pre">LITESTAR_FORCE_PDB</span></code> environment
+variables, instead of being set on the application afterwards. These variables
+take precedence over the <code class="docutils literal notranslate"><span class="pre">debug</span></code> and <code class="docutils literal notranslate"><span class="pre">pdb_on_exception</span></code> arguments of
+<a class="reference internal" href="../reference/app.html#litestar.app.Litestar" title="litestar.app.Litestar"><code class="xref py py-class docutils literal notranslate"><span class="pre">Litestar</span></code></a>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/litestar/pull/5321">https://github.com/litestar-org/litestar/pull/5321</a></span></p>
 </div>
 </dd>
 <dt>Fix <code class="docutils literal notranslate"><span class="pre">RedisStore.get</span></code> and <code class="docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code> with a <code class="docutils literal notranslate"><span class="pre">renew_for</span></code> of a day or longer<a class="headerlink reference internal" href="#3.0.0-fix" id="3.0.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
