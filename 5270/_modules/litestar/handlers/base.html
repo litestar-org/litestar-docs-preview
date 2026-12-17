@@ -975,190 +975,188 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="446">            <span class="bp">self</span><span class="o">.</span><span class="n">_dto_data_backend</span> <span class="o">=</span> <span class="n">data_dto</span><span class="o">.</span><span class="n">create_for_field_definition</span><span class="p">(</span>
 </span><span data-line="447">                <span class="n">field_definition</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_data_field</span><span class="p">,</span>
 </span><span data-line="448">                <span class="n">handler_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_id</span><span class="p">,</span>
-</span><span data-line="449">                <span class="n">transfer_models</span><span class="o">=</span><span class="n">app</span><span class="o">.</span><span class="n">_dto_transfer_models</span><span class="p">,</span>
-</span><span data-line="450">            <span class="p">)</span>
-</span><span data-line="451">
-</span><span data-line="452">        <span class="k">return</span> <span class="n">data_dto</span>
-</span><span data-line="453">
-</span><span data-line="454">    <span class="nd">@property</span>
-</span><span data-line="455">    <span class="k">def</span><span class="w"> </span><span class="nf">return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="456">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
-</span><span data-line="457">            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_not_registered</span><span class="p">()</span>
-</span><span data-line="458">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span>
-</span><span data-line="459">
-</span><span data-line="460">    <span class="nd">@deprecated</span><span class="p">(</span><span class="s2">&quot;3.0&quot;</span><span class="p">,</span> <span class="n">removal_in</span><span class="o">=</span><span class="s2">&quot;4.0&quot;</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="s2">&quot;.return_dto attribute&quot;</span><span class="p">)</span>
-</span><span data-line="461">    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="462">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">return_dto</span>
-</span><span data-line="463">
-</span><span data-line="464">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">data_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="465"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Resolve the return_dto by starting from the route handler and moving up.</span>
-</span><span data-line="466"><span class="sd">        If a handler is found it is returned, otherwise None is set.</span>
-</span><span data-line="467"><span class="sd">        This method is memoized so the computation occurs only once.</span>
-</span><span data-line="468">
-</span><span data-line="469"><span class="sd">        Returns:</span>
-</span><span data-line="470"><span class="sd">            An optional :class:`DTO type &lt;.dto.base_dto.AbstractDTO&gt;`</span>
-</span><span data-line="471"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="472">        <span class="k">if</span> <span class="p">(</span><span class="n">_return_dto</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span><span class="p">:</span>
-</span><span data-line="473">            <span class="n">return_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_return_dto</span>
-</span><span data-line="474">        <span class="k">elif</span> <span class="n">data_dto</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">data_dto</span><span class="o">.</span><span class="n">is_supported_model_type_field</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">):</span>
-</span><span data-line="475">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">data_dto</span>
-</span><span data-line="476">        <span class="k">elif</span> <span class="n">plugin_for_return_type</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span>
-</span><span data-line="477">            <span class="p">(</span>
-</span><span data-line="478">                <span class="n">plugin</span>
-</span><span data-line="479">                <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">serialization</span>
-</span><span data-line="480">                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="o">.</span><span class="n">match_predicate_recursively</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">supports_type</span><span class="p">)</span>
-</span><span data-line="481">            <span class="p">),</span>
-</span><span data-line="482">            <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="483">        <span class="p">):</span>
-</span><span data-line="484">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">plugin_for_return_type</span><span class="o">.</span><span class="n">create_dto_for_type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">)</span>
-</span><span data-line="485">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="486">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">data_dto</span>
-</span><span data-line="487">
-</span><span data-line="488">        <span class="k">if</span> <span class="n">return_dto</span> <span class="ow">and</span> <span class="n">return_dto</span><span class="o">.</span><span class="n">is_supported_model_type_field</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">):</span>
-</span><span data-line="489">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dto_return_backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="490">                <span class="bp">self</span><span class="o">.</span><span class="n">_dto_return_backend</span> <span class="o">=</span> <span class="n">return_dto</span><span class="o">.</span><span class="n">create_for_field_definition</span><span class="p">(</span>
-</span><span data-line="491">                    <span class="n">field_definition</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">,</span>
-</span><span data-line="492">                    <span class="n">handler_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_id</span><span class="p">,</span>
-</span><span data-line="493">                    <span class="n">transfer_models</span><span class="o">=</span><span class="n">app</span><span class="o">.</span><span class="n">_dto_transfer_models</span><span class="p">,</span>
-</span><span data-line="494">                <span class="p">)</span>
-</span><span data-line="495">            <span class="n">resolved_return_dto</span> <span class="o">=</span> <span class="n">return_dto</span>
-</span><span data-line="496">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="497">            <span class="n">resolved_return_dto</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="449">            <span class="p">)</span>
+</span><span data-line="450">
+</span><span data-line="451">        <span class="k">return</span> <span class="n">data_dto</span>
+</span><span data-line="452">
+</span><span data-line="453">    <span class="nd">@property</span>
+</span><span data-line="454">    <span class="k">def</span><span class="w"> </span><span class="nf">return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="455">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
+</span><span data-line="456">            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_not_registered</span><span class="p">()</span>
+</span><span data-line="457">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span>
+</span><span data-line="458">
+</span><span data-line="459">    <span class="nd">@deprecated</span><span class="p">(</span><span class="s2">&quot;3.0&quot;</span><span class="p">,</span> <span class="n">removal_in</span><span class="o">=</span><span class="s2">&quot;4.0&quot;</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="s2">&quot;.return_dto attribute&quot;</span><span class="p">)</span>
+</span><span data-line="460">    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="461">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">return_dto</span>
+</span><span data-line="462">
+</span><span data-line="463">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_return_dto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">data_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="464"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Resolve the return_dto by starting from the route handler and moving up.</span>
+</span><span data-line="465"><span class="sd">        If a handler is found it is returned, otherwise None is set.</span>
+</span><span data-line="466"><span class="sd">        This method is memoized so the computation occurs only once.</span>
+</span><span data-line="467">
+</span><span data-line="468"><span class="sd">        Returns:</span>
+</span><span data-line="469"><span class="sd">            An optional :class:`DTO type &lt;.dto.base_dto.AbstractDTO&gt;`</span>
+</span><span data-line="470"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="471">        <span class="k">if</span> <span class="p">(</span><span class="n">_return_dto</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Empty</span><span class="p">:</span>
+</span><span data-line="472">            <span class="n">return_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_return_dto</span>
+</span><span data-line="473">        <span class="k">elif</span> <span class="n">data_dto</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">data_dto</span><span class="o">.</span><span class="n">is_supported_model_type_field</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">):</span>
+</span><span data-line="474">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">data_dto</span>
+</span><span data-line="475">        <span class="k">elif</span> <span class="n">plugin_for_return_type</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span>
+</span><span data-line="476">            <span class="p">(</span>
+</span><span data-line="477">                <span class="n">plugin</span>
+</span><span data-line="478">                <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">serialization</span>
+</span><span data-line="479">                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="o">.</span><span class="n">match_predicate_recursively</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">supports_type</span><span class="p">)</span>
+</span><span data-line="480">            <span class="p">),</span>
+</span><span data-line="481">            <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="482">        <span class="p">):</span>
+</span><span data-line="483">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">plugin_for_return_type</span><span class="o">.</span><span class="n">create_dto_for_type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">)</span>
+</span><span data-line="484">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="485">            <span class="n">return_dto</span> <span class="o">=</span> <span class="n">data_dto</span>
+</span><span data-line="486">
+</span><span data-line="487">        <span class="k">if</span> <span class="n">return_dto</span> <span class="ow">and</span> <span class="n">return_dto</span><span class="o">.</span><span class="n">is_supported_model_type_field</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">):</span>
+</span><span data-line="488">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dto_return_backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="489">                <span class="bp">self</span><span class="o">.</span><span class="n">_dto_return_backend</span> <span class="o">=</span> <span class="n">return_dto</span><span class="o">.</span><span class="n">create_for_field_definition</span><span class="p">(</span>
+</span><span data-line="490">                    <span class="n">field_definition</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parsed_return_field</span><span class="p">,</span>
+</span><span data-line="491">                    <span class="n">handler_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_id</span><span class="p">,</span>
+</span><span data-line="492">                <span class="p">)</span>
+</span><span data-line="493">            <span class="n">resolved_return_dto</span> <span class="o">=</span> <span class="n">return_dto</span>
+</span><span data-line="494">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="495">            <span class="n">resolved_return_dto</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="496">
+</span><span data-line="497">        <span class="k">return</span> <span class="n">resolved_return_dto</span>
 </span><span data-line="498">
-</span><span data-line="499">        <span class="k">return</span> <span class="n">resolved_return_dto</span>
-</span><span data-line="500">
-</span><span data-line="501">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_di_request_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app_ctx</span><span class="p">:</span> <span class="n">DIContext</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">Scope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DIContext</span><span class="p">:</span>
-</span><span data-line="502"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the request&#39;s dependency context, not yet entered: nested in ``app_ctx`` if the app has one, and</span>
-</span><span data-line="503"><span class="sd">        resolving through the handler&#39;s registry. It is stored in the scope state.</span>
-</span><span data-line="504"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="505">        <span class="n">request_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_injection_setup</span><span class="o">.</span><span class="n">request_context</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">app_ctx</span><span class="p">)</span>
-</span><span data-line="506">        <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">scope</span><span class="p">)</span><span class="o">.</span><span class="n">dependency_context</span> <span class="o">=</span> <span class="n">request_ctx</span>
-</span><span data-line="507">        <span class="k">return</span> <span class="n">request_ctx</span>
-</span><span data-line="508">
-</span><span data-line="509">    <span class="k">def</span><span class="w"> </span><span class="nf">_instrument_callables</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">injection_targets</span><span class="p">:</span> <span class="n">HandlerInjectionTargets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="510"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Instrument the handler&#39;s callables that take dependencies as ``injection_targets`` and keep the</span>
-</span><span data-line="511"><span class="sd">        injection target of each: here the guards that are a :class:`~litestar.security.guards.ComposableGuard`.</span>
-</span><span data-line="512"><span class="sd">        A subclass instruments its own callables in an override that calls this method.</span>
-</span><span data-line="513"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="514">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.security.guards</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComposableGuard</span>
-</span><span data-line="515">
-</span><span data-line="516">        <span class="bp">self</span><span class="o">.</span><span class="n">_instrumented_guards</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-</span><span data-line="517">            <span class="n">partial</span><span class="p">(</span>
-</span><span data-line="518">                <span class="bp">self</span><span class="o">.</span><span class="n">_call_guard_with_context</span><span class="p">,</span>
-</span><span data-line="519">                <span class="n">guard</span><span class="o">=</span><span class="n">guard</span><span class="p">,</span>
-</span><span data-line="520">                <span class="n">injection_target</span><span class="o">=</span><span class="n">injection_targets</span><span class="o">.</span><span class="n">instrument_guard</span><span class="p">(</span><span class="n">guard</span><span class="p">),</span>
-</span><span data-line="521">            <span class="p">)</span>
-</span><span data-line="522">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">guard</span><span class="p">,</span> <span class="n">ComposableGuard</span><span class="p">)</span>
-</span><span data-line="523">            <span class="k">else</span> <span class="n">guard</span>
-</span><span data-line="524">            <span class="k">for</span> <span class="n">guard</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">guards</span>
-</span><span data-line="525">        <span class="p">)</span>
-</span><span data-line="526">
-</span><span data-line="527">    <span class="nd">@staticmethod</span>
-</span><span data-line="528">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_call_guard_with_context</span><span class="p">(</span>
-</span><span data-line="529">        <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">,</span>
-</span><span data-line="530">        <span class="n">route_handler</span><span class="p">:</span> <span class="n">BaseRouteHandler</span><span class="p">,</span>
-</span><span data-line="531">        <span class="n">guard</span><span class="p">:</span> <span class="n">ComposableGuard</span><span class="p">,</span>
-</span><span data-line="532">        <span class="n">injection_target</span><span class="p">:</span> <span class="n">InjectionTarget</span><span class="p">,</span>
-</span><span data-line="533">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="534">        <span class="n">context</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;DIContext&quot;</span><span class="p">,</span> <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">scope</span><span class="p">)</span><span class="o">.</span><span class="n">handler_dependency_context</span><span class="p">)</span>
-</span><span data-line="535">        <span class="k">await</span> <span class="n">guard</span><span class="p">(</span><span class="o">**</span><span class="k">await</span> <span class="n">context</span><span class="o">.</span><span class="n">solve_arguments</span><span class="p">(</span><span class="n">injection_target</span><span class="p">))</span>
-</span><span data-line="536">
-</span><span data-line="537">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_request_parameter_validation</span><span class="p">(</span>
-</span><span data-line="538">        <span class="bp">self</span><span class="p">,</span> <span class="n">definitions</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">RequestParameterDefinition</span><span class="p">],</span> <span class="n">data_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="539">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ASGIConnection</span><span class="p">],</span> <span class="n">Coroutine</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="540"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the validation pass over ``definitions``, see</span>
-</span><span data-line="541"><span class="sd">        :func:`~litestar._request_parameters.validation.create_request_param_validaton_fn`. ``None`` without</span>
-</span><span data-line="542"><span class="sd">        definitions.</span>
-</span><span data-line="543">
-</span><span data-line="544"><span class="sd">        Args:</span>
-</span><span data-line="545"><span class="sd">            definitions: The request parameters to validate</span>
-</span><span data-line="546"><span class="sd">            data_dto: The DTO decoding the body, if there is one</span>
-</span><span data-line="547"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="548">        <span class="k">if</span> <span class="ow">not</span> <span class="n">definitions</span><span class="p">:</span>
-</span><span data-line="549">            <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="550">        <span class="k">return</span> <span class="n">create_request_param_validaton_fn</span><span class="p">(</span><span class="n">definitions</span><span class="p">,</span> <span class="n">data_dto</span><span class="o">=</span><span class="n">data_dto</span><span class="p">,</span> <span class="n">type_decoders</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">type_decoders</span><span class="p">)</span>
-</span><span data-line="551">
-</span><span data-line="552">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_guard_request_parameter_validation</span><span class="p">(</span>
-</span><span data-line="553">        <span class="bp">self</span><span class="p">,</span> <span class="n">definitions</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">RequestParameterDefinition</span><span class="p">]</span>
-</span><span data-line="554">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ASGIConnection</span><span class="p">],</span> <span class="n">Coroutine</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="555"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the validation pass over ``definitions``, the request parameters the guards and the</span>
-</span><span data-line="556"><span class="sd">        dependencies of the guards declare. It raises a :exc:`~litestar.exceptions.NotAuthorizedException` for a</span>
-</span><span data-line="557"><span class="sd">        missing or invalid parameter. ``None`` without definitions.</span>
-</span><span data-line="558"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="559">        <span class="n">validate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_request_parameter_validation</span><span class="p">(</span><span class="n">definitions</span><span class="p">)</span>
-</span><span data-line="560">        <span class="k">if</span> <span class="n">validate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="561">            <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="562">
-</span><span data-line="563">        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">validate_unauthorized_if_invalid</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="564">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="565">                <span class="k">return</span> <span class="k">await</span> <span class="n">validate</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
-</span><span data-line="566">            <span class="k">except</span> <span class="n">ValidationException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="567">                <span class="c1"># a request that is not authorized does not get to know what the guards expect</span>
-</span><span data-line="568">                <span class="k">raise</span> <span class="n">NotAuthorizedException</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="499">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_di_request_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app_ctx</span><span class="p">:</span> <span class="n">DIContext</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">Scope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DIContext</span><span class="p">:</span>
+</span><span data-line="500"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the request&#39;s dependency context, not yet entered: nested in ``app_ctx`` if the app has one, and</span>
+</span><span data-line="501"><span class="sd">        resolving through the handler&#39;s registry. It is stored in the scope state.</span>
+</span><span data-line="502"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="503">        <span class="n">request_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_injection_setup</span><span class="o">.</span><span class="n">request_context</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">app_ctx</span><span class="p">)</span>
+</span><span data-line="504">        <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">scope</span><span class="p">)</span><span class="o">.</span><span class="n">dependency_context</span> <span class="o">=</span> <span class="n">request_ctx</span>
+</span><span data-line="505">        <span class="k">return</span> <span class="n">request_ctx</span>
+</span><span data-line="506">
+</span><span data-line="507">    <span class="k">def</span><span class="w"> </span><span class="nf">_instrument_callables</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">injection_targets</span><span class="p">:</span> <span class="n">HandlerInjectionTargets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="508"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Instrument the handler&#39;s callables that take dependencies as ``injection_targets`` and keep the</span>
+</span><span data-line="509"><span class="sd">        injection target of each: here the guards that are a :class:`~litestar.security.guards.ComposableGuard`.</span>
+</span><span data-line="510"><span class="sd">        A subclass instruments its own callables in an override that calls this method.</span>
+</span><span data-line="511"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="512">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.security.guards</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComposableGuard</span>
+</span><span data-line="513">
+</span><span data-line="514">        <span class="bp">self</span><span class="o">.</span><span class="n">_instrumented_guards</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+</span><span data-line="515">            <span class="n">partial</span><span class="p">(</span>
+</span><span data-line="516">                <span class="bp">self</span><span class="o">.</span><span class="n">_call_guard_with_context</span><span class="p">,</span>
+</span><span data-line="517">                <span class="n">guard</span><span class="o">=</span><span class="n">guard</span><span class="p">,</span>
+</span><span data-line="518">                <span class="n">injection_target</span><span class="o">=</span><span class="n">injection_targets</span><span class="o">.</span><span class="n">instrument_guard</span><span class="p">(</span><span class="n">guard</span><span class="p">),</span>
+</span><span data-line="519">            <span class="p">)</span>
+</span><span data-line="520">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">guard</span><span class="p">,</span> <span class="n">ComposableGuard</span><span class="p">)</span>
+</span><span data-line="521">            <span class="k">else</span> <span class="n">guard</span>
+</span><span data-line="522">            <span class="k">for</span> <span class="n">guard</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">guards</span>
+</span><span data-line="523">        <span class="p">)</span>
+</span><span data-line="524">
+</span><span data-line="525">    <span class="nd">@staticmethod</span>
+</span><span data-line="526">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_call_guard_with_context</span><span class="p">(</span>
+</span><span data-line="527">        <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">,</span>
+</span><span data-line="528">        <span class="n">route_handler</span><span class="p">:</span> <span class="n">BaseRouteHandler</span><span class="p">,</span>
+</span><span data-line="529">        <span class="n">guard</span><span class="p">:</span> <span class="n">ComposableGuard</span><span class="p">,</span>
+</span><span data-line="530">        <span class="n">injection_target</span><span class="p">:</span> <span class="n">InjectionTarget</span><span class="p">,</span>
+</span><span data-line="531">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="532">        <span class="n">context</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;DIContext&quot;</span><span class="p">,</span> <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">scope</span><span class="p">)</span><span class="o">.</span><span class="n">handler_dependency_context</span><span class="p">)</span>
+</span><span data-line="533">        <span class="k">await</span> <span class="n">guard</span><span class="p">(</span><span class="o">**</span><span class="k">await</span> <span class="n">context</span><span class="o">.</span><span class="n">solve_arguments</span><span class="p">(</span><span class="n">injection_target</span><span class="p">))</span>
+</span><span data-line="534">
+</span><span data-line="535">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_request_parameter_validation</span><span class="p">(</span>
+</span><span data-line="536">        <span class="bp">self</span><span class="p">,</span> <span class="n">definitions</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">RequestParameterDefinition</span><span class="p">],</span> <span class="n">data_dto</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractDTO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="537">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ASGIConnection</span><span class="p">],</span> <span class="n">Coroutine</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="538"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the validation pass over ``definitions``, see</span>
+</span><span data-line="539"><span class="sd">        :func:`~litestar._request_parameters.validation.create_request_param_validaton_fn`. ``None`` without</span>
+</span><span data-line="540"><span class="sd">        definitions.</span>
+</span><span data-line="541">
+</span><span data-line="542"><span class="sd">        Args:</span>
+</span><span data-line="543"><span class="sd">            definitions: The request parameters to validate</span>
+</span><span data-line="544"><span class="sd">            data_dto: The DTO decoding the body, if there is one</span>
+</span><span data-line="545"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="546">        <span class="k">if</span> <span class="ow">not</span> <span class="n">definitions</span><span class="p">:</span>
+</span><span data-line="547">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="548">        <span class="k">return</span> <span class="n">create_request_param_validaton_fn</span><span class="p">(</span><span class="n">definitions</span><span class="p">,</span> <span class="n">data_dto</span><span class="o">=</span><span class="n">data_dto</span><span class="p">,</span> <span class="n">type_decoders</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">type_decoders</span><span class="p">)</span>
+</span><span data-line="549">
+</span><span data-line="550">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_guard_request_parameter_validation</span><span class="p">(</span>
+</span><span data-line="551">        <span class="bp">self</span><span class="p">,</span> <span class="n">definitions</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">RequestParameterDefinition</span><span class="p">]</span>
+</span><span data-line="552">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ASGIConnection</span><span class="p">],</span> <span class="n">Coroutine</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="553"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the validation pass over ``definitions``, the request parameters the guards and the</span>
+</span><span data-line="554"><span class="sd">        dependencies of the guards declare. It raises a :exc:`~litestar.exceptions.NotAuthorizedException` for a</span>
+</span><span data-line="555"><span class="sd">        missing or invalid parameter. ``None`` without definitions.</span>
+</span><span data-line="556"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="557">        <span class="n">validate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_request_parameter_validation</span><span class="p">(</span><span class="n">definitions</span><span class="p">)</span>
+</span><span data-line="558">        <span class="k">if</span> <span class="n">validate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="559">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="560">
+</span><span data-line="561">        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">validate_unauthorized_if_invalid</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="562">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="563">                <span class="k">return</span> <span class="k">await</span> <span class="n">validate</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
+</span><span data-line="564">            <span class="k">except</span> <span class="n">ValidationException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="565">                <span class="c1"># a request that is not authorized does not get to know what the guards expect</span>
+</span><span data-line="566">                <span class="k">raise</span> <span class="n">NotAuthorizedException</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="567">
+</span><span data-line="568">        <span class="k">return</span> <span class="n">validate_unauthorized_if_invalid</span>
 </span><span data-line="569">
-</span><span data-line="570">        <span class="k">return</span> <span class="n">validate_unauthorized_if_invalid</span>
-</span><span data-line="571">
-</span><span data-line="572">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_di_handler_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DIContext</span><span class="p">:</span>
-</span><span data-line="573"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the handler&#39;s dependency context for ``connection``, not yet entered: nested in the request&#39;s</span>
-</span><span data-line="574"><span class="sd">        and seeded with ``seeds``, the seeds that have a value so far. It is stored in the scope state.</span>
-</span><span data-line="575"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="576">        <span class="n">scope_state</span> <span class="o">=</span> <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">scope</span><span class="p">)</span>
-</span><span data-line="577">        <span class="n">request_ctx</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;DIContext&quot;</span><span class="p">,</span> <span class="n">scope_state</span><span class="o">.</span><span class="n">dependency_context</span><span class="p">)</span>
-</span><span data-line="578">        <span class="n">scope_state</span><span class="o">.</span><span class="n">handler_dependency_context</span> <span class="o">=</span> <span class="n">handler_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_injection_setup</span><span class="o">.</span><span class="n">handler_context</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-</span><span data-line="579">            <span class="n">request_ctx</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">allow_lazy_seeds</span><span class="o">=</span><span class="kc">True</span>
-</span><span data-line="580">        <span class="p">)</span>
-</span><span data-line="581">        <span class="k">return</span> <span class="n">handler_ctx</span>
-</span><span data-line="582">
+</span><span data-line="570">    <span class="k">def</span><span class="w"> </span><span class="nf">_create_di_handler_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DIContext</span><span class="p">:</span>
+</span><span data-line="571"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the handler&#39;s dependency context for ``connection``, not yet entered: nested in the request&#39;s</span>
+</span><span data-line="572"><span class="sd">        and seeded with ``seeds``, the seeds that have a value so far. It is stored in the scope state.</span>
+</span><span data-line="573"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="574">        <span class="n">scope_state</span> <span class="o">=</span> <span class="n">ScopeState</span><span class="o">.</span><span class="n">from_scope</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">scope</span><span class="p">)</span>
+</span><span data-line="575">        <span class="n">request_ctx</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;DIContext&quot;</span><span class="p">,</span> <span class="n">scope_state</span><span class="o">.</span><span class="n">dependency_context</span><span class="p">)</span>
+</span><span data-line="576">        <span class="n">scope_state</span><span class="o">.</span><span class="n">handler_dependency_context</span> <span class="o">=</span> <span class="n">handler_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_injection_setup</span><span class="o">.</span><span class="n">handler_context</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+</span><span data-line="577">            <span class="n">request_ctx</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">allow_lazy_seeds</span><span class="o">=</span><span class="kc">True</span>
+</span><span data-line="578">        <span class="p">)</span>
+</span><span data-line="579">        <span class="k">return</span> <span class="n">handler_ctx</span>
+</span><span data-line="580">
 <div class="viewcode-block" id="BaseRouteHandler.authorize_connection">
 <a class="viewcode-back" href="../../../reference/handlers.html#litestar.handlers.BaseRouteHandler.authorize_connection">[docs]</a>
-</span><span data-line="583">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">authorize_connection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="584"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Ensure the connection is authorized by running all the route guards in scope.&quot;&quot;&quot;</span>
-</span><span data-line="585">        <span class="k">for</span> <span class="n">guard</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_instrumented_guards</span><span class="p">:</span>
-</span><span data-line="586">            <span class="k">await</span> <span class="n">guard</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
+</span><span data-line="581">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">authorize_connection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="582"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Ensure the connection is authorized by running all the route guards in scope.&quot;&quot;&quot;</span>
+</span><span data-line="583">        <span class="k">for</span> <span class="n">guard</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_instrumented_guards</span><span class="p">:</span>
+</span><span data-line="584">            <span class="k">await</span> <span class="n">guard</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
 
-</span><span data-line="587">
+</span><span data-line="585">
 <div class="viewcode-block" id="BaseRouteHandler.on_registration">
 <a class="viewcode-back" href="../../../reference/handlers.html#litestar.handlers.BaseRouteHandler.on_registration">[docs]</a>
-</span><span data-line="588">    <span class="k">def</span><span class="w"> </span><span class="nf">on_registration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">BaseRoute</span><span class="p">,</span> <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="589"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Called once per handler when the app object is instantiated.</span>
-</span><span data-line="590">
-</span><span data-line="591"><span class="sd">        Args:</span>
-</span><span data-line="592"><span class="sd">            route: The route this handler is being registered on</span>
-</span><span data-line="593"><span class="sd">            app: The application instance</span>
-</span><span data-line="594">
-</span><span data-line="595"><span class="sd">        Returns:</span>
-</span><span data-line="596"><span class="sd">            None</span>
-</span><span data-line="597"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="598">
-</span><span data-line="599">        <span class="bp">self</span><span class="o">.</span><span class="n">_dto</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_data_dto</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">app</span><span class="p">)</span>
-</span><span data-line="600">        <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_return_dto</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">app</span><span class="p">,</span> <span class="n">data_dto</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_dto</span><span class="p">)</span>
+</span><span data-line="586">    <span class="k">def</span><span class="w"> </span><span class="nf">on_registration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">BaseRoute</span><span class="p">,</span> <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="587"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Called once per handler when the app object is instantiated.</span>
+</span><span data-line="588">
+</span><span data-line="589"><span class="sd">        Args:</span>
+</span><span data-line="590"><span class="sd">            route: The route this handler is being registered on</span>
+</span><span data-line="591"><span class="sd">            app: The application instance</span>
+</span><span data-line="592">
+</span><span data-line="593"><span class="sd">        Returns:</span>
+</span><span data-line="594"><span class="sd">            None</span>
+</span><span data-line="595"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="596">
+</span><span data-line="597">        <span class="bp">self</span><span class="o">.</span><span class="n">_dto</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_data_dto</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">app</span><span class="p">)</span>
+</span><span data-line="598">        <span class="bp">self</span><span class="o">.</span><span class="n">_return_dto</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_return_dto</span><span class="p">(</span><span class="n">app</span><span class="o">=</span><span class="n">app</span><span class="p">,</span> <span class="n">data_dto</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_dto</span><span class="p">)</span>
+</span><span data-line="599">
+</span><span data-line="600">        <span class="bp">self</span><span class="o">.</span><span class="n">_validate_handler_function</span><span class="p">()</span>
 </span><span data-line="601">
-</span><span data-line="602">        <span class="bp">self</span><span class="o">.</span><span class="n">_validate_handler_function</span><span class="p">()</span>
-</span><span data-line="603">
-</span><span data-line="604">        <span class="n">check_middleware_constraints</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="p">)</span></div>
+</span><span data-line="602">        <span class="n">check_middleware_constraints</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="p">)</span></div>
 
-</span><span data-line="605">
-</span><span data-line="606">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_handler_function</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="607"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate the route handler function once set by inspecting its return annotations.&quot;&quot;&quot;</span>
-</span><span data-line="608">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_data_field</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_data_field</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">(</span><span class="n">DTOData</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_dto</span><span class="p">:</span>
-</span><span data-line="609">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span>
-</span><span data-line="610">                <span class="sa">f</span><span class="s2">&quot;Handler function </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2"> has a data parameter that is a subclass of DTOData but no &quot;</span>
-</span><span data-line="611">                <span class="s2">&quot;DTO has been registered for it.&quot;</span>
-</span><span data-line="612">            <span class="p">)</span>
-</span><span data-line="613">
+</span><span data-line="603">
+</span><span data-line="604">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_handler_function</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="605"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate the route handler function once set by inspecting its return annotations.&quot;&quot;&quot;</span>
+</span><span data-line="606">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_data_field</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsed_data_field</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">(</span><span class="n">DTOData</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_dto</span><span class="p">:</span>
+</span><span data-line="607">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span>
+</span><span data-line="608">                <span class="sa">f</span><span class="s2">&quot;Handler function </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2"> has a data parameter that is a subclass of DTOData but no &quot;</span>
+</span><span data-line="609">                <span class="s2">&quot;DTO has been registered for it.&quot;</span>
+</span><span data-line="610">            <span class="p">)</span>
+</span><span data-line="611">
 <div class="viewcode-block" id="BaseRouteHandler.__str__">
 <a class="viewcode-back" href="../../../reference/handlers.html#litestar.handlers.BaseRouteHandler.__str__">[docs]</a>
-</span><span data-line="614">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="615"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a unique identifier for the route handler.</span>
-</span><span data-line="616">
-</span><span data-line="617"><span class="sd">        Returns:</span>
-</span><span data-line="618"><span class="sd">            A string</span>
-</span><span data-line="619"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="620">        <span class="n">target</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AsyncAnyCallable</span><span class="p">]</span> <span class="o">|</span> <span class="n">AsyncAnyCallable</span>  <span class="c1"># pyright: ignore[reportInvalidTypeForm]</span>
-</span><span data-line="621">        <span class="n">target</span> <span class="o">=</span> <span class="n">unwrap_partial</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">)</span>
-</span><span data-line="622">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">&quot;__qualname__&quot;</span><span class="p">):</span>
-</span><span data-line="623">            <span class="n">target</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-</span><span data-line="624">        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">&quot;</span></div>
+</span><span data-line="612">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="613"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a unique identifier for the route handler.</span>
+</span><span data-line="614">
+</span><span data-line="615"><span class="sd">        Returns:</span>
+</span><span data-line="616"><span class="sd">            A string</span>
+</span><span data-line="617"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="618">        <span class="n">target</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AsyncAnyCallable</span><span class="p">]</span> <span class="o">|</span> <span class="n">AsyncAnyCallable</span>  <span class="c1"># pyright: ignore[reportInvalidTypeForm]</span>
+</span><span data-line="619">        <span class="n">target</span> <span class="o">=</span> <span class="n">unwrap_partial</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">)</span>
+</span><span data-line="620">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">&quot;__qualname__&quot;</span><span class="p">):</span>
+</span><span data-line="621">            <span class="n">target</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+</span><span data-line="622">        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">&quot;</span></div>
 </div>
 
 </span></pre></div>
