@@ -44,9 +44,6 @@ configuration.
 Fields marked as ``"private"`` or ``"read-only"`` will not be parsed from client data into the user model, and
 ``"private"`` fields are never serialized into return data.
 
-A mark can also be declared in the annotation with :class:`DTOField <litestar.dto.field.DTOField>`, as a
-:class:`Mark <litestar.dto.field.Mark>` member or as its string value: ``Annotated[str, DTOField(mark="private")]``.
-
 .. literalinclude:: /examples/data_transfer_objects/factory/marking_fields.py
     :caption: Marking fields
     :language: python
@@ -99,8 +96,7 @@ represent fields of the ``Address`` object nested inside the ``User`` object, an
     Given a generic type, with an arbitrary number of type parameters (e.g., ``GenericType[Type0, Type1, ..., TypeN]``),
     we use the index of the type parameter to indicate which type the exclusion should refer to. For example, ``a.0.b``,
     excludes the ``b`` field from the first type parameter of ``a``, ``a.1.b`` excludes the ``b`` field from the second
-    type parameter of ``a``, and so on. For a fixed-length tuple such as ``tuple[Dog, Cat]``, the index is the position
-    of the member: ``pets.0.id`` refers to ``Dog.id`` and ``pets.1.id`` to ``Cat.id``.
+    type parameter of ``a``, and so on.
 
 Renaming fields
 ---------------
@@ -172,10 +168,10 @@ validated. Data returned from a handler is not validated.
 
 A ``msgspec.Meta`` stays where it is written. If msgspec does not support it there, as in
 ``Annotated[str | None, Meta(min_length=2)]``, a DTO for inbound data raises
-:exc:`~litestar.exceptions.InvalidAnnotationException` at startup, naming the field: attach it to the member, as
+:exc:`~litestar.exceptions.InvalidAnnotationException` at startup with msgspec's error: attach it to the member, as
 ``nickname`` does. Other constraints are enforced where msgspec can express them, and not otherwise, such as ``gt`` on
-a ``Decimal``; a ``msgspec.Meta`` wins over a conflicting one. DTO classes that decode the request body themselves, by
-overriding ``decode_bytes`` or ``decode_builtins``, are not checked at startup.
+a ``Decimal``; a ``msgspec.Meta`` replaces the other constraints of the type it is attached to. DTO classes that
+decode the request body themselves, by overriding ``decode_bytes`` or ``decode_builtins``, are not checked at startup.
 
 Nested fields
 -------------

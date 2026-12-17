@@ -503,125 +503,93 @@ data-aria-dark="Switch to auto color mode">
           <h1>Source code for litestar.dto.msgspec_dto</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">suppress</span>
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Generic</span><span class="p">,</span> <span class="n">TypeVar</span>
-</span><span data-line="6">
-</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">msgspec.inspect</span>
-</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">msgspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">NODEFAULT</span><span class="p">,</span> <span class="n">Struct</span><span class="p">,</span> <span class="n">structs</span>
-</span><span data-line="9">
-</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto._msgspec_rejection</span><span class="w"> </span><span class="kn">import</span> <span class="n">CONSTRAINT_HINT</span><span class="p">,</span> <span class="n">contains_meta</span><span class="p">,</span> <span class="n">rejected_field_message</span>
-</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.base_dto</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractDTO</span>
-</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.data_structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTOFieldDefinition</span>
-</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.field</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTO_FIELD_META_KEY</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">,</span> <span class="n">extract_dto_field</span>
-</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.exceptions.dto_exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidAnnotationException</span>
-</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.core._msgspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">kwarg_definition_from_field</span>
-</span><span data-line="16"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.types.empty</span><span class="w"> </span><span class="kn">import</span> <span class="n">Empty</span>
-</span><span data-line="17">
-</span><span data-line="18"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="19">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Collection</span><span class="p">,</span> <span class="n">Generator</span>
-</span><span data-line="20">    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Generic</span><span class="p">,</span> <span class="n">TypeVar</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">msgspec.inspect</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">msgspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">NODEFAULT</span><span class="p">,</span> <span class="n">Struct</span><span class="p">,</span> <span class="n">structs</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.base_dto</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractDTO</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.data_structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTOFieldDefinition</span>
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.dto.field</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTO_FIELD_META_KEY</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">,</span> <span class="n">extract_dto_field</span>
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.core._msgspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">kwarg_definition_from_field</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.types.empty</span><span class="w"> </span><span class="kn">import</span> <span class="n">Empty</span>
+</span><span data-line="14">
+</span><span data-line="15"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="16">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Collection</span><span class="p">,</span> <span class="n">Generator</span>
+</span><span data-line="17">    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span data-line="18">
+</span><span data-line="19">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FieldDefinition</span>
+</span><span data-line="20">
 </span><span data-line="21">
-</span><span data-line="22">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FieldDefinition</span>
+</span><span data-line="22"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;MsgspecDTO&quot;</span><span class="p">,)</span>
 </span><span data-line="23">
-</span><span data-line="24">
-</span><span data-line="25"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;MsgspecDTO&quot;</span><span class="p">,)</span>
+</span><span data-line="24"><span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="s2">&quot;Struct | Collection[Struct]&quot;</span><span class="p">)</span>
+</span><span data-line="25">
 </span><span data-line="26">
-</span><span data-line="27"><span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="s2">&quot;Struct | Collection[Struct]&quot;</span><span class="p">)</span>
-</span><span data-line="28">
+</span><span data-line="27"><span class="k">def</span><span class="w"> </span><span class="nf">_default_or_empty</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="28">    <span class="k">return</span> <span class="n">Empty</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">NODEFAULT</span> <span class="k">else</span> <span class="n">value</span>
 </span><span data-line="29">
-</span><span data-line="30"><span class="k">def</span><span class="w"> </span><span class="nf">_default_or_empty</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="31">    <span class="k">return</span> <span class="n">Empty</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">NODEFAULT</span> <span class="k">else</span> <span class="n">value</span>
-</span><span data-line="32">
+</span><span data-line="30">
+</span><span data-line="31"><span class="k">def</span><span class="w"> </span><span class="nf">_default_or_none</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="32">    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">NODEFAULT</span> <span class="k">else</span> <span class="n">value</span>
 </span><span data-line="33">
-</span><span data-line="34"><span class="k">def</span><span class="w"> </span><span class="nf">_default_or_none</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="35">    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">NODEFAULT</span> <span class="k">else</span> <span class="n">value</span>
-</span><span data-line="36">
-</span><span data-line="37">
-</span><span data-line="38"><span class="k">def</span><span class="w"> </span><span class="nf">_uninspectable_field_message</span><span class="p">(</span>
-</span><span data-line="39">    <span class="n">model_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Struct</span><span class="p">],</span> <span class="n">field_names</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">dto_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">MsgspecDTO</span><span class="p">]</span>
-</span><span data-line="40"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="41">    <span class="n">type_hints</span> <span class="o">=</span> <span class="n">dto_type</span><span class="o">.</span><span class="n">get_model_type_hints</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span>
-</span><span data-line="42">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">field_names</span><span class="p">:</span>
-</span><span data-line="43">        <span class="n">field_definition</span> <span class="o">=</span> <span class="n">type_hints</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-</span><span data-line="44">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="45">            <span class="n">msgspec</span><span class="o">.</span><span class="n">inspect</span><span class="o">.</span><span class="n">type_info</span><span class="p">(</span><span class="n">field_definition</span><span class="o">.</span><span class="n">raw</span><span class="p">)</span>
-</span><span data-line="46">        <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">field_exc</span><span class="p">:</span>
-</span><span data-line="47">            <span class="k">return</span> <span class="n">rejected_field_message</span><span class="p">(</span>
-</span><span data-line="48">                <span class="s2">&quot;msgspec cannot inspect&quot;</span><span class="p">,</span>
-</span><span data-line="49">                <span class="n">model_type</span><span class="p">,</span>
-</span><span data-line="50">                <span class="n">field_definition</span><span class="p">,</span>
-</span><span data-line="51">                <span class="n">field_exc</span><span class="p">,</span>
-</span><span data-line="52">                <span class="n">hint</span><span class="o">=</span><span class="n">CONSTRAINT_HINT</span> <span class="k">if</span> <span class="n">contains_meta</span><span class="p">(</span><span class="n">field_definition</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="53">            <span class="p">)</span>
-</span><span data-line="54">    <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="55">
-</span><span data-line="56">
+</span><span data-line="34">
 <div class="viewcode-block" id="MsgspecDTO">
 <a class="viewcode-back" href="../../../reference/dto/msgspec_dto.html#litestar.dto.msgspec_dto.MsgspecDTO">[docs]</a>
-</span><span data-line="57"><span class="k">class</span><span class="w"> </span><span class="nc">MsgspecDTO</span><span class="p">(</span><span class="n">AbstractDTO</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
-</span><span data-line="58"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Support for domain modelling with Msgspec.&quot;&quot;&quot;</span>
-</span><span data-line="59">
+</span><span data-line="35"><span class="k">class</span><span class="w"> </span><span class="nc">MsgspecDTO</span><span class="p">(</span><span class="n">AbstractDTO</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
+</span><span data-line="36"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Support for domain modelling with Msgspec.&quot;&quot;&quot;</span>
+</span><span data-line="37">
 <div class="viewcode-block" id="MsgspecDTO.generate_field_definitions">
 <a class="viewcode-back" href="../../../reference/dto/msgspec_dto.html#litestar.dto.msgspec_dto.MsgspecDTO.generate_field_definitions">[docs]</a>
-</span><span data-line="60">    <span class="nd">@classmethod</span>
-</span><span data-line="61">    <span class="k">def</span><span class="w"> </span><span class="nf">generate_field_definitions</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">model_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Struct</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="n">DTOFieldDefinition</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="62">        <span class="n">msgspec_fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">structs</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">model_type</span><span class="p">)}</span>
-</span><span data-line="63">
-</span><span data-line="64">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="65">            <span class="n">struct_info</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">inspect</span><span class="o">.</span><span class="n">type_info</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span>
-</span><span data-line="66">        <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="67">            <span class="n">message</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="68">            <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
-</span><span data-line="69">                <span class="n">message</span> <span class="o">=</span> <span class="n">_uninspectable_field_message</span><span class="p">(</span><span class="n">model_type</span><span class="p">,</span> <span class="n">msgspec_fields</span><span class="p">,</span> <span class="bp">cls</span><span class="p">)</span>
-</span><span data-line="70">            <span class="k">raise</span> <span class="n">InvalidAnnotationException</span><span class="p">(</span>
-</span><span data-line="71">                <span class="n">message</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">&quot;msgspec cannot inspect </span><span class="si">{</span><span class="n">model_type</span><span class="o">.</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="72">            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-</span><span data-line="73">
-</span><span data-line="74">        <span class="n">inspect_fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">inspect</span><span class="o">.</span><span class="n">Field</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="75">            <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">field</span>
-</span><span data-line="76">            <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">struct_info</span><span class="o">.</span><span class="n">fields</span>  <span class="c1"># type: ignore[attr-defined]</span>
-</span><span data-line="77">        <span class="p">}</span>
-</span><span data-line="78">
-</span><span data-line="79">        <span class="n">property_fields</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_property_fields</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span>
-</span><span data-line="80">
-</span><span data-line="81">        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">field_definition</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_model_type_hints</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="82">            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">inspect_fields</span><span class="p">:</span>
-</span><span data-line="83">                <span class="k">continue</span>
-</span><span data-line="84">            <span class="n">_</span><span class="p">,</span> <span class="n">extra</span> <span class="o">=</span> <span class="n">kwarg_definition_from_field</span><span class="p">(</span><span class="n">inspect_fields</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
-</span><span data-line="85">            <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span>
-</span><span data-line="86">            <span class="n">dto_field</span> <span class="o">=</span> <span class="n">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">,</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="p">)</span>
-</span><span data-line="87">            <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="88">            <span class="n">msgspec_field</span> <span class="o">=</span> <span class="n">msgspec_fields</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-</span><span data-line="89">
-</span><span data-line="90">            <span class="k">yield</span> <span class="n">replace</span><span class="p">(</span>
-</span><span data-line="91">                <span class="n">DTOFieldDefinition</span><span class="o">.</span><span class="n">from_field_definition</span><span class="p">(</span>
-</span><span data-line="92">                    <span class="n">field_definition</span><span class="o">=</span><span class="n">field_definition</span><span class="p">,</span>
-</span><span data-line="93">                    <span class="n">dto_field</span><span class="o">=</span><span class="n">dto_field</span><span class="p">,</span>
-</span><span data-line="94">                    <span class="n">model_name</span><span class="o">=</span><span class="n">model_type</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-</span><span data-line="95">                    <span class="n">default_factory</span><span class="o">=</span><span class="n">_default_or_none</span><span class="p">(</span><span class="n">msgspec_field</span><span class="o">.</span><span class="n">default_factory</span><span class="p">),</span>
-</span><span data-line="96">                <span class="p">),</span>
-</span><span data-line="97">                <span class="n">default</span><span class="o">=</span><span class="n">_default_or_empty</span><span class="p">(</span><span class="n">msgspec_field</span><span class="o">.</span><span class="n">default</span><span class="p">),</span>
-</span><span data-line="98">                <span class="n">name</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
-</span><span data-line="99">            <span class="p">)</span>
-</span><span data-line="100">
-</span><span data-line="101">        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">property_field</span> <span class="ow">in</span> <span class="n">property_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="102">            <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">):</span>
-</span><span data-line="103">                <span class="k">continue</span>
-</span><span data-line="104">
-</span><span data-line="105">            <span class="k">yield</span> <span class="n">DTOFieldDefinition</span><span class="o">.</span><span class="n">from_field_definition</span><span class="p">(</span>
-</span><span data-line="106">                <span class="n">property_field</span><span class="p">,</span>
-</span><span data-line="107">                <span class="n">model_name</span><span class="o">=</span><span class="n">model_type</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-</span><span data-line="108">                <span class="n">default_factory</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span data-line="109">                <span class="n">dto_field</span><span class="o">=</span><span class="n">DTOField</span><span class="p">(</span><span class="n">mark</span><span class="o">=</span><span class="s2">&quot;read-only&quot;</span><span class="p">),</span>
-</span><span data-line="110">            <span class="p">)</span></div>
+</span><span data-line="38">    <span class="nd">@classmethod</span>
+</span><span data-line="39">    <span class="k">def</span><span class="w"> </span><span class="nf">generate_field_definitions</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">model_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Struct</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="n">DTOFieldDefinition</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="40">        <span class="n">msgspec_fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">structs</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">model_type</span><span class="p">)}</span>
+</span><span data-line="41">
+</span><span data-line="42">        <span class="n">inspect_fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">inspect</span><span class="o">.</span><span class="n">Field</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="43">            <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">field</span>
+</span><span data-line="44">            <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">inspect</span><span class="o">.</span><span class="n">type_info</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span><span class="o">.</span><span class="n">fields</span>  <span class="c1"># type: ignore[attr-defined]</span>
+</span><span data-line="45">        <span class="p">}</span>
+</span><span data-line="46">
+</span><span data-line="47">        <span class="n">property_fields</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_property_fields</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span>
+</span><span data-line="48">
+</span><span data-line="49">        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">field_definition</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_model_type_hints</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="50">            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">inspect_fields</span><span class="p">:</span>
+</span><span data-line="51">                <span class="k">continue</span>
+</span><span data-line="52">            <span class="n">_</span><span class="p">,</span> <span class="n">extra</span> <span class="o">=</span> <span class="n">kwarg_definition_from_field</span><span class="p">(</span><span class="n">inspect_fields</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+</span><span data-line="53">            <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span>
+</span><span data-line="54">            <span class="n">dto_field</span> <span class="o">=</span> <span class="n">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">,</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="p">)</span>
+</span><span data-line="55">            <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="56">            <span class="n">msgspec_field</span> <span class="o">=</span> <span class="n">msgspec_fields</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+</span><span data-line="57">
+</span><span data-line="58">            <span class="k">yield</span> <span class="n">replace</span><span class="p">(</span>
+</span><span data-line="59">                <span class="n">DTOFieldDefinition</span><span class="o">.</span><span class="n">from_field_definition</span><span class="p">(</span>
+</span><span data-line="60">                    <span class="n">field_definition</span><span class="o">=</span><span class="n">field_definition</span><span class="p">,</span>
+</span><span data-line="61">                    <span class="n">dto_field</span><span class="o">=</span><span class="n">dto_field</span><span class="p">,</span>
+</span><span data-line="62">                    <span class="n">model_name</span><span class="o">=</span><span class="n">model_type</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+</span><span data-line="63">                    <span class="n">default_factory</span><span class="o">=</span><span class="n">_default_or_none</span><span class="p">(</span><span class="n">msgspec_field</span><span class="o">.</span><span class="n">default_factory</span><span class="p">),</span>
+</span><span data-line="64">                <span class="p">),</span>
+</span><span data-line="65">                <span class="n">default</span><span class="o">=</span><span class="n">_default_or_empty</span><span class="p">(</span><span class="n">msgspec_field</span><span class="o">.</span><span class="n">default</span><span class="p">),</span>
+</span><span data-line="66">                <span class="n">name</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
+</span><span data-line="67">            <span class="p">)</span>
+</span><span data-line="68">
+</span><span data-line="69">        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">property_field</span> <span class="ow">in</span> <span class="n">property_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="70">            <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">):</span>
+</span><span data-line="71">                <span class="k">continue</span>
+</span><span data-line="72">
+</span><span data-line="73">            <span class="k">yield</span> <span class="n">DTOFieldDefinition</span><span class="o">.</span><span class="n">from_field_definition</span><span class="p">(</span>
+</span><span data-line="74">                <span class="n">property_field</span><span class="p">,</span>
+</span><span data-line="75">                <span class="n">model_name</span><span class="o">=</span><span class="n">model_type</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+</span><span data-line="76">                <span class="n">default_factory</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="77">                <span class="n">dto_field</span><span class="o">=</span><span class="n">DTOField</span><span class="p">(</span><span class="n">mark</span><span class="o">=</span><span class="s2">&quot;read-only&quot;</span><span class="p">),</span>
+</span><span data-line="78">            <span class="p">)</span></div>
 
-</span><span data-line="111">
+</span><span data-line="79">
 <div class="viewcode-block" id="MsgspecDTO.detect_nested_field">
 <a class="viewcode-back" href="../../../reference/dto/msgspec_dto.html#litestar.dto.msgspec_dto.MsgspecDTO.detect_nested_field">[docs]</a>
-</span><span data-line="112">    <span class="nd">@classmethod</span>
-</span><span data-line="113">    <span class="k">def</span><span class="w"> </span><span class="nf">detect_nested_field</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">field_definition</span><span class="p">:</span> <span class="n">FieldDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="114">        <span class="k">return</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">(</span><span class="n">Struct</span><span class="p">)</span></div>
+</span><span data-line="80">    <span class="nd">@classmethod</span>
+</span><span data-line="81">    <span class="k">def</span><span class="w"> </span><span class="nf">detect_nested_field</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">field_definition</span><span class="p">:</span> <span class="n">FieldDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="82">        <span class="k">return</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">(</span><span class="n">Struct</span><span class="p">)</span></div>
 </div>
 
 </span></pre></div>

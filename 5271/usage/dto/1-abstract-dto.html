@@ -614,7 +614,7 @@ a DTO for use with a SQLAlchemy model:</p>
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;:&quot;Litestar User&quot;,&quot;password&quot;:&quot;xyz&quot;,&quot;created_at&quot;:&quot;2023-04-24T00:00:00Z&quot;}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;b1af7fd0-29ff-4829-bd32-e86d3eb93dba&quot;</span>,<span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span>,<span class="s2">&quot;password&quot;</span>:<span class="s2">&quot;xyz&quot;</span>,<span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;2023-04-24T00:00:00Z&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;2c6ef2e4-9035-4efc-9dfe-0d009615afac&quot;</span>,<span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span>,<span class="s2">&quot;password&quot;</span>:<span class="s2">&quot;xyz&quot;</span>,<span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;2023-04-24T00:00:00Z&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
@@ -632,8 +632,6 @@ ever be set once, and defined internally.</p>
 configuration.</p>
 <p>Fields marked as <code class="docutils literal notranslate"><span class="pre">&quot;private&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;read-only&quot;</span></code> will not be parsed from client data into the user model, and
 <code class="docutils literal notranslate"><span class="pre">&quot;private&quot;</span></code> fields are never serialized into return data.</p>
-<p>A mark can also be declared in the annotation with <a class="reference internal" href="../../reference/dto/field.html#litestar.dto.field.DTOField" title="litestar.dto.field.DTOField"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTOField</span></code></a>, as a
-<a class="reference internal" href="../../reference/dto/field.html#litestar.dto.field.Mark" title="litestar.dto.field.Mark"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mark</span></code></a> member or as its string value: <code class="docutils literal notranslate"><span class="pre">Annotated[str,</span> <span class="pre">DTOField(mark=&quot;private&quot;)]</span></code>.</p>
 <div class="literal-block-wrapper docutils container" id="id3">
 <div class="code-block-caption"><span class="caption-text">Marking fields</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="linenos"> 1</span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
@@ -679,7 +677,7 @@ configuration.</p>
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;:&quot;Litestar User&quot;,&quot;password&quot;:&quot;xyz&quot;,&quot;created_at&quot;:&quot;2023-04-24T00:00:00Z&quot;}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;22c6c87f-f0bb-4181-a7ea-69b52e81cab6&quot;</span>,<span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;84eb0b0f-3316-41d2-8d39-389f2735e5e7&quot;</span>,<span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
@@ -781,8 +779,7 @@ represent fields of the <code class="docutils literal notranslate"><span class="
 <p>Given a generic type, with an arbitrary number of type parameters (e.g., <code class="docutils literal notranslate"><span class="pre">GenericType[Type0,</span> <span class="pre">Type1,</span> <span class="pre">...,</span> <span class="pre">TypeN]</span></code>),
 we use the index of the type parameter to indicate which type the exclusion should refer to. For example, <code class="docutils literal notranslate"><span class="pre">a.0.b</span></code>,
 excludes the <code class="docutils literal notranslate"><span class="pre">b</span></code> field from the first type parameter of <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">a.1.b</span></code> excludes the <code class="docutils literal notranslate"><span class="pre">b</span></code> field from the second
-type parameter of <code class="docutils literal notranslate"><span class="pre">a</span></code>, and so on. For a fixed-length tuple such as <code class="docutils literal notranslate"><span class="pre">tuple[Dog,</span> <span class="pre">Cat]</span></code>, the index is the position
-of the member: <code class="docutils literal notranslate"><span class="pre">pets.0.id</span></code> refers to <code class="docutils literal notranslate"><span class="pre">Dog.id</span></code> and <code class="docutils literal notranslate"><span class="pre">pets.1.id</span></code> to <code class="docutils literal notranslate"><span class="pre">Cat.id</span></code>.</p>
+type parameter of <code class="docutils literal notranslate"><span class="pre">a</span></code>, and so on.</p>
 </div>
 </section>
 <section id="renaming-fields">
@@ -828,7 +825,7 @@ of the member: <code class="docutils literal notranslate"><span class="pre">pets
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;userName&quot;:&quot;Litestar User&quot;,&quot;password&quot;:&quot;xyz&quot;,&quot;created_at&quot;:&quot;2023-04-24T00:00:00Z&quot;}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;e6c4334f-b0b4-43af-9822-8ac7e0768c8f&quot;</span>,<span class="s2">&quot;userName&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;created_at&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;ff6b8c78-4416-4cdf-8a80-2e752f433967&quot;</span>,<span class="s2">&quot;userName&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
@@ -874,7 +871,7 @@ of the member: <code class="docutils literal notranslate"><span class="pre">pets
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;firstName&quot;:&quot;Litestar User&quot;,&quot;password&quot;:&quot;xyz&quot;,&quot;createdAt&quot;:&quot;2023-04-24T00:00:00Z&quot;}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;createdAt&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;5a040bbc-f533-4af7-8a6c-543743ed143b&quot;</span>,<span class="s2">&quot;firstName&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;createdAt&quot;</span>:<span class="s2">&quot;0001-01-01T00:00:00&quot;</span>,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;549f883b-3b3a-4c66-9e46-2a08e143ea29&quot;</span>,<span class="s2">&quot;firstName&quot;</span>:<span class="s2">&quot;Litestar User&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
@@ -953,10 +950,10 @@ mapping keys and values, and tuple and union members.</p>
 validated. Data returned from a handler is not validated.</p>
 <p>A <code class="docutils literal notranslate"><span class="pre">msgspec.Meta</span></code> stays where it is written. If msgspec does not support it there, as in
 <code class="docutils literal notranslate"><span class="pre">Annotated[str</span> <span class="pre">|</span> <span class="pre">None,</span> <span class="pre">Meta(min_length=2)]</span></code>, a DTO for inbound data raises
-<a class="reference internal" href="../../reference/exceptions.html#litestar.exceptions.InvalidAnnotationException" title="litestar.exceptions.InvalidAnnotationException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">InvalidAnnotationException</span></code></a> at startup, naming the field: attach it to the member, as
+<a class="reference internal" href="../../reference/exceptions.html#litestar.exceptions.InvalidAnnotationException" title="litestar.exceptions.InvalidAnnotationException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">InvalidAnnotationException</span></code></a> at startup with msgspec’s error: attach it to the member, as
 <code class="docutils literal notranslate"><span class="pre">nickname</span></code> does. Other constraints are enforced where msgspec can express them, and not otherwise, such as <code class="docutils literal notranslate"><span class="pre">gt</span></code> on
-a <code class="docutils literal notranslate"><span class="pre">Decimal</span></code>; a <code class="docutils literal notranslate"><span class="pre">msgspec.Meta</span></code> wins over a conflicting one. DTO classes that decode the request body themselves, by
-overriding <code class="docutils literal notranslate"><span class="pre">decode_bytes</span></code> or <code class="docutils literal notranslate"><span class="pre">decode_builtins</span></code>, are not checked at startup.</p>
+a <code class="docutils literal notranslate"><span class="pre">Decimal</span></code>; a <code class="docutils literal notranslate"><span class="pre">msgspec.Meta</span></code> replaces the other constraints of the type it is attached to. DTO classes that
+decode the request body themselves, by overriding <code class="docutils literal notranslate"><span class="pre">decode_bytes</span></code> or <code class="docutils literal notranslate"><span class="pre">decode_builtins</span></code>, are not checked at startup.</p>
 </section>
 <section id="nested-fields">
 <h2>Nested fields<a class="headerlink" href="#nested-fields" title="Link to this heading">¶</a></h2>
@@ -1116,7 +1113,7 @@ handler.</p>
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;:&quot;Peter&quot;,&quot;email&quot;: &quot;peter@example.com&quot;, &quot;age&quot;:41}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Peter&quot;</span>,<span class="s2">&quot;email&quot;</span>:<span class="s2">&quot;peter@example.com&quot;</span>,<span class="s2">&quot;age&quot;</span>:41,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;b117d740-ad95-44e5-8808-5ba0c6ade7b1&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Peter&quot;</span>,<span class="s2">&quot;email&quot;</span>:<span class="s2">&quot;peter@example.com&quot;</span>,<span class="s2">&quot;age&quot;</span>:41,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;76c6c0c9-3381-41ba-93f4-6b9c16f23ec5&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
@@ -1163,7 +1160,7 @@ type of the data that it will contain, and provides useful methods for interacti
 <div class="admonition">
 <p class="admonition-title">Run it</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span data-line="1">&gt;<span class="w"> </span>curl<span class="w"> </span>http://127.0.0.1:8000/users<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;:&quot;Peter&quot;, &quot;email&quot;: &quot;peter@example.com&quot;, &quot;age&quot;:41}&#39;</span>
-</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Peter&quot;</span>,<span class="s2">&quot;email&quot;</span>:<span class="s2">&quot;peter@example.com&quot;</span>,<span class="s2">&quot;age&quot;</span>:41,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;a5007e51-d234-4b63-86a8-b6e15725d2d3&quot;</span><span class="o">}</span>
+</span><span data-line="2"><span class="o">{</span><span class="s2">&quot;name&quot;</span>:<span class="s2">&quot;Peter&quot;</span>,<span class="s2">&quot;email&quot;</span>:<span class="s2">&quot;peter@example.com&quot;</span>,<span class="s2">&quot;age&quot;</span>:41,<span class="s2">&quot;id&quot;</span>:<span class="s2">&quot;b408f441-74aa-4d28-92e6-bcbed459c1e2&quot;</span><span class="o">}</span>
 </span></pre></div>
 </div>
 </div>
