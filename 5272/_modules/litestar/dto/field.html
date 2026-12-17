@@ -549,57 +549,53 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="41"><span class="w">    </span><span class="sd">&quot;&quot;&quot;For configuring DTO behavior on model fields.&quot;&quot;&quot;</span>
 </span><span data-line="42">
 </span><span data-line="43">    <span class="n">mark</span><span class="p">:</span> <span class="n">Mark</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;read-only&quot;</span><span class="p">,</span> <span class="s2">&quot;write-only&quot;</span><span class="p">,</span> <span class="s2">&quot;private&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="44"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Mark the field as read-only, or private.&quot;&quot;&quot;</span>
-</span><span data-line="45">
-</span><span data-line="46">    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="47">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mark</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="48">            <span class="bp">self</span><span class="o">.</span><span class="n">mark</span> <span class="o">=</span> <span class="n">Mark</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mark</span><span class="p">)</span></div>
+</span><span data-line="44"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Mark the field as read-only, or private.&quot;&quot;&quot;</span></div>
 
-</span><span data-line="49">
-</span><span data-line="50">
+</span><span data-line="45">
+</span><span data-line="46">
 <div class="viewcode-block" id="dto_field">
 <a class="viewcode-back" href="../../../reference/dto/field.html#litestar.dto.field.dto_field">[docs]</a>
-</span><span data-line="51"><span class="k">def</span><span class="w"> </span><span class="nf">dto_field</span><span class="p">(</span><span class="n">mark</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;read-only&quot;</span><span class="p">,</span> <span class="s2">&quot;write-only&quot;</span><span class="p">,</span> <span class="s2">&quot;private&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="n">Mark</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">]:</span>
-</span><span data-line="52"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a field metadata mapping.</span>
-</span><span data-line="53">
-</span><span data-line="54"><span class="sd">    Args:</span>
-</span><span data-line="55"><span class="sd">        mark: A DTO mark for the field, e.g., &quot;read-only&quot;.</span>
+</span><span data-line="47"><span class="k">def</span><span class="w"> </span><span class="nf">dto_field</span><span class="p">(</span><span class="n">mark</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;read-only&quot;</span><span class="p">,</span> <span class="s2">&quot;write-only&quot;</span><span class="p">,</span> <span class="s2">&quot;private&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="n">Mark</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">]:</span>
+</span><span data-line="48"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a field metadata mapping.</span>
+</span><span data-line="49">
+</span><span data-line="50"><span class="sd">    Args:</span>
+</span><span data-line="51"><span class="sd">        mark: A DTO mark for the field, e.g., &quot;read-only&quot;.</span>
+</span><span data-line="52">
+</span><span data-line="53"><span class="sd">    Returns:</span>
+</span><span data-line="54"><span class="sd">        A dict for setting as field metadata, such as the dataclass &quot;metadata&quot; field key, or the SQLAlchemy &quot;info&quot;</span>
+</span><span data-line="55"><span class="sd">        field.</span>
 </span><span data-line="56">
-</span><span data-line="57"><span class="sd">    Returns:</span>
-</span><span data-line="58"><span class="sd">        A dict for setting as field metadata, such as the dataclass &quot;metadata&quot; field key, or the SQLAlchemy &quot;info&quot;</span>
-</span><span data-line="59"><span class="sd">        field.</span>
-</span><span data-line="60">
-</span><span data-line="61"><span class="sd">        Marking a field automates its inclusion/exclusion from DTO field definitions, depending on the DTO&#39;s purpose.</span>
-</span><span data-line="62"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="63">    <span class="k">return</span> <span class="p">{</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">:</span> <span class="n">DTOField</span><span class="p">(</span><span class="n">mark</span><span class="o">=</span><span class="n">mark</span><span class="p">)}</span></div>
+</span><span data-line="57"><span class="sd">        Marking a field automates its inclusion/exclusion from DTO field definitions, depending on the DTO&#39;s purpose.</span>
+</span><span data-line="58"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="59">    <span class="k">return</span> <span class="p">{</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">:</span> <span class="n">DTOField</span><span class="p">(</span><span class="n">mark</span><span class="o">=</span><span class="n">Mark</span><span class="p">(</span><span class="n">mark</span><span class="p">))}</span></div>
 
-</span><span data-line="64">
-</span><span data-line="65">
+</span><span data-line="60">
+</span><span data-line="61">
 <div class="viewcode-block" id="extract_dto_field">
 <a class="viewcode-back" href="../../../reference/dto/field.html#litestar.dto.field.extract_dto_field">[docs]</a>
-</span><span data-line="66"><span class="k">def</span><span class="w"> </span><span class="nf">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">:</span> <span class="n">FieldDefinition</span><span class="p">,</span> <span class="n">field_info_mapping</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DTOField</span><span class="p">:</span>
-</span><span data-line="67"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract ``DTOField`` instance for a model field.</span>
+</span><span data-line="62"><span class="k">def</span><span class="w"> </span><span class="nf">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">:</span> <span class="n">FieldDefinition</span><span class="p">,</span> <span class="n">field_info_mapping</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DTOField</span><span class="p">:</span>
+</span><span data-line="63"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract ``DTOField`` instance for a model field.</span>
+</span><span data-line="64">
+</span><span data-line="65"><span class="sd">    Supports ``DTOField`` to bet set via ``Annotated`` or via a field info/metadata mapping.</span>
+</span><span data-line="66">
+</span><span data-line="67"><span class="sd">    E.g., ``Annotated[str, DTOField(mark=&quot;read-only&quot;)]`` or ``info=dto_field(mark=&quot;read-only&quot;)``.</span>
 </span><span data-line="68">
-</span><span data-line="69"><span class="sd">    Supports ``DTOField`` to bet set via ``Annotated`` or via a field info/metadata mapping.</span>
+</span><span data-line="69"><span class="sd">    If a value is found in ``field_info_mapping``, it is prioritized over the field definition&#39;s metadata.</span>
 </span><span data-line="70">
-</span><span data-line="71"><span class="sd">    E.g., ``Annotated[str, DTOField(mark=&quot;read-only&quot;)]`` or ``info=dto_field(mark=&quot;read-only&quot;)``.</span>
-</span><span data-line="72">
-</span><span data-line="73"><span class="sd">    If a value is found in ``field_info_mapping``, it is prioritized over the field definition&#39;s metadata.</span>
-</span><span data-line="74">
-</span><span data-line="75"><span class="sd">    Args:</span>
-</span><span data-line="76"><span class="sd">        field_definition: A field definition.</span>
-</span><span data-line="77"><span class="sd">        field_info_mapping: A field metadata/info attribute mapping, e.g., SQLAlchemy&#39;s ``info`` attribute,</span>
-</span><span data-line="78"><span class="sd">          or dataclasses ``metadata`` attribute.</span>
-</span><span data-line="79">
-</span><span data-line="80"><span class="sd">    Returns:</span>
-</span><span data-line="81"><span class="sd">        DTO field info, if any.</span>
-</span><span data-line="82"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="83">    <span class="k">if</span> <span class="n">inst</span> <span class="o">:=</span> <span class="n">field_info_mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">):</span>
-</span><span data-line="84">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inst</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">):</span>
-</span><span data-line="85">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DTO field info must be an instance of DTOField, got &#39;</span><span class="si">{</span><span class="n">inst</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
-</span><span data-line="86">        <span class="k">return</span> <span class="n">inst</span>
-</span><span data-line="87">
-</span><span data-line="88">    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">metadata</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">)),</span> <span class="n">DTOField</span><span class="p">())</span></div>
+</span><span data-line="71"><span class="sd">    Args:</span>
+</span><span data-line="72"><span class="sd">        field_definition: A field definition.</span>
+</span><span data-line="73"><span class="sd">        field_info_mapping: A field metadata/info attribute mapping, e.g., SQLAlchemy&#39;s ``info`` attribute,</span>
+</span><span data-line="74"><span class="sd">          or dataclasses ``metadata`` attribute.</span>
+</span><span data-line="75">
+</span><span data-line="76"><span class="sd">    Returns:</span>
+</span><span data-line="77"><span class="sd">        DTO field info, if any.</span>
+</span><span data-line="78"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="79">    <span class="k">if</span> <span class="n">inst</span> <span class="o">:=</span> <span class="n">field_info_mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DTO_FIELD_META_KEY</span><span class="p">):</span>
+</span><span data-line="80">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inst</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">):</span>
+</span><span data-line="81">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DTO field info must be an instance of DTOField, got &#39;</span><span class="si">{</span><span class="n">inst</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
+</span><span data-line="82">        <span class="k">return</span> <span class="n">inst</span>
+</span><span data-line="83">
+</span><span data-line="84">    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">metadata</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">DTOField</span><span class="p">)),</span> <span class="n">DTOField</span><span class="p">())</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
