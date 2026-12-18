@@ -620,8 +620,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="115">                <span class="n">tg</span><span class="o">.</span><span class="n">cancel_scope</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
 </span><span data-line="116">
 </span><span data-line="117">        <span class="k">async</span> <span class="k">with</span> <span class="n">anyio</span><span class="o">.</span><span class="n">create_task_group</span><span class="p">()</span> <span class="k">as</span> <span class="n">tg</span><span class="p">:</span>
-</span><span data-line="118">            <span class="n">_</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">wrapped_stream</span><span class="p">)</span>
-</span><span data-line="119">            <span class="n">_</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">disconnect_listener</span><span class="p">)</span>
+</span><span data-line="118">            <span class="n">tg</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">wrapped_stream</span><span class="p">)</span>
+</span><span data-line="119">            <span class="n">tg</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">disconnect_listener</span><span class="p">)</span>
 </span><span data-line="120">
 </span><span data-line="121">    <span class="k">else</span><span class="p">:</span>
 </span><span data-line="122">        <span class="k">await</span> <span class="n">send_stream</span><span class="p">()</span>

@@ -588,7 +588,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="69">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_in_task_group</span><span class="p">:</span>
 </span><span data-line="70">            <span class="k">async</span> <span class="k">with</span> <span class="n">create_task_group</span><span class="p">()</span> <span class="k">as</span> <span class="n">task_group</span><span class="p">:</span>
 </span><span data-line="71">                <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
-</span><span data-line="72">                    <span class="n">_</span> <span class="o">=</span> <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+</span><span data-line="72">                    <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
 </span><span data-line="73">        <span class="k">else</span><span class="p">:</span>
 </span><span data-line="74">            <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
 </span><span data-line="75">                <span class="k">await</span> <span class="n">task</span><span class="p">()</span></div>

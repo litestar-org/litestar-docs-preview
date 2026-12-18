@@ -597,7 +597,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="80">                <span class="n">fn</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">item</span>
 </span><span data-line="81">                <span class="k">if</span> <span class="n">kwargs</span><span class="p">:</span>
 </span><span data-line="82">                    <span class="n">fn</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="83">                <span class="n">_</span> <span class="o">=</span> <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
+</span><span data-line="83">                <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
 </span><span data-line="84">
 </span><span data-line="85">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="fm">__aenter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleEventEmitter</span><span class="p">:</span>
 </span><span data-line="86">        <span class="bp">self</span><span class="o">.</span><span class="n">_exit_stack</span> <span class="o">=</span> <span class="n">AsyncExitStack</span><span class="p">()</span>
@@ -607,7 +607,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="90">
 </span><span data-line="91">        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_exit_stack</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span><span class="n">task_group</span><span class="p">)</span>
 </span><span data-line="92">        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_exit_stack</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span><span class="n">send_stream</span><span class="p">)</span>
-</span><span data-line="93">        <span class="n">_</span> <span class="o">=</span> <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_worker</span><span class="p">,</span> <span class="n">receive_stream</span><span class="p">)</span>
+</span><span data-line="93">        <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_worker</span><span class="p">,</span> <span class="n">receive_stream</span><span class="p">)</span>
 </span><span data-line="94">
 </span><span data-line="95">        <span class="k">return</span> <span class="bp">self</span>
 </span><span data-line="96">

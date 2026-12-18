@@ -633,7 +633,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="123"><span class="sd">        &quot;&quot;&quot;</span>
 </span><span data-line="124">
 </span><span data-line="125">        <span class="k">async</span> <span class="k">with</span> <span class="n">create_task_group</span><span class="p">()</span> <span class="k">as</span> <span class="n">task_group</span><span class="p">:</span>
-</span><span data-line="126">            <span class="n">_</span> <span class="o">=</span> <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="p">,</span> <span class="n">send</span><span class="p">))</span>
+</span><span data-line="126">            <span class="n">task_group</span><span class="o">.</span><span class="n">start_soon</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="p">,</span> <span class="n">send</span><span class="p">))</span>
 </span><span data-line="127">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listen_for_disconnect</span><span class="p">(</span><span class="n">cancel_scope</span><span class="o">=</span><span class="n">task_group</span><span class="o">.</span><span class="n">cancel_scope</span><span class="p">,</span> <span class="n">receive</span><span class="o">=</span><span class="n">receive</span><span class="p">)</span></div>
 </div>
 
