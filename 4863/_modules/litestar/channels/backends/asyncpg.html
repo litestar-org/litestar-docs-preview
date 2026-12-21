@@ -63,7 +63,10 @@
             <span>About</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev/about/organization">
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev">
+                <span>Official Website</span>
+                <small>The Litestar project website</small>
+              </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
               </a></li><li><a href="https://litestar.dev/about/litestar-releases">
@@ -96,9 +99,6 @@
               </a></li><li><a href="https://github.com/orgs/litestar-org/discussions">
                 <span>GitHub Discussions</span>
                 <small>GitHub Discussions</small>
-              </a></li><li><a href="https://stackoverflow.com/questions/tagged/litestar">
-                <span>Stack Overflow</span>
-                <small>We monitor the <code><b>litestar</b></code> tag on Stack Overflow</small>
               </a></li></ul>
       </li><li class="link">
           <a href="https://github.com/sponsors/Litestar-Org">
@@ -113,7 +113,7 @@
       <span class="hidden md:inline">3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
-    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
+    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
   </div><div class="sy-head-socials">
 <a href="https://twitter.com/LitestarAPI" aria-label="X (Twitter)">
   <iconify-icon icon="prime:twitter"></iconify-icon>
@@ -263,7 +263,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/cli.html">cli</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/config.html">config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/connection.html">connection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../reference/contrib/index.html">contrib</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/controller.html">controller</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/concurrency.html">concurrency</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/data_extractors.html">data_extractors</a></li>
@@ -291,7 +290,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/allowed_hosts.html">allowed_hosts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/authentication.html">authentication</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/compression.html">compression</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/csrf.html">csrf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/logging.html">logging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/rate_limit.html">rate_limit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/middleware/session/index.html">session</a><ul>
@@ -309,7 +307,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/openapi/spec.html">spec</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../reference/pagination.html">pagination</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/params.html">params</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/plugins/index.html">plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/plugins/attrs.html">attrs</a></li>
@@ -344,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -506,13 +504,13 @@ data-aria-dark="Switch to auto color mode">
 <span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncExitStack</span>
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">overload</span>
-</span><span data-line="7">
-</span><span data-line="8"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncpg</span>
-</span><span data-line="9">
-</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChannelsBackend</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">overload</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncpg</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChannelsBackend</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.channels.backends._postgres</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_channel_names</span>
 </span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImproperlyConfiguredException</span>
 </span><span data-line="12">
 </span><span data-line="13"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -546,82 +544,92 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="37">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="s2">&quot;Need to specify dsn or make_connection&quot;</span><span class="p">)</span>
 </span><span data-line="38">
 </span><span data-line="39">        <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="40">        <span class="bp">self</span><span class="o">.</span><span class="n">_exit_stack</span> <span class="o">=</span> <span class="n">AsyncExitStack</span><span class="p">()</span>
-</span><span data-line="41">        <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span> <span class="o">=</span> <span class="n">make_connection</span> <span class="ow">or</span> <span class="n">partial</span><span class="p">(</span><span class="n">asyncpg</span><span class="o">.</span><span class="n">connect</span><span class="p">,</span> <span class="n">dsn</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span>
-</span><span data-line="42">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span data-line="40">        <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span> <span class="o">=</span> <span class="n">make_connection</span> <span class="ow">or</span> <span class="n">partial</span><span class="p">(</span><span class="n">asyncpg</span><span class="o">.</span><span class="n">connect</span><span class="p">,</span> <span class="n">dsn</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span>
+</span><span data-line="41">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="42">        <span class="bp">self</span><span class="o">.</span><span class="n">_listener_lock</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span></div>
 
 </span><span data-line="43">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.on_startup">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.on_startup">[docs]</a>
 </span><span data-line="44">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_startup</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="45">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
-</span><span data-line="46">        <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">()</span></div>
+</span><span data-line="45">        <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_lock</span><span class="p">:</span>
+</span><span data-line="46">            <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+</span><span data-line="47">            <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">()</span></div>
 
-</span><span data-line="47">
+</span><span data-line="48">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.on_shutdown">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.on_shutdown">[docs]</a>
-</span><span data-line="48">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="49">        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-</span><span data-line="50">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span data-line="49">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="50">        <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_lock</span><span class="p">:</span>
+</span><span data-line="51">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</span><span data-line="52">            <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span data-line="53">            <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="kc">None</span></div>
 
-</span><span data-line="51">
+</span><span data-line="54">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.publish">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.publish">[docs]</a>
-</span><span data-line="52">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="53">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="54">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Backend not yet initialized. Did you forget to call on_startup?&quot;</span><span class="p">)</span>
-</span><span data-line="55">
-</span><span data-line="56">        <span class="n">dec_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
-</span><span data-line="57">
-</span><span data-line="58">        <span class="n">conn</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">()</span>
-</span><span data-line="59">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="60">            <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">:</span>
-</span><span data-line="61">                <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT pg_notify($1, $2);&quot;</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">dec_data</span><span class="p">)</span>
-</span><span data-line="62">        <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="63">            <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
-
-</span><span data-line="64">
-<div class="viewcode-block" id="AsyncPgChannelsBackend.subscribe">
-<a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.subscribe">[docs]</a>
-</span><span data-line="65">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="66">        <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span>
-</span><span data-line="67">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">add_listener</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
-</span><span data-line="68">            <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span></div>
+</span><span data-line="55">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="56">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="57">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Backend not yet initialized. Did you forget to call on_startup?&quot;</span><span class="p">)</span>
+</span><span data-line="58">
+</span><span data-line="59">        <span class="n">dec_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+</span><span data-line="60">        <span class="n">channels</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span data-line="61">        <span class="n">validate_channel_names</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span data-line="62">
+</span><span data-line="63">        <span class="n">conn</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">()</span>
+</span><span data-line="64">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="65">            <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">:</span>
+</span><span data-line="66">                <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT pg_notify($1, $2);&quot;</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">dec_data</span><span class="p">)</span>
+</span><span data-line="67">        <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="68">            <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
 </span><span data-line="69">
+<div class="viewcode-block" id="AsyncPgChannelsBackend.subscribe">
+<a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.subscribe">[docs]</a>
+</span><span data-line="70">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="71">        <span class="n">requested_channels</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span data-line="72">        <span class="n">validate_channel_names</span><span class="p">(</span><span class="n">requested_channels</span><span class="p">)</span>
+</span><span data-line="73">        <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_lock</span><span class="p">:</span>
+</span><span data-line="74">            <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">requested_channels</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span>
+</span><span data-line="75">                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">add_listener</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
+</span><span data-line="76">                <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span></div>
+
+</span><span data-line="77">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.unsubscribe">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.unsubscribe">[docs]</a>
-</span><span data-line="70">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">unsubscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="71">        <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">:</span>
-</span><span data-line="72">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">remove_listener</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
-</span><span data-line="73">        <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span></div>
+</span><span data-line="78">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">unsubscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="79">        <span class="n">requested_channels</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span data-line="80">        <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_lock</span><span class="p">:</span>
+</span><span data-line="81">            <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">requested_channels</span> <span class="o">&amp;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span>
+</span><span data-line="82">                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener_conn</span><span class="o">.</span><span class="n">remove_listener</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listener</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
+</span><span data-line="83">                <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span></div>
 
-</span><span data-line="74">
+</span><span data-line="84">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.stream_events">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.stream_events">[docs]</a>
-</span><span data-line="75">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">],</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="76">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="77">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Backend not yet initialized. Did you forget to call on_startup?&quot;</span><span class="p">)</span>
-</span><span data-line="78">
-</span><span data-line="79">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="80">            <span class="n">channel</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
-</span><span data-line="81">            <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
-</span><span data-line="82">            <span class="c1"># an UNLISTEN may be in transit while we&#39;re getting here, so we double-check</span>
-</span><span data-line="83">            <span class="c1"># that we are actually supposed to deliver this message</span>
-</span><span data-line="84">            <span class="k">if</span> <span class="n">channel</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span>
-</span><span data-line="85">                <span class="k">yield</span> <span class="n">channel</span><span class="p">,</span> <span class="n">message</span></div>
+</span><span data-line="85">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">],</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="86">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="87">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Backend not yet initialized. Did you forget to call on_startup?&quot;</span><span class="p">)</span>
+</span><span data-line="88">
+</span><span data-line="89">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="90">            <span class="n">channel</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+</span><span data-line="91">            <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+</span><span data-line="92">            <span class="c1"># an UNLISTEN may be in transit while we&#39;re getting here, so we double-check</span>
+</span><span data-line="93">            <span class="c1"># that we are actually supposed to deliver this message</span>
+</span><span data-line="94">            <span class="k">if</span> <span class="n">channel</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subscribed_channels</span><span class="p">:</span>
+</span><span data-line="95">                <span class="k">yield</span> <span class="n">channel</span><span class="p">,</span> <span class="n">message</span></div>
 
-</span><span data-line="86">
+</span><span data-line="96">
 <div class="viewcode-block" id="AsyncPgChannelsBackend.get_history">
 <a class="viewcode-back" href="../../../../reference/channels/backends/asyncpg.html#litestar.channels.backends.asyncpg.AsyncPgChannelsBackend.get_history">[docs]</a>
-</span><span data-line="87">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">bytes</span><span class="p">]:</span>
-</span><span data-line="88">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">()</span></div>
+</span><span data-line="97">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">bytes</span><span class="p">]:</span>
+</span><span data-line="98">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">()</span></div>
 
-</span><span data-line="89">
-</span><span data-line="90">    <span class="k">def</span><span class="w"> </span><span class="nf">_listener</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">Connection</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="91">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="92">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Invalid data received&quot;</span><span class="p">)</span>
-</span><span data-line="93">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">((</span><span class="n">channel</span><span class="p">,</span> <span class="n">payload</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)))</span>  <span class="c1"># type: ignore[union-attr]</span></div>
+</span><span data-line="99">
+</span><span data-line="100">    <span class="k">def</span><span class="w"> </span><span class="nf">_listener</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">Connection</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="101">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="102">            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Invalid data received&quot;</span><span class="p">)</span>
+</span><span data-line="103">        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">((</span><span class="n">channel</span><span class="p">,</span> <span class="n">payload</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)))</span>  <span class="c1"># type: ignore[union-attr]</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
