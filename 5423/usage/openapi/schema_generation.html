@@ -749,7 +749,10 @@ that a route handler, its guards and the dependencies these use raise are added 
 <p>The operation documents the status codes <code class="docutils literal notranslate"><span class="pre">401</span></code> and <code class="docutils literal notranslate"><span class="pre">409</span></code>.</p>
 <p>The exceptions are read from the <code class="docutils literal notranslate"><span class="pre">raise</span></code> statements in the source code, when the schema is generated. Exceptions are
 not detected if they are raised by a function that one of these callables calls, by middleware or by a lifecycle hook,
-or if their class or <code class="docutils literal notranslate"><span class="pre">status_code</span></code> is only known at runtime. List these in <code class="docutils literal notranslate"><span class="pre">raises</span></code>.</p>
+or if their class or <code class="docutils literal notranslate"><span class="pre">status_code</span></code> is only known at runtime. List these in <code class="docutils literal notranslate"><span class="pre">raises</span></code>, or in <code class="docutils literal notranslate"><span class="pre">responses</span></code> if the
+<code class="docutils literal notranslate"><span class="pre">__init__</span></code> of the exception sets the <code class="docutils literal notranslate"><span class="pre">status_code</span></code>.</p>
+<p>Every <code class="docutils literal notranslate"><span class="pre">raise</span></code> statement counts, also if the exception is caught in the same function. Exceptions cannot be excluded for
+a single route handler.</p>
 </section>
 <section id="accessing-the-openapi-schema-in-code">
 <h1>Accessing the OpenAPI schema in code<a class="headerlink" href="#accessing-the-openapi-schema-in-code" title="Link to this heading">¶</a></h1>
