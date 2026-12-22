@@ -1251,6 +1251,9 @@ handlers cannot be cancelled: they ignore a value set on another layer, and sett
 <p>A disconnect is only noticed once the request body has been read. A route handler that
 receives a request body, but never reads it, is not cancelled.</p>
 </div>
+<p>If the client disconnects while the request body is being read,
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ClientDisconnect" title="litestar.exceptions.ClientDisconnect"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ClientDisconnect</span></code></a> is raised, regardless of
+<code class="docutils literal notranslate"><span class="pre">cancel_on_disconnect</span></code>. No response is sent if the route handler does not catch it.</p>
 </section>
 </section>
 
