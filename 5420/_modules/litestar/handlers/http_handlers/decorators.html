@@ -633,10 +633,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="128"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="129"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="130"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="131"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="132"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="133"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="134"><span class="sd">            handler functions.</span>
+</span><span data-line="131"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="132"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="133"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="134"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="135"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="136"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="137"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -816,10 +816,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="308"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="309"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="310"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="311"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="312"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="313"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="314"><span class="sd">            handler functions.</span>
+</span><span data-line="311"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="312"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="313"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="314"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="315"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="316"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="317"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -1001,10 +1001,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="490"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="491"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="492"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="493"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="494"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="495"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="496"><span class="sd">            handler functions.</span>
+</span><span data-line="493"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="494"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="495"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="496"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="497"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="498"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="499"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -1183,10 +1183,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="669"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="670"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="671"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="672"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="673"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="674"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="675"><span class="sd">            handler functions.</span>
+</span><span data-line="672"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="673"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="674"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="675"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="676"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="677"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="678"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -1368,10 +1368,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="851"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="852"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="853"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="854"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="855"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="856"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="857"><span class="sd">            handler functions.</span>
+</span><span data-line="854"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="855"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="856"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="857"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="858"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="859"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="860"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -1553,10 +1553,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="1033"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="1034"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="1035"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="1036"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="1037"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="1038"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="1039"><span class="sd">            handler functions.</span>
+</span><span data-line="1036"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="1037"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="1038"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="1039"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="1040"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="1041"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="1042"><span class="sd">        dependencies: A sequence of :class:`Provider &lt;.di.Provider&gt;` instances, or a mapping of names or types to providers, :class:`Provide &lt;.di.Provide&gt;` instances or callables.</span>
@@ -1736,10 +1736,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="1213"><span class="sd">            of seconds (e.g. ``120``) to cache the response.</span>
 </span><span data-line="1214"><span class="sd">        cache_control: A ``cache-control`` header of type</span>
 </span><span data-line="1215"><span class="sd">            :class:`CacheControlHeader &lt;.datastructures.CacheControlHeader&gt;` that will be added to the response.</span>
-</span><span data-line="1216"><span class="sd">        cancel_on_disconnect: Cancel the handler function and its dependencies if the client disconnects while they</span>
-</span><span data-line="1217"><span class="sd">            are running. A disconnect is only noticed once the request body has been read. No response is sent in</span>
-</span><span data-line="1218"><span class="sd">            that case, and background tasks and ``after_response`` hooks do not run. Only supported for ``async``</span>
-</span><span data-line="1219"><span class="sd">            handler functions.</span>
+</span><span data-line="1216"><span class="sd">        cancel_on_disconnect: Cancel the handler function, its dependencies, guards and ``before_request`` /</span>
+</span><span data-line="1217"><span class="sd">            ``after_request`` hooks if the client disconnects while they are running. The request then ends with a</span>
+</span><span data-line="1218"><span class="sd">            :exc:`~litestar.exceptions.ClientDisconnect`. A disconnect is only noticed once the request body has</span>
+</span><span data-line="1219"><span class="sd">            been read. Only supported for ``async`` handler functions.</span>
 </span><span data-line="1220"><span class="sd">        cache_key_builder: A :class:`cache-key builder function &lt;.types.CacheKeyBuilder&gt;`. Allows for customization</span>
 </span><span data-line="1221"><span class="sd">            of the cache key if caching is configured on the application level.</span>
 </span><span data-line="1222"><span class="sd">        dto: :class:`AbstractDTO &lt;.dto.base_dto.AbstractDTO&gt;` to use for (de)serializing and</span>
