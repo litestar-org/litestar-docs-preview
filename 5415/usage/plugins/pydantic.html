@@ -653,6 +653,11 @@ generates for serialization. A model whose two schemas differ has an <code class
 handler, or with the <code class="docutils literal notranslate"><span class="pre">prefer_alias</span></code> option of the plugin, the schema of a response has the
 aliases of the fields. A model that is returned with and without it has two components,
 e.g. <code class="docutils literal notranslate"><span class="pre">User</span></code> and <code class="docutils literal notranslate"><span class="pre">User_2</span></code>.</p>
+<p>Other options that change a response, such as <code class="docutils literal notranslate"><span class="pre">exclude</span></code> or <code class="docutils literal notranslate"><span class="pre">exclude_none</span></code>, do not
+change its schema, as pydantic does not support passing those options when generating
+schemas through its public API. As a result, schemas for such routes may be inaccurate.
+To work around this, DTOs can be used, which fully support dynamic filtering with
+correct schema generation.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">create_examples=True</span></code>, the generated example of a model in a request has the names
 that the model validates by and no computed fields, and the one in a response is the model
 as the route handler serializes it. A request has no example if the model does not accept

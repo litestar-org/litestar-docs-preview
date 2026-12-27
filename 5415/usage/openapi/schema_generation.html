@@ -855,8 +855,9 @@ schema.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">bytes</span></code> is a string with <code class="docutils literal notranslate"><span class="pre">contentEncoding:</span> <span class="pre">base64</span></code>.</p></li>
 </ul>
 <p>In a class that Litestar documents because of a default that msgspec cannot encode, the
-defaults are encoded with the application’s <code class="docutils literal notranslate"><span class="pre">type_encoders</span></code>. A default that needs an
-encoder of a router or a handler is left out.</p>
+defaults are encoded with the <code class="docutils literal notranslate"><span class="pre">type_encoders</span></code> of the route handler. A default that
+they cannot encode is left out. A class that route handlers with different
+<code class="docutils literal notranslate"><span class="pre">type_encoders</span></code> share has the defaults of the handler that generated the component.</p>
 <p>A schema plugin you register is used for the classes that msgspec does not describe itself,
 not for the types it does describe, such as a <code class="docutils literal notranslate"><span class="pre">datetime</span></code> or <code class="docutils literal notranslate"><span class="pre">UUID</span></code> field.</p>
 </section>
