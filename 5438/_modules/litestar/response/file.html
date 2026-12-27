@@ -619,35 +619,35 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="109"><span class="sd">            media_type: The media type of the file.</span>
 </span><span data-line="110"><span class="sd">            status_code: The response status code.</span>
 </span><span data-line="111"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="112">        <span class="n">headers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{})</span>
+</span><span data-line="112">        <span class="n">content_encoding</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span data-line="113">        <span class="k">if</span> <span class="ow">not</span> <span class="n">media_type</span><span class="p">:</span>
 </span><span data-line="114">            <span class="n">mimetype</span><span class="p">,</span> <span class="n">content_encoding</span> <span class="o">=</span> <span class="n">guess_type</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="k">if</span> <span class="n">filename</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 </span><span data-line="115">            <span class="n">media_type</span> <span class="o">=</span> <span class="n">mimetype</span> <span class="ow">or</span> <span class="s2">&quot;application/octet-stream&quot;</span>
-</span><span data-line="116">            <span class="k">if</span> <span class="n">content_encoding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="117">                <span class="n">headers</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;content-encoding&quot;</span><span class="p">:</span> <span class="n">content_encoding</span><span class="p">})</span>
+</span><span data-line="116">
+</span><span data-line="117">        <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span> <span class="o">=</span> <span class="n">file_system</span>
 </span><span data-line="118">
-</span><span data-line="119">        <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span> <span class="o">=</span> <span class="n">file_system</span>
-</span><span data-line="120">
-</span><span data-line="121">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="122">            <span class="n">iterator</span><span class="o">=</span><span class="nb">iter</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">),</span>
-</span><span data-line="123">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="124">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="125">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="126">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-</span><span data-line="127">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="128">            <span class="n">content_length</span><span class="o">=</span><span class="n">content_length</span><span class="p">,</span>
-</span><span data-line="129">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="130">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
-</span><span data-line="131">        <span class="p">)</span>
-</span><span data-line="132">
-</span><span data-line="133">        <span class="n">quoted_filename</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-</span><span data-line="134">        <span class="n">is_utf8</span> <span class="o">=</span> <span class="n">quoted_filename</span> <span class="o">==</span> <span class="n">filename</span>
-</span><span data-line="135">        <span class="k">if</span> <span class="n">is_utf8</span><span class="p">:</span>
-</span><span data-line="136">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s1">; filename=&quot;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
-</span><span data-line="137">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="138">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s2">; filename*=utf-8&#39;&#39;</span><span class="si">{</span><span class="n">quoted_filename</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="139">
-</span><span data-line="140">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-disposition&quot;</span><span class="p">,</span> <span class="n">content_disposition</span><span class="p">)</span>
+</span><span data-line="119">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="120">            <span class="n">iterator</span><span class="o">=</span><span class="nb">iter</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">),</span>
+</span><span data-line="121">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="122">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="123">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="124">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
+</span><span data-line="125">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="126">            <span class="n">content_length</span><span class="o">=</span><span class="n">content_length</span><span class="p">,</span>
+</span><span data-line="127">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="128">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
+</span><span data-line="129">        <span class="p">)</span>
+</span><span data-line="130">
+</span><span data-line="131">        <span class="n">quoted_filename</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+</span><span data-line="132">        <span class="n">is_utf8</span> <span class="o">=</span> <span class="n">quoted_filename</span> <span class="o">==</span> <span class="n">filename</span>
+</span><span data-line="133">        <span class="k">if</span> <span class="n">is_utf8</span><span class="p">:</span>
+</span><span data-line="134">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s1">; filename=&quot;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+</span><span data-line="135">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="136">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s2">; filename*=utf-8&#39;&#39;</span><span class="si">{</span><span class="n">quoted_filename</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="137">
+</span><span data-line="138">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-disposition&quot;</span><span class="p">,</span> <span class="n">content_disposition</span><span class="p">)</span>
+</span><span data-line="139">        <span class="k">if</span> <span class="n">content_encoding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="140">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;content-encoding&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">content_encoding</span>
 </span><span data-line="141">
 </span><span data-line="142">        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="n">chunk_size</span>
 </span><span data-line="143">        <span class="bp">self</span><span class="o">.</span><span class="n">etag</span> <span class="o">=</span> <span class="n">etag</span>
