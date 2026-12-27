@@ -688,140 +688,143 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="168">        <span class="p">)</span></div>
 
 </span><span data-line="169">
-<div class="viewcode-block" id="PydanticPlugin.encode_schema_value_for_mode">
-<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.encode_schema_value_for_mode">[docs]</a>
-</span><span data-line="170">    <span class="k">def</span><span class="w"> </span><span class="nf">encode_schema_value_for_mode</span><span class="p">(</span>
-</span><span data-line="171">        <span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span>
-</span><span data-line="172">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="173">        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;decode&quot;</span><span class="p">:</span>
-</span><span data-line="174">            <span class="n">by_alias</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;validate_by_alias&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-</span><span data-line="175">            <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">by_alias</span><span class="o">=</span><span class="n">by_alias</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="n">round_trip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="176">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span></div>
+<div class="viewcode-block" id="PydanticPlugin.encode_schema_value">
+<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.encode_schema_value">[docs]</a>
+</span><span data-line="170">    <span class="k">def</span><span class="w"> </span><span class="nf">encode_schema_value</span><span class="p">(</span>
+</span><span data-line="171">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="172">        <span class="n">value</span><span class="p">:</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">,</span>
+</span><span data-line="173">        <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span>
+</span><span data-line="174">        <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="175">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="176">        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;decode&quot;</span><span class="p">:</span>
+</span><span data-line="177">            <span class="n">by_alias</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;validate_by_alias&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+</span><span data-line="178">            <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">by_alias</span><span class="o">=</span><span class="n">by_alias</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="n">round_trip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="179">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span></div>
 
-</span><span data-line="177">
-<div class="viewcode-block" id="PydanticPlugin.get_json_schema_for_mode">
-<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.get_json_schema_for_mode">[docs]</a>
-</span><span data-line="178">    <span class="k">def</span><span class="w"> </span><span class="nf">get_json_schema_for_mode</span><span class="p">(</span>
-</span><span data-line="179">        <span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span>
-</span><span data-line="180">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="181">        <span class="c1"># _json_schema is cached, and its return value might be modified, so we copy it</span>
-</span><span data-line="182">        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">is_pydantic_model_class</span><span class="p">(</span><span class="n">type_</span><span class="p">)</span> <span class="k">else</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">_json_schema</span><span class="p">(</span><span class="n">type_</span><span class="p">,</span> <span class="n">_JSON_SCHEMA_MODES</span><span class="p">[</span><span class="n">mode</span><span class="p">]))</span></div>
+</span><span data-line="180">
+<div class="viewcode-block" id="PydanticPlugin.get_json_schema">
+<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.get_json_schema">[docs]</a>
+</span><span data-line="181">    <span class="k">def</span><span class="w"> </span><span class="nf">get_json_schema</span><span class="p">(</span>
+</span><span data-line="182">        <span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span data-line="183">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="184">        <span class="c1"># _json_schema is cached, and its return value might be modified, so we copy it</span>
+</span><span data-line="185">        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">is_pydantic_model_class</span><span class="p">(</span><span class="n">type_</span><span class="p">)</span> <span class="k">else</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">_json_schema</span><span class="p">(</span><span class="n">type_</span><span class="p">,</span> <span class="n">_JSON_SCHEMA_MODES</span><span class="p">[</span><span class="n">mode</span><span class="p">]))</span></div>
 
-</span><span data-line="183">
-<div class="viewcode-block" id="PydanticPlugin.get_json_schemas_for_mode">
-<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.get_json_schemas_for_mode">[docs]</a>
-</span><span data-line="184">    <span class="k">def</span><span class="w"> </span><span class="nf">get_json_schemas_for_mode</span><span class="p">(</span>
-</span><span data-line="185">        <span class="bp">self</span><span class="p">,</span> <span class="n">types</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span>
-</span><span data-line="186">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
-</span><span data-line="187">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins._json_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate</span>
-</span><span data-line="188">
-</span><span data-line="189">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_supported_pydantic_version</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">VERSION</span><span class="p">):</span>
-</span><span data-line="190">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span>
-</span><span data-line="191">                <span class="s2">&quot;Documenting pydantic models requires pydantic 2.11 or later, but pydantic &quot;</span>
-</span><span data-line="192">                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">pydantic</span><span class="o">.</span><span class="n">VERSION</span><span class="si">}</span><span class="s2"> is installed&quot;</span>
-</span><span data-line="193">            <span class="p">)</span>
-</span><span data-line="194">        <span class="k">return</span> <span class="n">generate</span><span class="p">(</span><span class="n">types</span><span class="p">,</span> <span class="n">_JSON_SCHEMA_MODES</span><span class="p">[</span><span class="n">mode</span><span class="p">],</span> <span class="n">by_alias</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">by_alias</span><span class="p">))</span></div>
-
-</span><span data-line="195">
-<div class="viewcode-block" id="PydanticPlugin.has_typed_init">
-<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.has_typed_init">[docs]</a>
-</span><span data-line="196">    <span class="k">def</span><span class="w"> </span><span class="nf">has_typed_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="197">        <span class="k">return</span> <span class="n">is_pydantic_model_class</span><span class="p">(</span><span class="n">type_</span><span class="p">)</span></div>
+</span><span data-line="186">
+<div class="viewcode-block" id="PydanticPlugin.get_json_schemas">
+<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.get_json_schemas">[docs]</a>
+</span><span data-line="187">    <span class="k">def</span><span class="w"> </span><span class="nf">get_json_schemas</span><span class="p">(</span>
+</span><span data-line="188">        <span class="bp">self</span><span class="p">,</span> <span class="n">types</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">PydanticConfig</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span data-line="189">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
+</span><span data-line="190">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins._json_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate</span>
+</span><span data-line="191">
+</span><span data-line="192">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_supported_pydantic_version</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">VERSION</span><span class="p">):</span>
+</span><span data-line="193">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span>
+</span><span data-line="194">                <span class="s2">&quot;Documenting pydantic models requires pydantic 2.11 or later, but pydantic &quot;</span>
+</span><span data-line="195">                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">pydantic</span><span class="o">.</span><span class="n">VERSION</span><span class="si">}</span><span class="s2"> is installed&quot;</span>
+</span><span data-line="196">            <span class="p">)</span>
+</span><span data-line="197">        <span class="k">return</span> <span class="n">generate</span><span class="p">(</span><span class="n">types</span><span class="p">,</span> <span class="n">_JSON_SCHEMA_MODES</span><span class="p">[</span><span class="n">mode</span><span class="p">],</span> <span class="n">by_alias</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">by_alias</span><span class="p">))</span></div>
 
 </span><span data-line="198">
+<div class="viewcode-block" id="PydanticPlugin.has_typed_init">
+<a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.has_typed_init">[docs]</a>
+</span><span data-line="199">    <span class="k">def</span><span class="w"> </span><span class="nf">has_typed_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="200">        <span class="k">return</span> <span class="n">is_pydantic_model_class</span><span class="p">(</span><span class="n">type_</span><span class="p">)</span></div>
+
+</span><span data-line="201">
 <div class="viewcode-block" id="PydanticPlugin.get_typed_init">
 <a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticPlugin.get_typed_init">[docs]</a>
-</span><span data-line="199">    <span class="k">def</span><span class="w"> </span><span class="nf">get_typed_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Signature</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="200">        <span class="n">model_fields</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">type_</span><span class="o">.</span><span class="n">model_fields</span><span class="p">)</span>
-</span><span data-line="201">        <span class="n">type_hints</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="202">            <span class="n">field_name</span><span class="p">:</span> <span class="n">_maybe_wrap_in_named_dependency</span><span class="p">(</span><span class="n">_resolve_field_annotation</span><span class="p">(</span><span class="n">field_info</span><span class="p">))</span>
-</span><span data-line="203">            <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">field_info</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span data-line="204">        <span class="p">}</span>
-</span><span data-line="205">        <span class="n">parameters</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="206">            <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span>
-</span><span data-line="207">                <span class="n">name</span><span class="o">=</span><span class="n">field_name</span><span class="p">,</span>
-</span><span data-line="208">                <span class="n">kind</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">KEYWORD_ONLY</span><span class="p">,</span>
-</span><span data-line="209">                <span class="n">annotation</span><span class="o">=</span><span class="n">type_hints</span><span class="p">[</span><span class="n">field_name</span><span class="p">],</span>
-</span><span data-line="210">                <span class="n">default</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">empty</span> <span class="k">if</span> <span class="n">field_info</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="n">PydanticUndefined</span> <span class="k">else</span> <span class="n">field_info</span><span class="o">.</span><span class="n">default</span><span class="p">,</span>
-</span><span data-line="211">            <span class="p">)</span>
-</span><span data-line="212">            <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">field_info</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span data-line="213">        <span class="p">]</span>
-</span><span data-line="214">        <span class="k">return</span> <span class="n">Signature</span><span class="p">(</span><span class="n">parameters</span><span class="p">),</span> <span class="n">type_hints</span></div>
+</span><span data-line="202">    <span class="k">def</span><span class="w"> </span><span class="nf">get_typed_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">type_</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Signature</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="203">        <span class="n">model_fields</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">type_</span><span class="o">.</span><span class="n">model_fields</span><span class="p">)</span>
+</span><span data-line="204">        <span class="n">type_hints</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="205">            <span class="n">field_name</span><span class="p">:</span> <span class="n">_maybe_wrap_in_named_dependency</span><span class="p">(</span><span class="n">_resolve_field_annotation</span><span class="p">(</span><span class="n">field_info</span><span class="p">))</span>
+</span><span data-line="206">            <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">field_info</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span data-line="207">        <span class="p">}</span>
+</span><span data-line="208">        <span class="n">parameters</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="209">            <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span>
+</span><span data-line="210">                <span class="n">name</span><span class="o">=</span><span class="n">field_name</span><span class="p">,</span>
+</span><span data-line="211">                <span class="n">kind</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">KEYWORD_ONLY</span><span class="p">,</span>
+</span><span data-line="212">                <span class="n">annotation</span><span class="o">=</span><span class="n">type_hints</span><span class="p">[</span><span class="n">field_name</span><span class="p">],</span>
+</span><span data-line="213">                <span class="n">default</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">empty</span> <span class="k">if</span> <span class="n">field_info</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="n">PydanticUndefined</span> <span class="k">else</span> <span class="n">field_info</span><span class="o">.</span><span class="n">default</span><span class="p">,</span>
+</span><span data-line="214">            <span class="p">)</span>
+</span><span data-line="215">            <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">field_info</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span data-line="216">        <span class="p">]</span>
+</span><span data-line="217">        <span class="k">return</span> <span class="n">Signature</span><span class="p">(</span><span class="n">parameters</span><span class="p">),</span> <span class="n">type_hints</span></div>
 </div>
 
-</span><span data-line="215">
-</span><span data-line="216">
+</span><span data-line="218">
+</span><span data-line="219">
 <div class="viewcode-block" id="PydanticConfig">
 <a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticConfig">[docs]</a>
-</span><span data-line="217"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="218"><span class="k">class</span><span class="w"> </span><span class="nc">PydanticConfig</span><span class="p">(</span><span class="n">PluginConfig</span><span class="p">):</span>
-</span><span data-line="219"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The options of :class:`PydanticPlugin` for a layer.</span>
-</span><span data-line="220">
-</span><span data-line="221"><span class="sd">    .. versionadded:: 3.0</span>
-</span><span data-line="222"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="220"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="221"><span class="k">class</span><span class="w"> </span><span class="nc">PydanticConfig</span><span class="p">(</span><span class="n">PluginConfig</span><span class="p">):</span>
+</span><span data-line="222"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The options of :class:`PydanticPlugin` for a layer.</span>
 </span><span data-line="223">
-</span><span data-line="224">    <span class="n">plugin_class</span> <span class="o">=</span> <span class="n">PydanticPlugin</span>
-</span><span data-line="225">
-</span><span data-line="226">    <span class="n">by_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="227"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use the ``by_alias=True`` flag when dumping models, and their aliases in the schemas of responses&quot;&quot;&quot;</span>
-</span><span data-line="228">    <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="229"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization&quot;&quot;&quot;</span>
-</span><span data-line="230">    <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="231"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are set to their default value&quot;&quot;&quot;</span>
-</span><span data-line="232">    <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="233"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are set to ``None``&quot;&quot;&quot;</span>
-</span><span data-line="234">    <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="235"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are not set&quot;&quot;&quot;</span>
-</span><span data-line="236">    <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="237"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to include during serialization&quot;&quot;&quot;</span>
-</span><span data-line="238">    <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="239"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use ``round_trip=True`` when calling ``.model_dump``&quot;&quot;&quot;</span>
-</span><span data-line="240">    <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="241"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use ``strict=True`` when calling ``.model_validate``&quot;&quot;&quot;</span>
-</span><span data-line="242">
+</span><span data-line="224"><span class="sd">    .. versionadded:: 3.0</span>
+</span><span data-line="225"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="226">
+</span><span data-line="227">    <span class="n">plugin_class</span> <span class="o">=</span> <span class="n">PydanticPlugin</span>
+</span><span data-line="228">
+</span><span data-line="229">    <span class="n">by_alias</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="230"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use the ``by_alias=True`` flag when dumping models, and their aliases in the schemas of responses&quot;&quot;&quot;</span>
+</span><span data-line="231">    <span class="n">exclude</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="232"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization&quot;&quot;&quot;</span>
+</span><span data-line="233">    <span class="n">exclude_defaults</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="234"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are set to their default value&quot;&quot;&quot;</span>
+</span><span data-line="235">    <span class="n">exclude_none</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="236"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are set to ``None``&quot;&quot;&quot;</span>
+</span><span data-line="237">    <span class="n">exclude_unset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="238"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to exclude during serialization when they are not set&quot;&quot;&quot;</span>
+</span><span data-line="239">    <span class="n">include</span><span class="p">:</span> <span class="n">PydanticV2FieldsListType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="240"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fields to include during serialization&quot;&quot;&quot;</span>
+</span><span data-line="241">    <span class="n">round_trip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="242"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use ``round_trip=True`` when calling ``.model_dump``&quot;&quot;&quot;</span>
+</span><span data-line="243">    <span class="n">validate_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="244"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Use ``strict=True`` when calling ``.model_validate``&quot;&quot;&quot;</span>
+</span><span data-line="245">
 <div class="viewcode-block" id="PydanticConfig.alters_schema">
 <a class="viewcode-back" href="../../../reference/plugins/pydantic.html#litestar.plugins.pydantic.PydanticConfig.alters_schema">[docs]</a>
-</span><span data-line="243">    <span class="k">def</span><span class="w"> </span><span class="nf">alters_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="244">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">by_alias</span> <span class="ow">and</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;encode&quot;</span></div>
+</span><span data-line="246">    <span class="k">def</span><span class="w"> </span><span class="nf">alters_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">SerializationMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="247">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">by_alias</span> <span class="ow">and</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;encode&quot;</span></div>
 </div>
 
-</span><span data-line="245">
-</span><span data-line="246">
-</span><span data-line="247"><span class="nd">@cache</span>
-</span><span data-line="248"><span class="k">def</span><span class="w"> </span><span class="nf">_is_supported_pydantic_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="249">    <span class="n">major</span><span class="p">,</span> <span class="n">minor</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
-</span><span data-line="250">    <span class="k">return</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">major</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">minor</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="n">_MINIMUM_PYDANTIC_VERSION</span>
-</span><span data-line="251">
-</span><span data-line="252">
-</span><span data-line="253"><span class="nd">@cache</span>
-</span><span data-line="254"><span class="k">def</span><span class="w"> </span><span class="nf">_json_schema</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">JsonSchemaMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="255">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="256">        <span class="k">return</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span><span class="o">.</span><span class="n">json_schema</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">)</span>
-</span><span data-line="257">    <span class="k">except</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">PydanticUserError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="258">        <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cannot document </span><span class="si">{</span><span class="n">annotation</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-</span><span data-line="259">
-</span><span data-line="260">
-</span><span data-line="261"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_field_annotation</span><span class="p">(</span><span class="n">field_info</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="262">    <span class="c1"># model_fields[name] is FieldInfo with `.annotation` (base type) and `.metadata` list</span>
-</span><span data-line="263">    <span class="n">annotation</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">field_info</span><span class="p">,</span> <span class="s2">&quot;annotation&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="264">    <span class="n">metadata</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">field_info</span><span class="p">,</span> <span class="s2">&quot;metadata&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="265">    <span class="k">if</span> <span class="n">annotation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="266">        <span class="k">return</span> <span class="n">Any</span>
-</span><span data-line="267">    <span class="k">if</span> <span class="n">metadata</span><span class="p">:</span>
-</span><span data-line="268">        <span class="k">return</span> <span class="n">Annotated</span><span class="p">[(</span><span class="n">annotation</span><span class="p">,</span> <span class="o">*</span><span class="n">metadata</span><span class="p">)]</span>
-</span><span data-line="269">    <span class="k">return</span> <span class="n">annotation</span>
-</span><span data-line="270">
-</span><span data-line="271">
-</span><span data-line="272"><span class="k">def</span><span class="w"> </span><span class="nf">_maybe_wrap_in_named_dependency</span><span class="p">(</span><span class="n">ann</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="273">    <span class="k">if</span> <span class="ow">not</span> <span class="n">FieldDefinition</span><span class="o">.</span><span class="n">from_annotation</span><span class="p">(</span><span class="n">ann</span><span class="p">)</span><span class="o">.</span><span class="n">is_marker_field</span><span class="p">:</span>
-</span><span data-line="274">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;Any&quot;</span><span class="p">,</span> <span class="n">NamedDependency</span><span class="p">)[</span><span class="n">ann</span><span class="p">]</span>
-</span><span data-line="275">    <span class="k">return</span> <span class="n">ann</span>
-</span><span data-line="276">
-</span><span data-line="277">
-</span><span data-line="278"><span class="c1"># the deprecated plugins are subclasses of the plugin</span>
-</span><span data-line="279"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.di</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticDIPlugin</span>  <span class="c1"># noqa: E402</span>
-</span><span data-line="280"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.init</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticInitPlugin</span>  <span class="c1"># noqa: E402</span>
-</span><span data-line="281"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticSchemaPlugin</span>  <span class="c1"># noqa: E402</span>
+</span><span data-line="248">
+</span><span data-line="249">
+</span><span data-line="250"><span class="nd">@cache</span>
+</span><span data-line="251"><span class="k">def</span><span class="w"> </span><span class="nf">_is_supported_pydantic_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="252">    <span class="n">major</span><span class="p">,</span> <span class="n">minor</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+</span><span data-line="253">    <span class="k">return</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">major</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">minor</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="n">_MINIMUM_PYDANTIC_VERSION</span>
+</span><span data-line="254">
+</span><span data-line="255">
+</span><span data-line="256"><span class="nd">@cache</span>
+</span><span data-line="257"><span class="k">def</span><span class="w"> </span><span class="nf">_json_schema</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">JsonSchemaMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="258">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="259">        <span class="k">return</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">TypeAdapter</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span><span class="o">.</span><span class="n">json_schema</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">)</span>
+</span><span data-line="260">    <span class="k">except</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">PydanticUserError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="261">        <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cannot document </span><span class="si">{</span><span class="n">annotation</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="262">
+</span><span data-line="263">
+</span><span data-line="264"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_field_annotation</span><span class="p">(</span><span class="n">field_info</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="265">    <span class="c1"># model_fields[name] is FieldInfo with `.annotation` (base type) and `.metadata` list</span>
+</span><span data-line="266">    <span class="n">annotation</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">field_info</span><span class="p">,</span> <span class="s2">&quot;annotation&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="267">    <span class="n">metadata</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">field_info</span><span class="p">,</span> <span class="s2">&quot;metadata&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="268">    <span class="k">if</span> <span class="n">annotation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="269">        <span class="k">return</span> <span class="n">Any</span>
+</span><span data-line="270">    <span class="k">if</span> <span class="n">metadata</span><span class="p">:</span>
+</span><span data-line="271">        <span class="k">return</span> <span class="n">Annotated</span><span class="p">[(</span><span class="n">annotation</span><span class="p">,</span> <span class="o">*</span><span class="n">metadata</span><span class="p">)]</span>
+</span><span data-line="272">    <span class="k">return</span> <span class="n">annotation</span>
+</span><span data-line="273">
+</span><span data-line="274">
+</span><span data-line="275"><span class="k">def</span><span class="w"> </span><span class="nf">_maybe_wrap_in_named_dependency</span><span class="p">(</span><span class="n">ann</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="276">    <span class="k">if</span> <span class="ow">not</span> <span class="n">FieldDefinition</span><span class="o">.</span><span class="n">from_annotation</span><span class="p">(</span><span class="n">ann</span><span class="p">)</span><span class="o">.</span><span class="n">is_marker_field</span><span class="p">:</span>
+</span><span data-line="277">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;Any&quot;</span><span class="p">,</span> <span class="n">NamedDependency</span><span class="p">)[</span><span class="n">ann</span><span class="p">]</span>
+</span><span data-line="278">    <span class="k">return</span> <span class="n">ann</span>
+</span><span data-line="279">
+</span><span data-line="280">
+</span><span data-line="281"><span class="c1"># the deprecated plugins are subclasses of the plugin</span>
+</span><span data-line="282"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.di</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticDIPlugin</span>  <span class="c1"># noqa: E402</span>
+</span><span data-line="283"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.init</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticInitPlugin</span>  <span class="c1"># noqa: E402</span>
+</span><span data-line="284"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.pydantic.plugins.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticSchemaPlugin</span>  <span class="c1"># noqa: E402</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
