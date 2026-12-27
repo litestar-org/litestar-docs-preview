@@ -619,259 +619,260 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="109"><span class="sd">            media_type: The media type of the file.</span>
 </span><span data-line="110"><span class="sd">            status_code: The response status code.</span>
 </span><span data-line="111"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="112">        <span class="n">content_encoding</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="113">        <span class="k">if</span> <span class="ow">not</span> <span class="n">media_type</span><span class="p">:</span>
-</span><span data-line="114">            <span class="n">mimetype</span><span class="p">,</span> <span class="n">content_encoding</span> <span class="o">=</span> <span class="n">guess_type</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="k">if</span> <span class="n">filename</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="115">            <span class="n">media_type</span> <span class="o">=</span> <span class="n">mimetype</span> <span class="ow">or</span> <span class="s2">&quot;application/octet-stream&quot;</span>
-</span><span data-line="116">
-</span><span data-line="117">        <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span> <span class="o">=</span> <span class="n">file_system</span>
-</span><span data-line="118">
-</span><span data-line="119">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="120">            <span class="n">iterator</span><span class="o">=</span><span class="nb">iter</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">),</span>
-</span><span data-line="121">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="122">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="123">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="124">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-</span><span data-line="125">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="126">            <span class="n">content_length</span><span class="o">=</span><span class="n">content_length</span><span class="p">,</span>
-</span><span data-line="127">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="128">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
-</span><span data-line="129">        <span class="p">)</span>
-</span><span data-line="130">
-</span><span data-line="131">        <span class="n">quoted_filename</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-</span><span data-line="132">        <span class="n">is_utf8</span> <span class="o">=</span> <span class="n">quoted_filename</span> <span class="o">==</span> <span class="n">filename</span>
-</span><span data-line="133">        <span class="k">if</span> <span class="n">is_utf8</span><span class="p">:</span>
-</span><span data-line="134">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s1">; filename=&quot;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
-</span><span data-line="135">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="136">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s2">; filename*=utf-8&#39;&#39;</span><span class="si">{</span><span class="n">quoted_filename</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="137">
-</span><span data-line="138">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-disposition&quot;</span><span class="p">,</span> <span class="n">content_disposition</span><span class="p">)</span>
-</span><span data-line="139">        <span class="k">if</span> <span class="n">content_encoding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="140">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;content-encoding&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">content_encoding</span>
-</span><span data-line="141">
-</span><span data-line="142">        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="n">chunk_size</span>
-</span><span data-line="143">        <span class="bp">self</span><span class="o">.</span><span class="n">etag</span> <span class="o">=</span> <span class="n">etag</span>
-</span><span data-line="144">        <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span> <span class="o">=</span> <span class="n">file_path</span>
-</span><span data-line="145">        <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="o">=</span> <span class="n">file_info</span></div>
+</span><span data-line="112">        <span class="n">headers</span> <span class="o">=</span> <span class="n">headers</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="113">        <span class="n">content_encoding</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="114">        <span class="k">if</span> <span class="ow">not</span> <span class="n">media_type</span><span class="p">:</span>
+</span><span data-line="115">            <span class="n">mimetype</span><span class="p">,</span> <span class="n">content_encoding</span> <span class="o">=</span> <span class="n">guess_type</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="k">if</span> <span class="n">filename</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="116">            <span class="n">media_type</span> <span class="o">=</span> <span class="n">mimetype</span> <span class="ow">or</span> <span class="s2">&quot;application/octet-stream&quot;</span>
+</span><span data-line="117">
+</span><span data-line="118">        <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span> <span class="o">=</span> <span class="n">file_system</span>
+</span><span data-line="119">
+</span><span data-line="120">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="121">            <span class="n">iterator</span><span class="o">=</span><span class="nb">iter</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">),</span>
+</span><span data-line="122">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="123">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="124">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="125">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
+</span><span data-line="126">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="127">            <span class="n">content_length</span><span class="o">=</span><span class="n">content_length</span><span class="p">,</span>
+</span><span data-line="128">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="129">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
+</span><span data-line="130">        <span class="p">)</span>
+</span><span data-line="131">
+</span><span data-line="132">        <span class="n">quoted_filename</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+</span><span data-line="133">        <span class="n">is_utf8</span> <span class="o">=</span> <span class="n">quoted_filename</span> <span class="o">==</span> <span class="n">filename</span>
+</span><span data-line="134">        <span class="k">if</span> <span class="n">is_utf8</span><span class="p">:</span>
+</span><span data-line="135">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s1">; filename=&quot;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+</span><span data-line="136">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="137">            <span class="n">content_disposition</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">content_disposition_type</span><span class="si">}</span><span class="s2">; filename*=utf-8&#39;&#39;</span><span class="si">{</span><span class="n">quoted_filename</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="138">
+</span><span data-line="139">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-disposition&quot;</span><span class="p">,</span> <span class="n">content_disposition</span><span class="p">)</span>
+</span><span data-line="140">        <span class="k">if</span> <span class="n">content_encoding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="141">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;content-encoding&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">content_encoding</span>
+</span><span data-line="142">
+</span><span data-line="143">        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="n">chunk_size</span>
+</span><span data-line="144">        <span class="bp">self</span><span class="o">.</span><span class="n">etag</span> <span class="o">=</span> <span class="n">etag</span>
+</span><span data-line="145">        <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span> <span class="o">=</span> <span class="n">file_path</span>
+</span><span data-line="146">        <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="o">=</span> <span class="n">file_info</span></div>
 
-</span><span data-line="146">
+</span><span data-line="147">
 <div class="viewcode-block" id="ASGIFileResponse.send_body">
 <a class="viewcode-back" href="../../../reference/response/file.html#litestar.response.file.ASGIFileResponse.send_body">[docs]</a>
-</span><span data-line="147">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">,</span> <span class="n">receive</span><span class="p">:</span> <span class="n">Receive</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="148"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit a stream of events correlating with the response body.</span>
-</span><span data-line="149">
-</span><span data-line="150"><span class="sd">        Args:</span>
-</span><span data-line="151"><span class="sd">            send: The ASGI send function.</span>
-</span><span data-line="152"><span class="sd">            receive: The ASGI receive function.</span>
-</span><span data-line="153">
-</span><span data-line="154"><span class="sd">        Returns:</span>
-</span><span data-line="155"><span class="sd">            None</span>
-</span><span data-line="156"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="157">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">content_length</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">:</span>
-</span><span data-line="158">            <span class="c1"># no need to chunk and stream; read and send the whole thing in one go</span>
-</span><span data-line="159">            <span class="n">body_event</span><span class="p">:</span> <span class="n">HTTPResponseBodyEvent</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="160">                <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http.response.body&quot;</span><span class="p">,</span>
-</span><span data-line="161">                <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">),</span>
-</span><span data-line="162">                <span class="s2">&quot;more_body&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="163">            <span class="p">}</span>
-</span><span data-line="164">            <span class="k">await</span> <span class="n">send</span><span class="p">(</span><span class="n">body_event</span><span class="p">)</span>
-</span><span data-line="165">
-</span><span data-line="166">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="167">            <span class="bp">self</span><span class="o">.</span><span class="n">iterator</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">)</span>
-</span><span data-line="168">            <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">send_body</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">send</span><span class="p">,</span> <span class="n">receive</span><span class="o">=</span><span class="n">receive</span><span class="p">)</span></div>
+</span><span data-line="148">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">,</span> <span class="n">receive</span><span class="p">:</span> <span class="n">Receive</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="149"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit a stream of events correlating with the response body.</span>
+</span><span data-line="150">
+</span><span data-line="151"><span class="sd">        Args:</span>
+</span><span data-line="152"><span class="sd">            send: The ASGI send function.</span>
+</span><span data-line="153"><span class="sd">            receive: The ASGI receive function.</span>
+</span><span data-line="154">
+</span><span data-line="155"><span class="sd">        Returns:</span>
+</span><span data-line="156"><span class="sd">            None</span>
+</span><span data-line="157"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="158">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">content_length</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">:</span>
+</span><span data-line="159">            <span class="c1"># no need to chunk and stream; read and send the whole thing in one go</span>
+</span><span data-line="160">            <span class="n">body_event</span><span class="p">:</span> <span class="n">HTTPResponseBodyEvent</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="161">                <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http.response.body&quot;</span><span class="p">,</span>
+</span><span data-line="162">                <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">),</span>
+</span><span data-line="163">                <span class="s2">&quot;more_body&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="164">            <span class="p">}</span>
+</span><span data-line="165">            <span class="k">await</span> <span class="n">send</span><span class="p">(</span><span class="n">body_event</span><span class="p">)</span>
+</span><span data-line="166">
+</span><span data-line="167">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="168">            <span class="bp">self</span><span class="o">.</span><span class="n">iterator</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">)</span>
+</span><span data-line="169">            <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">send_body</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">send</span><span class="p">,</span> <span class="n">receive</span><span class="o">=</span><span class="n">receive</span><span class="p">)</span></div>
 
-</span><span data-line="169">
+</span><span data-line="170">
 <div class="viewcode-block" id="ASGIFileResponse.start_response">
 <a class="viewcode-back" href="../../../reference/response/file.html#litestar.response.file.ASGIFileResponse.start_response">[docs]</a>
-</span><span data-line="170">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start_response</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="171"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit the start event of the response. This event includes the headers and status codes.</span>
-</span><span data-line="172">
-</span><span data-line="173"><span class="sd">        Args:</span>
-</span><span data-line="174"><span class="sd">            send: The ASGI send function.</span>
-</span><span data-line="175">
-</span><span data-line="176"><span class="sd">        Returns:</span>
-</span><span data-line="177"><span class="sd">            None</span>
-</span><span data-line="178"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="179">
-</span><span data-line="180">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="181">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="182">                <span class="n">file_info</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-</span><span data-line="183">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="184">                <span class="n">file_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span>
-</span><span data-line="185">        <span class="k">except</span> <span class="ne">FileNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="186">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> does not exist&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span data-line="187">
-</span><span data-line="188">        <span class="k">if</span> <span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;file&quot;</span><span class="p">:</span>
-</span><span data-line="189">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> is not a file&quot;</span><span class="p">)</span>
-</span><span data-line="190">
-</span><span data-line="191">        <span class="bp">self</span><span class="o">.</span><span class="n">content_length</span> <span class="o">=</span> <span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">]</span>
-</span><span data-line="192">
-</span><span data-line="193">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-length&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content_length</span><span class="p">))</span>
-</span><span data-line="194">        <span class="n">mtime</span> <span class="o">=</span> <span class="n">file_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;mtime&quot;</span><span class="p">)</span>
-</span><span data-line="195">
-</span><span data-line="196">        <span class="k">if</span> <span class="n">mtime</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="197">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;last-modified&quot;</span><span class="p">,</span> <span class="n">formatdate</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="n">usegmt</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</span><span data-line="198">
-</span><span data-line="199">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="p">:</span>
-</span><span data-line="200">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;etag&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="o">.</span><span class="n">to_header</span><span class="p">())</span>
-</span><span data-line="201">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="202">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span>
-</span><span data-line="203">                <span class="s2">&quot;etag&quot;</span><span class="p">,</span>
-</span><span data-line="204">                <span class="n">create_etag_for_file</span><span class="p">(</span>
-</span><span data-line="205">                    <span class="n">path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-</span><span data-line="206">                    <span class="n">modified_time</span><span class="o">=</span><span class="n">mtime</span><span class="p">,</span>
-</span><span data-line="207">                    <span class="n">file_size</span><span class="o">=</span><span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">],</span>
-</span><span data-line="208">                <span class="p">),</span>
-</span><span data-line="209">            <span class="p">)</span>
-</span><span data-line="210">
-</span><span data-line="211">        <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">start_response</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">send</span><span class="p">)</span></div>
+</span><span data-line="171">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start_response</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">send</span><span class="p">:</span> <span class="n">Send</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="172"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Emit the start event of the response. This event includes the headers and status codes.</span>
+</span><span data-line="173">
+</span><span data-line="174"><span class="sd">        Args:</span>
+</span><span data-line="175"><span class="sd">            send: The ASGI send function.</span>
+</span><span data-line="176">
+</span><span data-line="177"><span class="sd">        Returns:</span>
+</span><span data-line="178"><span class="sd">            None</span>
+</span><span data-line="179"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="180">
+</span><span data-line="181">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="182">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="183">                <span class="n">file_info</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_system</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
+</span><span data-line="184">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="185">                <span class="n">file_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span>
+</span><span data-line="186">        <span class="k">except</span> <span class="ne">FileNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="187">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> does not exist&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span data-line="188">
+</span><span data-line="189">        <span class="k">if</span> <span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;file&quot;</span><span class="p">:</span>
+</span><span data-line="190">            <span class="k">raise</span> <span class="n">ImproperlyConfiguredException</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> is not a file&quot;</span><span class="p">)</span>
+</span><span data-line="191">
+</span><span data-line="192">        <span class="bp">self</span><span class="o">.</span><span class="n">content_length</span> <span class="o">=</span> <span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">]</span>
+</span><span data-line="193">
+</span><span data-line="194">        <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;content-length&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content_length</span><span class="p">))</span>
+</span><span data-line="195">        <span class="n">mtime</span> <span class="o">=</span> <span class="n">file_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;mtime&quot;</span><span class="p">)</span>
+</span><span data-line="196">
+</span><span data-line="197">        <span class="k">if</span> <span class="n">mtime</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="198">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;last-modified&quot;</span><span class="p">,</span> <span class="n">formatdate</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="n">usegmt</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span data-line="199">
+</span><span data-line="200">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="p">:</span>
+</span><span data-line="201">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;etag&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="o">.</span><span class="n">to_header</span><span class="p">())</span>
+</span><span data-line="202">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="203">            <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span>
+</span><span data-line="204">                <span class="s2">&quot;etag&quot;</span><span class="p">,</span>
+</span><span data-line="205">                <span class="n">create_etag_for_file</span><span class="p">(</span>
+</span><span data-line="206">                    <span class="n">path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
+</span><span data-line="207">                    <span class="n">modified_time</span><span class="o">=</span><span class="n">mtime</span><span class="p">,</span>
+</span><span data-line="208">                    <span class="n">file_size</span><span class="o">=</span><span class="n">file_info</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">],</span>
+</span><span data-line="209">                <span class="p">),</span>
+</span><span data-line="210">            <span class="p">)</span>
+</span><span data-line="211">
+</span><span data-line="212">        <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">start_response</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">send</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="212">
 </span><span data-line="213">
+</span><span data-line="214">
 <div class="viewcode-block" id="File">
 <a class="viewcode-back" href="../../../reference/response/index.html#litestar.response.file.File">[docs]</a>
-</span><span data-line="214"><span class="k">class</span><span class="w"> </span><span class="nc">File</span><span class="p">(</span><span class="n">Response</span><span class="p">):</span>
-</span><span data-line="215"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A response, streaming a file as response body.&quot;&quot;&quot;</span>
-</span><span data-line="216">
-</span><span data-line="217">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="218">        <span class="s2">&quot;chunk_size&quot;</span><span class="p">,</span>
-</span><span data-line="219">        <span class="s2">&quot;content_disposition_type&quot;</span><span class="p">,</span>
-</span><span data-line="220">        <span class="s2">&quot;etag&quot;</span><span class="p">,</span>
-</span><span data-line="221">        <span class="s2">&quot;file_info&quot;</span><span class="p">,</span>
-</span><span data-line="222">        <span class="s2">&quot;file_path&quot;</span><span class="p">,</span>
-</span><span data-line="223">        <span class="s2">&quot;file_system&quot;</span><span class="p">,</span>
-</span><span data-line="224">        <span class="s2">&quot;filename&quot;</span><span class="p">,</span>
-</span><span data-line="225">    <span class="p">)</span>
-</span><span data-line="226">
+</span><span data-line="215"><span class="k">class</span><span class="w"> </span><span class="nc">File</span><span class="p">(</span><span class="n">Response</span><span class="p">):</span>
+</span><span data-line="216"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A response, streaming a file as response body.&quot;&quot;&quot;</span>
+</span><span data-line="217">
+</span><span data-line="218">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="219">        <span class="s2">&quot;chunk_size&quot;</span><span class="p">,</span>
+</span><span data-line="220">        <span class="s2">&quot;content_disposition_type&quot;</span><span class="p">,</span>
+</span><span data-line="221">        <span class="s2">&quot;etag&quot;</span><span class="p">,</span>
+</span><span data-line="222">        <span class="s2">&quot;file_info&quot;</span><span class="p">,</span>
+</span><span data-line="223">        <span class="s2">&quot;file_path&quot;</span><span class="p">,</span>
+</span><span data-line="224">        <span class="s2">&quot;file_system&quot;</span><span class="p">,</span>
+</span><span data-line="225">        <span class="s2">&quot;filename&quot;</span><span class="p">,</span>
+</span><span data-line="226">    <span class="p">)</span>
+</span><span data-line="227">
 <div class="viewcode-block" id="File.__init__">
 <a class="viewcode-back" href="../../../reference/response/index.html#litestar.response.file.File.__init__">[docs]</a>
-</span><span data-line="227">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="228">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="229">        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">PathLike</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
-</span><span data-line="230">        <span class="o">*</span><span class="p">,</span>
-</span><span data-line="231">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="232">        <span class="n">chunk_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">ONE_MEGABYTE</span><span class="p">,</span>
-</span><span data-line="233">        <span class="n">content_disposition_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;attachment&quot;</span><span class="p">,</span> <span class="s2">&quot;inline&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;attachment&quot;</span><span class="p">,</span>
-</span><span data-line="234">        <span class="n">cookies</span><span class="p">:</span> <span class="n">ResponseCookies</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="235">        <span class="n">encoding</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;utf-8&quot;</span><span class="p">,</span>
-</span><span data-line="236">        <span class="n">etag</span><span class="p">:</span> <span class="n">ETag</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="237">        <span class="n">file_info</span><span class="p">:</span> <span class="n">FileInfo</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="238">        <span class="n">file_system</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">BaseFileSystem</span> <span class="o">|</span> <span class="n">AbstractFileSystem</span> <span class="o">|</span> <span class="n">AbstractAsyncFileSystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="239">        <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="240">        <span class="n">headers</span><span class="p">:</span> <span class="n">ResponseHeaders</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="241">        <span class="n">media_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="n">MediaType</span><span class="o">.</span><span class="n">TEXT</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="242">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="243">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="244"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Send a file from a file system.</span>
-</span><span data-line="245">
-</span><span data-line="246"><span class="sd">        Args:</span>
-</span><span data-line="247"><span class="sd">            path: A file path in one of the supported formats.</span>
-</span><span data-line="248"><span class="sd">            background: A :class:`BackgroundTask &lt;.background_tasks.BackgroundTask&gt;` instance or</span>
-</span><span data-line="249"><span class="sd">                :class:`BackgroundTasks &lt;.background_tasks.BackgroundTasks&gt;` to execute after the response is finished.</span>
-</span><span data-line="250"><span class="sd">                Defaults to None.</span>
-</span><span data-line="251"><span class="sd">            chunk_size: The chunk sizes to use when streaming the file. Defaults to 1MB.</span>
-</span><span data-line="252"><span class="sd">            content_disposition_type: The type of the ``Content-Disposition``. Either ``inline`` or ``attachment``.</span>
-</span><span data-line="253"><span class="sd">            cookies: A list of :class:`Cookie &lt;.datastructures.Cookie&gt;` instances to be set under the response</span>
-</span><span data-line="254"><span class="sd">                ``Set-Cookie`` header.</span>
-</span><span data-line="255"><span class="sd">            encoding: The encoding to be used for the response headers.</span>
-</span><span data-line="256"><span class="sd">            etag: An optional :class:`ETag &lt;.datastructures.ETag&gt;` instance. If not provided, an etag will be</span>
-</span><span data-line="257"><span class="sd">                generated.</span>
-</span><span data-line="258"><span class="sd">            file_info: The output of calling :meth:`file_system.info &lt;litestar.file_system.BaseFileSystem.info&gt;`</span>
-</span><span data-line="259"><span class="sd">            file_system: The file system to load the file from. Instances of</span>
-</span><span data-line="260"><span class="sd">                :class:`~litestar.file_system.BaseFileSystem`, :class:`fsspec.spec.AbstractFileSystem`,</span>
-</span><span data-line="261"><span class="sd">                :class:`fsspec.asyn.AsyncFileSystem` will be used directly. If passed string, use it to look up the</span>
-</span><span data-line="262"><span class="sd">                corresponding file system from the :class:`~litestar.file_system.FileSystemRegistry`. If not given,</span>
-</span><span data-line="263"><span class="sd">                the file will be loaded from :attr:`~litestar.file_system.FileSystemRegistry.default`</span>
-</span><span data-line="264"><span class="sd">            filename: An optional filename to set in the header.</span>
-</span><span data-line="265"><span class="sd">            headers: A string keyed dictionary of response headers. Header keys are insensitive.</span>
-</span><span data-line="266"><span class="sd">            media_type: A value for the response ``Content-Type`` header. If not provided, the value will be either</span>
-</span><span data-line="267"><span class="sd">                derived from the filename if provided and supported by the stdlib, or will default to</span>
-</span><span data-line="268"><span class="sd">                ``application/octet-stream``.</span>
-</span><span data-line="269"><span class="sd">            status_code: An HTTP status code.</span>
-</span><span data-line="270"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="271">
-</span><span data-line="272">        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="n">chunk_size</span>
-</span><span data-line="273">        <span class="bp">self</span><span class="o">.</span><span class="n">content_disposition_type</span> <span class="o">=</span> <span class="n">content_disposition_type</span>
-</span><span data-line="274">        <span class="bp">self</span><span class="o">.</span><span class="n">etag</span> <span class="o">=</span> <span class="n">etag</span>
-</span><span data-line="275">        <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="o">=</span> <span class="n">file_info</span>
-</span><span data-line="276">        <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span> <span class="o">=</span> <span class="n">path</span>
-</span><span data-line="277">        <span class="bp">self</span><span class="o">.</span><span class="n">file_system</span> <span class="o">=</span> <span class="n">file_system</span>
-</span><span data-line="278">        <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="n">filename</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
-</span><span data-line="279">
-</span><span data-line="280">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="281">            <span class="n">content</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span data-line="282">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="283">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="284">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-</span><span data-line="285">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="286">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="287">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="288">        <span class="p">)</span></div>
+</span><span data-line="228">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="229">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="230">        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">PathLike</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+</span><span data-line="231">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="232">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="233">        <span class="n">chunk_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">ONE_MEGABYTE</span><span class="p">,</span>
+</span><span data-line="234">        <span class="n">content_disposition_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;attachment&quot;</span><span class="p">,</span> <span class="s2">&quot;inline&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;attachment&quot;</span><span class="p">,</span>
+</span><span data-line="235">        <span class="n">cookies</span><span class="p">:</span> <span class="n">ResponseCookies</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="236">        <span class="n">encoding</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;utf-8&quot;</span><span class="p">,</span>
+</span><span data-line="237">        <span class="n">etag</span><span class="p">:</span> <span class="n">ETag</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="238">        <span class="n">file_info</span><span class="p">:</span> <span class="n">FileInfo</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="239">        <span class="n">file_system</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">BaseFileSystem</span> <span class="o">|</span> <span class="n">AbstractFileSystem</span> <span class="o">|</span> <span class="n">AbstractAsyncFileSystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="240">        <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="241">        <span class="n">headers</span><span class="p">:</span> <span class="n">ResponseHeaders</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="242">        <span class="n">media_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="n">MediaType</span><span class="o">.</span><span class="n">TEXT</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="243">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="244">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="245"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Send a file from a file system.</span>
+</span><span data-line="246">
+</span><span data-line="247"><span class="sd">        Args:</span>
+</span><span data-line="248"><span class="sd">            path: A file path in one of the supported formats.</span>
+</span><span data-line="249"><span class="sd">            background: A :class:`BackgroundTask &lt;.background_tasks.BackgroundTask&gt;` instance or</span>
+</span><span data-line="250"><span class="sd">                :class:`BackgroundTasks &lt;.background_tasks.BackgroundTasks&gt;` to execute after the response is finished.</span>
+</span><span data-line="251"><span class="sd">                Defaults to None.</span>
+</span><span data-line="252"><span class="sd">            chunk_size: The chunk sizes to use when streaming the file. Defaults to 1MB.</span>
+</span><span data-line="253"><span class="sd">            content_disposition_type: The type of the ``Content-Disposition``. Either ``inline`` or ``attachment``.</span>
+</span><span data-line="254"><span class="sd">            cookies: A list of :class:`Cookie &lt;.datastructures.Cookie&gt;` instances to be set under the response</span>
+</span><span data-line="255"><span class="sd">                ``Set-Cookie`` header.</span>
+</span><span data-line="256"><span class="sd">            encoding: The encoding to be used for the response headers.</span>
+</span><span data-line="257"><span class="sd">            etag: An optional :class:`ETag &lt;.datastructures.ETag&gt;` instance. If not provided, an etag will be</span>
+</span><span data-line="258"><span class="sd">                generated.</span>
+</span><span data-line="259"><span class="sd">            file_info: The output of calling :meth:`file_system.info &lt;litestar.file_system.BaseFileSystem.info&gt;`</span>
+</span><span data-line="260"><span class="sd">            file_system: The file system to load the file from. Instances of</span>
+</span><span data-line="261"><span class="sd">                :class:`~litestar.file_system.BaseFileSystem`, :class:`fsspec.spec.AbstractFileSystem`,</span>
+</span><span data-line="262"><span class="sd">                :class:`fsspec.asyn.AsyncFileSystem` will be used directly. If passed string, use it to look up the</span>
+</span><span data-line="263"><span class="sd">                corresponding file system from the :class:`~litestar.file_system.FileSystemRegistry`. If not given,</span>
+</span><span data-line="264"><span class="sd">                the file will be loaded from :attr:`~litestar.file_system.FileSystemRegistry.default`</span>
+</span><span data-line="265"><span class="sd">            filename: An optional filename to set in the header.</span>
+</span><span data-line="266"><span class="sd">            headers: A string keyed dictionary of response headers. Header keys are insensitive.</span>
+</span><span data-line="267"><span class="sd">            media_type: A value for the response ``Content-Type`` header. If not provided, the value will be either</span>
+</span><span data-line="268"><span class="sd">                derived from the filename if provided and supported by the stdlib, or will default to</span>
+</span><span data-line="269"><span class="sd">                ``application/octet-stream``.</span>
+</span><span data-line="270"><span class="sd">            status_code: An HTTP status code.</span>
+</span><span data-line="271"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="272">
+</span><span data-line="273">        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="n">chunk_size</span>
+</span><span data-line="274">        <span class="bp">self</span><span class="o">.</span><span class="n">content_disposition_type</span> <span class="o">=</span> <span class="n">content_disposition_type</span>
+</span><span data-line="275">        <span class="bp">self</span><span class="o">.</span><span class="n">etag</span> <span class="o">=</span> <span class="n">etag</span>
+</span><span data-line="276">        <span class="bp">self</span><span class="o">.</span><span class="n">file_info</span> <span class="o">=</span> <span class="n">file_info</span>
+</span><span data-line="277">        <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span> <span class="o">=</span> <span class="n">path</span>
+</span><span data-line="278">        <span class="bp">self</span><span class="o">.</span><span class="n">file_system</span> <span class="o">=</span> <span class="n">file_system</span>
+</span><span data-line="279">        <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="n">filename</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+</span><span data-line="280">
+</span><span data-line="281">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="282">            <span class="n">content</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="283">            <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="284">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="285">            <span class="n">background</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
+</span><span data-line="286">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="287">            <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="288">            <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="289">        <span class="p">)</span></div>
 
-</span><span data-line="289">
+</span><span data-line="290">
 <div class="viewcode-block" id="File.to_asgi_response">
 <a class="viewcode-back" href="../../../reference/response/index.html#litestar.response.file.File.to_asgi_response">[docs]</a>
-</span><span data-line="290">    <span class="k">def</span><span class="w"> </span><span class="nf">to_asgi_response</span><span class="p">(</span>
-</span><span data-line="291">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="292">        <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-</span><span data-line="293">        <span class="o">*</span><span class="p">,</span>
-</span><span data-line="294">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="295">        <span class="n">cookies</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cookie</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="296">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="297">        <span class="n">is_head_response</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="298">        <span class="n">media_type</span><span class="p">:</span> <span class="n">MediaType</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="299">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="300">        <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="301">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIFileResponse</span><span class="p">:</span>
-</span><span data-line="302"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create an :class:`ASGIFileResponse &lt;litestar.response.file.ASGIFileResponse&gt;` instance.</span>
-</span><span data-line="303">
-</span><span data-line="304"><span class="sd">        Args:</span>
-</span><span data-line="305"><span class="sd">            background: Background task(s) to be executed after the response is sent.</span>
-</span><span data-line="306"><span class="sd">            cookies: A list of cookies to be set on the response.</span>
-</span><span data-line="307"><span class="sd">            headers: Additional headers to be merged with the response headers. Response headers take precedence.</span>
-</span><span data-line="308"><span class="sd">            is_head_response: Whether the response is a HEAD response.</span>
-</span><span data-line="309"><span class="sd">            media_type: Media type for the response. If ``media_type`` is already set on the response, this is ignored.</span>
-</span><span data-line="310"><span class="sd">            request: The :class:`Request &lt;.connection.Request&gt;` instance.</span>
-</span><span data-line="311"><span class="sd">            status_code: Status code for the response. If ``status_code`` is already set on the response, this is</span>
-</span><span data-line="312"><span class="sd">            type_encoders: A dictionary of type encoders to use for encoding the response content.</span>
-</span><span data-line="313">
-</span><span data-line="314"><span class="sd">        Returns:</span>
-</span><span data-line="315"><span class="sd">            A low-level ASGI file response.</span>
-</span><span data-line="316"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="317">
-</span><span data-line="318">        <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">headers</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">}</span> <span class="k">if</span> <span class="n">headers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span>
-</span><span data-line="319">
-</span><span data-line="320">        <span class="n">media_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="ow">or</span> <span class="n">media_type</span>
-</span><span data-line="321">        <span class="k">if</span> <span class="n">media_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="322">            <span class="n">media_type</span> <span class="o">=</span> <span class="n">get_enum_string_value</span><span class="p">(</span><span class="n">media_type</span><span class="p">)</span>
-</span><span data-line="323">
-</span><span data-line="324">        <span class="n">file_system</span><span class="p">:</span> <span class="n">BaseFileSystem</span>
-</span><span data-line="325">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_system</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="326">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">FileSystemRegistry</span><span class="p">)</span><span class="o">.</span><span class="n">default</span>
-</span><span data-line="327">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="328">            <span class="n">file_system_plugin</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">FileSystemRegistry</span><span class="p">)</span>
-</span><span data-line="329">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">file_system_plugin</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">]</span>
-</span><span data-line="330">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="331">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">)</span>
-</span><span data-line="332">
-</span><span data-line="333">        <span class="k">return</span> <span class="n">ASGIFileResponse</span><span class="p">(</span>
-</span><span data-line="334">            <span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-</span><span data-line="335">            <span class="n">file_system</span><span class="o">=</span><span class="n">file_system</span><span class="p">,</span>
-</span><span data-line="336">            <span class="n">filename</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
-</span><span data-line="337">            <span class="n">background</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">background</span> <span class="ow">or</span> <span class="n">background</span><span class="p">,</span>
-</span><span data-line="338">            <span class="n">chunk_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">,</span>
-</span><span data-line="339">            <span class="n">content_disposition_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">content_disposition_type</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
-</span><span data-line="340">            <span class="n">content_length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span data-line="341">            <span class="n">cookies</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_merge_cookies</span><span class="p">(</span><span class="n">cookies</span><span class="p">),</span>
-</span><span data-line="342">            <span class="n">encoding</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">,</span>
-</span><span data-line="343">            <span class="n">etag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="p">,</span>
-</span><span data-line="344">            <span class="n">file_info</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_info</span><span class="p">,</span>
-</span><span data-line="345">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="346">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
-</span><span data-line="347">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
-</span><span data-line="348">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">or</span> <span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="349">        <span class="p">)</span></div>
+</span><span data-line="291">    <span class="k">def</span><span class="w"> </span><span class="nf">to_asgi_response</span><span class="p">(</span>
+</span><span data-line="292">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="293">        <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
+</span><span data-line="294">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="295">        <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTask</span> <span class="o">|</span> <span class="n">BackgroundTasks</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="296">        <span class="n">cookies</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cookie</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="297">        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="298">        <span class="n">is_head_response</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="299">        <span class="n">media_type</span><span class="p">:</span> <span class="n">MediaType</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="300">        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="301">        <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="302">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIFileResponse</span><span class="p">:</span>
+</span><span data-line="303"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create an :class:`ASGIFileResponse &lt;litestar.response.file.ASGIFileResponse&gt;` instance.</span>
+</span><span data-line="304">
+</span><span data-line="305"><span class="sd">        Args:</span>
+</span><span data-line="306"><span class="sd">            background: Background task(s) to be executed after the response is sent.</span>
+</span><span data-line="307"><span class="sd">            cookies: A list of cookies to be set on the response.</span>
+</span><span data-line="308"><span class="sd">            headers: Additional headers to be merged with the response headers. Response headers take precedence.</span>
+</span><span data-line="309"><span class="sd">            is_head_response: Whether the response is a HEAD response.</span>
+</span><span data-line="310"><span class="sd">            media_type: Media type for the response. If ``media_type`` is already set on the response, this is ignored.</span>
+</span><span data-line="311"><span class="sd">            request: The :class:`Request &lt;.connection.Request&gt;` instance.</span>
+</span><span data-line="312"><span class="sd">            status_code: Status code for the response. If ``status_code`` is already set on the response, this is</span>
+</span><span data-line="313"><span class="sd">            type_encoders: A dictionary of type encoders to use for encoding the response content.</span>
+</span><span data-line="314">
+</span><span data-line="315"><span class="sd">        Returns:</span>
+</span><span data-line="316"><span class="sd">            A low-level ASGI file response.</span>
+</span><span data-line="317"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="318">
+</span><span data-line="319">        <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">headers</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="p">}</span> <span class="k">if</span> <span class="n">headers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span>
+</span><span data-line="320">
+</span><span data-line="321">        <span class="n">media_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">media_type</span> <span class="ow">or</span> <span class="n">media_type</span>
+</span><span data-line="322">        <span class="k">if</span> <span class="n">media_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="323">            <span class="n">media_type</span> <span class="o">=</span> <span class="n">get_enum_string_value</span><span class="p">(</span><span class="n">media_type</span><span class="p">)</span>
+</span><span data-line="324">
+</span><span data-line="325">        <span class="n">file_system</span><span class="p">:</span> <span class="n">BaseFileSystem</span>
+</span><span data-line="326">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_system</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="327">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">FileSystemRegistry</span><span class="p">)</span><span class="o">.</span><span class="n">default</span>
+</span><span data-line="328">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="329">            <span class="n">file_system_plugin</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">FileSystemRegistry</span><span class="p">)</span>
+</span><span data-line="330">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">file_system_plugin</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">]</span>
+</span><span data-line="331">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="332">            <span class="n">file_system</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_system</span><span class="p">)</span>
+</span><span data-line="333">
+</span><span data-line="334">        <span class="k">return</span> <span class="n">ASGIFileResponse</span><span class="p">(</span>
+</span><span data-line="335">            <span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
+</span><span data-line="336">            <span class="n">file_system</span><span class="o">=</span><span class="n">file_system</span><span class="p">,</span>
+</span><span data-line="337">            <span class="n">filename</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
+</span><span data-line="338">            <span class="n">background</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">background</span> <span class="ow">or</span> <span class="n">background</span><span class="p">,</span>
+</span><span data-line="339">            <span class="n">chunk_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">,</span>
+</span><span data-line="340">            <span class="n">content_disposition_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">content_disposition_type</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
+</span><span data-line="341">            <span class="n">content_length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span data-line="342">            <span class="n">cookies</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_merge_cookies</span><span class="p">(</span><span class="n">cookies</span><span class="p">),</span>
+</span><span data-line="343">            <span class="n">encoding</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">encoding</span><span class="p">,</span>
+</span><span data-line="344">            <span class="n">etag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">etag</span><span class="p">,</span>
+</span><span data-line="345">            <span class="n">file_info</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_info</span><span class="p">,</span>
+</span><span data-line="346">            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="347">            <span class="n">is_head_response</span><span class="o">=</span><span class="n">is_head_response</span><span class="p">,</span>
+</span><span data-line="348">            <span class="n">media_type</span><span class="o">=</span><span class="n">media_type</span><span class="p">,</span>
+</span><span data-line="349">            <span class="n">status_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">or</span> <span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="350">        <span class="p">)</span></div>
 </div>
 
 </span></pre></div>
