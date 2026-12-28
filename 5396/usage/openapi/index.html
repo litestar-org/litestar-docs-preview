@@ -215,6 +215,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#using-openapi-ui-plugins">Using OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#configuring-openapi-ui-plugins">Configuring OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#configuring-the-openapi-root-path">Configuring the OpenAPI Root Path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#restricting-access-to-the-documentation">Restricting access to the documentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#building-your-own-openapi-ui-plugin">Building your own OpenAPI UI Plugin</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#interacting-with-the-router">Interacting with the <code class="docutils literal notranslate"><span class="pre">Router</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ui_plugins.html#oauth2-in-swagger-ui">OAuth2 in Swagger UI</a></li>
@@ -446,7 +447,10 @@ data-aria-dark="Switch to auto color mode">
     <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
       <i class="i-lucide close"></i>
     </button>
-    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#default-schemas">Default schemas</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
   data-type="github" data-user="litestar-org" data-repo="litestar">
   <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
     <iconify-icon icon="simple-icons:github"></iconify-icon>
@@ -541,12 +545,12 @@ data-aria-dark="Switch to auto color mode">
 <h1>OpenAPI<a class="headerlink" href="#openapi" title="Link to this heading">¶</a></h1>
 <p>Litestar has first class OpenAPI support offering the following features:</p>
 <ul class="simple">
-<li><p>Automatic <a class="reference external" href="https://spec.openapis.org/oas/v3.1.0">OpenAPI 3.1.0 Schema</a> generation, which is available as both YAML
-and JSON.</p></li>
+<li><p>Automatic <a class="reference external" href="https://spec.openapis.org/oas/v3.1.0">OpenAPI 3.1.0 Schema</a> generation, which is available as JSON, and
+optionally as YAML.</p></li>
 <li><p>Builtin support for static documentation site generation using several different libraries.</p></li>
 <li><p>Full configuration using pre-defined type-safe dataclasses.</p></li>
 </ul>
-<p>Litestar includes a complete implementation of the <a class="reference external" href="https://spec.openapis.org/oas/latest.html">latest version of the OpenAPI specification</a>
+<p>Litestar includes a complete implementation of the <a class="reference external" href="https://spec.openapis.org/oas/v3.1.0">OpenAPI 3.1.0 specification</a>
 using Python dataclasses. This implementation is used as a basis for generating OpenAPI specs,
 supporting <a class="reference external" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dataclass()</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></a>,
 as well as Pydantic and msgspec models, and any 3rd party entities
@@ -555,6 +559,16 @@ for which a <a class="reference internal" href="../plugins/index.html#plugins"><
 configuration globally to setting
 <a class="reference internal" href="schema_generation.html#configuring-schema-generation-on-a-route-handler"><span class="std std-ref">specific kwargs on route</span></a>
 handler decorators.</p>
+<section id="default-schemas">
+<h2>Default schemas<a class="headerlink" href="#default-schemas" title="Link to this heading">¶</a></h2>
+<p>The generated schema is served as JSON at <code class="docutils literal notranslate"><span class="pre">/openapi.json</span></code>, relative to
+<a class="reference internal" href="../../reference/openapi/openapi.html#litestar.openapi.OpenAPIConfig.path" title="litestar.openapi.OpenAPIConfig.path"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpenAPIConfig.path</span></code></a>. With the default path, this is
+<code class="docutils literal notranslate"><span class="pre">/schema/openapi.json</span></code>. Use this URL to import the schema into third party tools, such as the Scalar API client or
+Postman.</p>
+<p>To also serve the schema as YAML at <code class="docutils literal notranslate"><span class="pre">/openapi.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">/openapi.yml</span></code>, add
+<a class="reference internal" href="../../reference/openapi/plugins.html#litestar.openapi.plugins.YamlRenderPlugin" title="litestar.openapi.plugins.YamlRenderPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">YamlRenderPlugin</span></code></a> to
+<a class="reference internal" href="../../reference/openapi/openapi.html#litestar.openapi.OpenAPIConfig.render_plugins" title="litestar.openapi.OpenAPIConfig.render_plugins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpenAPIConfig.render_plugins</span></code></a>. This requires the
+<code class="docutils literal notranslate"><span class="pre">litestar[yaml]</span></code> extra.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="schema_generation.html">Configuring schema generation</a></li>
@@ -567,12 +581,14 @@ handler decorators.</p>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#using-openapi-ui-plugins">Using OpenAPI UI Plugins</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#configuring-openapi-ui-plugins">Configuring OpenAPI UI Plugins</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#configuring-the-openapi-root-path">Configuring the OpenAPI Root Path</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#restricting-access-to-the-documentation">Restricting access to the documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#building-your-own-openapi-ui-plugin">Building your own OpenAPI UI Plugin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#interacting-with-the-router">Interacting with the <code class="docutils literal notranslate"><span class="pre">Router</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#oauth2-in-swagger-ui">OAuth2 in Swagger UI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ui_plugins.html#cdn-and-offline-file-support">CDN and offline file support</a></li>
 </ul>
 </div>
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">

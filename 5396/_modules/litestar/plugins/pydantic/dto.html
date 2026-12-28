@@ -215,6 +215,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#using-openapi-ui-plugins">Using OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#configuring-openapi-ui-plugins">Configuring OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#configuring-the-openapi-root-path">Configuring the OpenAPI Root Path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#restricting-access-to-the-documentation">Restricting access to the documentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#building-your-own-openapi-ui-plugin">Building your own OpenAPI UI Plugin</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#interacting-with-the-router">Interacting with the <code class="docutils literal notranslate"><span class="pre">Router</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/openapi/ui_plugins.html#oauth2-in-swagger-ui">OAuth2 in Swagger UI</a></li>
@@ -606,8 +607,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="89">        <span class="n">model_field_definitions</span> <span class="o">=</span> <span class="n">model_info</span><span class="o">.</span><span class="n">field_definitions</span>
 </span><span data-line="90">
 </span><span data-line="91">        <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">field_definition</span> <span class="ow">in</span> <span class="n">model_field_definitions</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="92">            <span class="n">field_definition</span> <span class="o">=</span> <span class="n">downtype_for_data_transfer</span><span class="p">(</span><span class="n">field_definition</span><span class="p">)</span>
-</span><span data-line="93">            <span class="n">dto_field</span> <span class="o">=</span> <span class="n">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">,</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="p">)</span>
+</span><span data-line="92">            <span class="n">dto_field</span> <span class="o">=</span> <span class="n">extract_dto_field</span><span class="p">(</span><span class="n">field_definition</span><span class="p">,</span> <span class="n">field_definition</span><span class="o">.</span><span class="n">extra</span><span class="p">)</span>
+</span><span data-line="93">            <span class="n">field_definition</span> <span class="o">=</span> <span class="n">downtype_for_data_transfer</span><span class="p">(</span><span class="n">field_definition</span><span class="p">)</span>
 </span><span data-line="94">
 </span><span data-line="95">            <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">Empty</span>
 </span><span data-line="96">            <span class="n">default_factory</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
