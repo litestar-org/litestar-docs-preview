@@ -514,7 +514,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi.spec.components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Components</span>
 </span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi.spec.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAPIFormat</span><span class="p">,</span> <span class="n">OpenAPIType</span>
 </span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi.spec.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Schema</span>
-</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitPlugin</span><span class="p">,</span> <span class="n">OpenAPISpecPlugin</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InitPlugin</span><span class="p">,</span> <span class="n">OpenAPIDocumentPlugin</span>
 </span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.response.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 </span><span data-line="15">
 </span><span data-line="16"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -674,11 +674,11 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="158">
 <div class="viewcode-block" id="ProblemDetailsPlugin">
 <a class="viewcode-back" href="../../../reference/plugins/problem_details.html#litestar.plugins.problem_details.ProblemDetailsPlugin">[docs]</a>
-</span><span data-line="159"><span class="k">class</span><span class="w"> </span><span class="nc">ProblemDetailsPlugin</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">,</span> <span class="n">OpenAPISpecPlugin</span><span class="p">):</span>
+</span><span data-line="159"><span class="k">class</span><span class="w"> </span><span class="nc">ProblemDetailsPlugin</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">,</span> <span class="n">OpenAPIDocumentPlugin</span><span class="p">):</span>
 </span><span data-line="160"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A plugin to convert exceptions into problem details as per RFC 9457.</span>
 </span><span data-line="161">
 </span><span data-line="162"><span class="sd">    The plugin also contributes the canonical ``ProblemDetails`` schema to the served</span>
-</span><span data-line="163"><span class="sd">    OpenAPI document via :class:`~litestar.plugins.OpenAPISpecPlugin`, so handlers and</span>
+</span><span data-line="163"><span class="sd">    OpenAPI document via :class:`~litestar.plugins.OpenAPIDocumentPlugin`, so handlers and</span>
 </span><span data-line="164"><span class="sd">    other plugins can ``$ref`` the schema from response definitions.</span>
 </span><span data-line="165"><span class="sd">    &quot;&quot;&quot;</span>
 </span><span data-line="166">

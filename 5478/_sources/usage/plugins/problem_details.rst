@@ -44,7 +44,7 @@ OpenAPI integration
 
 When ``ProblemDetailsPlugin`` is registered, it contributes a canonical ``ProblemDetails``
 schema to ``components.schemas`` of the generated OpenAPI document via
-:class:`~litestar.plugins.OpenAPISpecPlugin`. The schema mirrors the RFC 9457 fields
+:class:`~litestar.plugins.OpenAPIDocumentPlugin`. The schema mirrors the RFC 9457 fields
 (``type``, ``title``, ``status``, ``detail``, ``instance``) and allows arbitrary extension
 members through ``additionalProperties: true``. Handlers and other plugins can ``$ref``
 ``#/components/schemas/ProblemDetails`` from response definitions to document

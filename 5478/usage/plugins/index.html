@@ -463,7 +463,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#cliplugin">CLIPlugin</a></li>
 <li><a class="reference internal" href="#openapischemaplugin">OpenAPISchemaPlugin</a></li>
-<li><a class="reference internal" href="#openapispecplugin">OpenAPISpecPlugin</a><ul>
+<li><a class="reference internal" href="#openapidocumentplugin">OpenAPIDocumentPlugin</a><ul>
 <li><a class="reference internal" href="#id4">Example</a></li>
 </ul>
 </li>
@@ -799,18 +799,18 @@ unsupported by the framework.</p>
 <li><p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPISchemaPlugin.to_openapi_schema" title="litestar.plugins.OpenAPISchemaPlugin.to_openapi_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_openapi_schema(self,</span> <span class="pre">field_definition:</span> <span class="pre">FieldDefinition,</span> <span class="pre">schema_creator:</span> <span class="pre">SchemaCreator)</span> <span class="pre">-&gt;</span> <span class="pre">Schema</span> <span class="pre">|</span> <span class="pre">Reference:</span></code></a></p></li>
 </ol>
 </section>
-<section id="openapispecplugin">
-<h2>OpenAPISpecPlugin<a class="headerlink" href="#openapispecplugin" title="Link to this heading">¶</a></h2>
-<p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin" title="litestar.plugins.OpenAPISpecPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPISpecPlugin</span></code></a> is a small extension point for contributing fragments
+<section id="openapidocumentplugin">
+<h2>OpenAPIDocumentPlugin<a class="headerlink" href="#openapidocumentplugin" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin" title="litestar.plugins.OpenAPIDocumentPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPIDocumentPlugin</span></code></a> is a small extension point for contributing fragments
 to the generated OpenAPI document after routes have been resolved. It is distinct from
 <a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPISchemaPlugin" title="litestar.plugins.OpenAPISchemaPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenAPISchemaPlugin</span></code></a>, which is used to extend OpenAPI schema generation
 for non-library Python types; this plugin contributes finished document pieces.</p>
 <p>Implementations may override either or both default methods:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin.get_openapi_components" title="litestar.plugins.OpenAPISpecPlugin.get_openapi_components"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_openapi_components(self)</span> <span class="pre">-&gt;</span> <span class="pre">Components</span> <span class="pre">|</span> <span class="pre">None</span></code></a>
+<li><p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin.get_openapi_components" title="litestar.plugins.OpenAPIDocumentPlugin.get_openapi_components"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_openapi_components(self)</span> <span class="pre">-&gt;</span> <span class="pre">Components</span> <span class="pre">|</span> <span class="pre">None</span></code></a>
 returns components that are merged into <code class="docutils literal notranslate"><span class="pre">components</span></code> on the document. Key collisions raise
 <a class="reference internal" href="../../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a>.</p></li>
-<li><p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin.get_openapi_operation" title="litestar.plugins.OpenAPISpecPlugin.get_openapi_operation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_openapi_operation(self,</span> <span class="pre">route_handler,</span> <span class="pre">http_method,</span> <span class="pre">path)</span> <span class="pre">-&gt;</span> <span class="pre">Operation</span> <span class="pre">|</span> <span class="pre">None</span></code></a>
+<li><p><a class="reference internal" href="../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin.get_openapi_operation" title="litestar.plugins.OpenAPIDocumentPlugin.get_openapi_operation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_openapi_operation(self,</span> <span class="pre">route_handler,</span> <span class="pre">http_method,</span> <span class="pre">path)</span> <span class="pre">-&gt;</span> <span class="pre">Operation</span> <span class="pre">|</span> <span class="pre">None</span></code></a>
 returns a partial <a class="reference internal" href="../../reference/openapi/spec.html#litestar.openapi.spec.Operation" title="litestar.openapi.spec.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a> merged into that operation. Returning <code class="docutils literal notranslate"><span class="pre">None</span></code>
 contributes nothing for that operation.</p></li>
 </ul>
@@ -820,15 +820,15 @@ contributes nothing for that operation.</p></li>
 <p>The following example shows a plugin that contributes a <code class="docutils literal notranslate"><span class="pre">BearerJWT</span></code> security scheme and applies
 it to every operation:</p>
 <div class="literal-block-wrapper docutils container" id="id8">
-<div class="code-block-caption"><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">OpenAPISpecPlugin</span></code> implementation example</span><a class="headerlink" href="#id8" title="Link to this code">¶</a></div>
+<div class="code-block-caption"><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">OpenAPIDocumentPlugin</span></code> implementation example</span><a class="headerlink" href="#id8" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.handlers</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPRouteHandler</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAPIConfig</span>
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">Components</span><span class="p">,</span> <span class="n">Operation</span><span class="p">,</span> <span class="n">SecurityScheme</span>
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAPISpecPlugin</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAPIDocumentPlugin</span>
 </span><span data-line="6">
 </span><span data-line="7">
-</span><span data-line="8"><span class="k">class</span><span class="w"> </span><span class="nc">BearerJWTSpecPlugin</span><span class="p">(</span><span class="n">OpenAPISpecPlugin</span><span class="p">):</span>
+</span><span data-line="8"><span class="k">class</span><span class="w"> </span><span class="nc">BearerJWTDocumentPlugin</span><span class="p">(</span><span class="n">OpenAPIDocumentPlugin</span><span class="p">):</span>
 </span><span data-line="9"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Contribute a ``BearerJWT`` security scheme and require it on every operation.&quot;&quot;&quot;</span>
 </span><span data-line="10">
 </span><span data-line="11">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_components</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Components</span><span class="p">:</span>
@@ -849,7 +849,7 @@ it to every operation:</p>
 </span><span data-line="26">
 </span><span data-line="27"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span>
 </span><span data-line="28">    <span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">list_items</span><span class="p">],</span>
-</span><span data-line="29">    <span class="n">plugins</span><span class="o">=</span><span class="p">[</span><span class="n">BearerJWTSpecPlugin</span><span class="p">()],</span>
+</span><span data-line="29">    <span class="n">plugins</span><span class="o">=</span><span class="p">[</span><span class="n">BearerJWTDocumentPlugin</span><span class="p">()],</span>
 </span><span data-line="30">    <span class="n">openapi_config</span><span class="o">=</span><span class="n">OpenAPIConfig</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;My API&quot;</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0.0&quot;</span><span class="p">),</span>
 </span><span data-line="31"><span class="p">)</span>
 </span></pre></div>

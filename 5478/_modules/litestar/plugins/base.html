@@ -537,8 +537,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="33">    <span class="s2">&quot;DIPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="34">    <span class="s2">&quot;InitPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="35">    <span class="s2">&quot;InitPluginProtocol&quot;</span><span class="p">,</span>
-</span><span data-line="36">    <span class="s2">&quot;OpenAPISchemaPlugin&quot;</span><span class="p">,</span>
-</span><span data-line="37">    <span class="s2">&quot;OpenAPISpecPlugin&quot;</span><span class="p">,</span>
+</span><span data-line="36">    <span class="s2">&quot;OpenAPIDocumentPlugin&quot;</span><span class="p">,</span>
+</span><span data-line="37">    <span class="s2">&quot;OpenAPISchemaPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="38">    <span class="s2">&quot;PluginConfig&quot;</span><span class="p">,</span>
 </span><span data-line="39">    <span class="s2">&quot;PluginProtocol&quot;</span><span class="p">,</span>
 </span><span data-line="40">    <span class="s2">&quot;PluginRegistry&quot;</span><span class="p">,</span>
@@ -941,9 +941,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="368">        <span class="k">return</span> <span class="n">app_config</span>
 </span><span data-line="369">
 </span><span data-line="370">
-<div class="viewcode-block" id="OpenAPISpecPlugin">
-<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin">[docs]</a>
-</span><span data-line="371"><span class="k">class</span><span class="w"> </span><span class="nc">OpenAPISpecPlugin</span><span class="p">:</span>
+<div class="viewcode-block" id="OpenAPIDocumentPlugin">
+<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin">[docs]</a>
+</span><span data-line="371"><span class="k">class</span><span class="w"> </span><span class="nc">OpenAPIDocumentPlugin</span><span class="p">:</span>
 </span><span data-line="372"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Plugin hook for contributing OpenAPI document and operation fragments.</span>
 </span><span data-line="373">
 </span><span data-line="374"><span class="sd">    Subclasses override one or both of :meth:`get_openapi_components` (document-level)</span>
@@ -957,8 +957,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="382">
 </span><span data-line="383">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
 </span><span data-line="384">
-<div class="viewcode-block" id="OpenAPISpecPlugin.get_openapi_components">
-<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin.get_openapi_components">[docs]</a>
+<div class="viewcode-block" id="OpenAPIDocumentPlugin.get_openapi_components">
+<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin.get_openapi_components">[docs]</a>
 </span><span data-line="385">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_components</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Components</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="386"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return OpenAPI components contributed by this plugin.</span>
 </span><span data-line="387">
@@ -973,8 +973,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="396">        <span class="k">return</span> <span class="kc">None</span></div>
 
 </span><span data-line="397">
-<div class="viewcode-block" id="OpenAPISpecPlugin.get_openapi_operation">
-<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPISpecPlugin.get_openapi_operation">[docs]</a>
+<div class="viewcode-block" id="OpenAPIDocumentPlugin.get_openapi_operation">
+<a class="viewcode-back" href="../../../reference/plugins/index.html#litestar.plugins.OpenAPIDocumentPlugin.get_openapi_operation">[docs]</a>
 </span><span data-line="398">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route_handler</span><span class="p">:</span> <span class="n">HTTPRouteHandler</span><span class="p">,</span> <span class="n">http_method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="399"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return an OpenAPI Operation fragment to merge into ``route_handler``&#39;s operation.</span>
 </span><span data-line="400">
@@ -1005,7 +1005,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="423">    <span class="n">CLIPlugin</span><span class="p">,</span>
 </span><span data-line="424">    <span class="n">InitPluginProtocol</span><span class="p">,</span>
 </span><span data-line="425">    <span class="n">OpenAPISchemaPlugin</span><span class="p">,</span>
-</span><span data-line="426">    <span class="n">OpenAPISpecPlugin</span><span class="p">,</span>
+</span><span data-line="426">    <span class="n">OpenAPIDocumentPlugin</span><span class="p">,</span>
 </span><span data-line="427">    <span class="n">ReceiveRoutePlugin</span><span class="p">,</span>
 </span><span data-line="428">    <span class="n">SerializationPlugin</span><span class="p">,</span>
 </span><span data-line="429">    <span class="n">DIPlugin</span><span class="p">,</span>
@@ -1023,7 +1023,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="439">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">{</span>  <span class="c1"># noqa: RUF023</span>
 </span><span data-line="440">        <span class="s2">&quot;init&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement InitPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="441">        <span class="s2">&quot;openapi&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement OpenAPISchemaPlugin&quot;</span><span class="p">,</span>
-</span><span data-line="442">        <span class="s2">&quot;openapi_spec&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement OpenAPISpecPlugin&quot;</span><span class="p">,</span>
+</span><span data-line="442">        <span class="s2">&quot;openapi_document&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement OpenAPIDocumentPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="443">        <span class="s2">&quot;receive_route&quot;</span><span class="p">:</span> <span class="s2">&quot;ReceiveRoutePlugin instances&quot;</span><span class="p">,</span>
 </span><span data-line="444">        <span class="s2">&quot;serialization&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement SerializationPlugin&quot;</span><span class="p">,</span>
 </span><span data-line="445">        <span class="s2">&quot;cli&quot;</span><span class="p">:</span> <span class="s2">&quot;Plugins that implement CLIPlugin&quot;</span><span class="p">,</span>
@@ -1039,7 +1039,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="455">        <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">plugins</span><span class="p">)</span>
 </span><span data-line="456">        <span class="bp">self</span><span class="o">.</span><span class="n">init</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">InitPluginProtocol</span><span class="p">))</span>
 </span><span data-line="457">        <span class="bp">self</span><span class="o">.</span><span class="n">openapi</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">OpenAPISchemaPlugin</span><span class="p">))</span>
-</span><span data-line="458">        <span class="bp">self</span><span class="o">.</span><span class="n">openapi_spec</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">OpenAPISpecPlugin</span><span class="p">))</span>
+</span><span data-line="458">        <span class="bp">self</span><span class="o">.</span><span class="n">openapi_document</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">OpenAPIDocumentPlugin</span><span class="p">))</span>
 </span><span data-line="459">        <span class="bp">self</span><span class="o">.</span><span class="n">receive_route</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">ReceiveRoutePlugin</span><span class="p">))</span>
 </span><span data-line="460">        <span class="bp">self</span><span class="o">.</span><span class="n">serialization</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">SerializationPlugin</span><span class="p">))</span>
 </span><span data-line="461">        <span class="bp">self</span><span class="o">.</span><span class="n">cli</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">CLIPlugin</span><span class="p">))</span>
