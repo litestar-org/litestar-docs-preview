@@ -666,7 +666,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="153">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n">ASGIConnection</span><span class="p">[</span><span class="n">ASGIRouteHandler</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="154"><span class="w">        </span><span class="sd">&quot;&quot;&quot;ASGI app that authorizes the connection and then awaits the handler function.</span>
 </span><span data-line="155">
-</span><span data-line="156"><span class="sd">        .. versionadded:: 3.0</span>
+</span><span data-line="156"><span class="sd">        .. versionadded: 3.0</span>
 </span><span data-line="157">
 </span><span data-line="158"><span class="sd">        Args:</span>
 </span><span data-line="159"><span class="sd">                connection: The ASGI connection</span>
@@ -740,39 +740,35 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="223"><span class="sd">            accepts its own path and any sub path under it. For example, a mount with the path ``/some-path/`` will</span>
 </span><span data-line="224"><span class="sd">            accept requests for ``/some-path/`` and any sub path under this, e.g. ``/some-path/sub-path/`` etc., but</span>
 </span><span data-line="225"><span class="sd">            not ``/some-path-other/``.</span>
-</span><span data-line="226"><span class="sd">        type_encoders: A mapping of types to callables that transform them into types supported for serialization.</span>
-</span><span data-line="227"><span class="sd">        plugin_configs: A sequence of :class:`PluginConfig &lt;.plugins.PluginConfig&gt;` instances</span>
-</span><span data-line="228"><span class="sd">        copy_scope: Copy the ASGI &#39;scope&#39; before calling the wrapped ASGI application. The copy is shallow, so</span>
-</span><span data-line="229"><span class="sd">            nested values such as &#39;scope[&quot;state&quot;]&#39; remain shared, unless &#39;copy_state&#39; is set. Set to &#39;False&#39; if the</span>
-</span><span data-line="230"><span class="sd">            wrapped application is meant to communicate with the outer application through the scope</span>
-</span><span data-line="231"><span class="sd">        parameters: A sequence of :class:`parameter &lt;.params.ParameterKwarg&gt;` definitions that each set ``name``.</span>
-</span><span data-line="232"><span class="sd">            A mapping of them is deprecated.</span>
-</span><span data-line="233"><span class="sd">        handler_class: Route handler class instantiated by the decorator</span>
-</span><span data-line="234"><span class="sd">        lifespan: Run the ASGI lifespan of the wrapped ASGI application during the lifespan of the Litestar</span>
-</span><span data-line="235"><span class="sd">            application the handler is registered on</span>
-</span><span data-line="236"><span class="sd">        copy_state: Copy &#39;scope[&quot;state&quot;]&#39; before calling the wrapped ASGI application. The copy is shallow.</span>
-</span><span data-line="237"><span class="sd">            Requires &#39;copy_scope&#39;</span>
-</span><span data-line="238"><span class="sd">        **kwargs: Any additional kwarg - will be set in the opt dictionary.</span>
-</span><span data-line="239"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="240">
-</span><span data-line="241">    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">AsyncAnyCallable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIRouteHandler</span><span class="p">:</span>
-</span><span data-line="242">        <span class="k">return</span> <span class="n">handler_class</span><span class="p">(</span>
-</span><span data-line="243">            <span class="n">fn</span><span class="o">=</span><span class="n">fn</span><span class="p">,</span>
-</span><span data-line="244">            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
-</span><span data-line="245">            <span class="n">dependencies</span><span class="o">=</span><span class="n">dependencies</span><span class="p">,</span>
-</span><span data-line="246">            <span class="n">exception_handlers</span><span class="o">=</span><span class="n">exception_handlers</span><span class="p">,</span>
-</span><span data-line="247">            <span class="n">guards</span><span class="o">=</span><span class="n">guards</span><span class="p">,</span>
-</span><span data-line="248">            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
-</span><span data-line="249">            <span class="n">opt</span><span class="o">=</span><span class="n">opt</span><span class="p">,</span>
-</span><span data-line="250">            <span class="n">is_mount</span><span class="o">=</span><span class="n">is_mount</span><span class="p">,</span>
-</span><span data-line="251">            <span class="n">signature_namespace</span><span class="o">=</span><span class="n">signature_namespace</span><span class="p">,</span>
-</span><span data-line="252">            <span class="n">copy_scope</span><span class="o">=</span><span class="n">copy_scope</span><span class="p">,</span>
-</span><span data-line="253">            <span class="n">lifespan</span><span class="o">=</span><span class="n">lifespan</span><span class="p">,</span>
-</span><span data-line="254">            <span class="n">copy_state</span><span class="o">=</span><span class="n">copy_state</span><span class="p">,</span>
-</span><span data-line="255">            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span data-line="256">        <span class="p">)</span>
-</span><span data-line="257">
-</span><span data-line="258">    <span class="k">return</span> <span class="n">decorator</span></div>
+</span><span data-line="226"><span class="sd">        copy_scope: Copy the ASGI &#39;scope&#39; before calling the wrapped ASGI application. The copy is shallow, so</span>
+</span><span data-line="227"><span class="sd">            nested values such as &#39;scope[&quot;state&quot;]&#39; remain shared, unless &#39;copy_state&#39; is set. Set to &#39;False&#39; if the</span>
+</span><span data-line="228"><span class="sd">            wrapped application is meant to communicate with the outer application through the scope</span>
+</span><span data-line="229"><span class="sd">        handler_class: Route handler class instantiated by the decorator</span>
+</span><span data-line="230"><span class="sd">        lifespan: Run the ASGI lifespan of the wrapped ASGI application during the lifespan of the Litestar</span>
+</span><span data-line="231"><span class="sd">            application the handler is registered on</span>
+</span><span data-line="232"><span class="sd">        copy_state: Copy &#39;scope[&quot;state&quot;]&#39; before calling the wrapped ASGI application. The copy is shallow.</span>
+</span><span data-line="233"><span class="sd">            Requires &#39;copy_scope&#39;</span>
+</span><span data-line="234"><span class="sd">        **kwargs: Any additional kwarg - will be set in the opt dictionary.</span>
+</span><span data-line="235"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="236">
+</span><span data-line="237">    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">AsyncAnyCallable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ASGIRouteHandler</span><span class="p">:</span>
+</span><span data-line="238">        <span class="k">return</span> <span class="n">handler_class</span><span class="p">(</span>
+</span><span data-line="239">            <span class="n">fn</span><span class="o">=</span><span class="n">fn</span><span class="p">,</span>
+</span><span data-line="240">            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+</span><span data-line="241">            <span class="n">dependencies</span><span class="o">=</span><span class="n">dependencies</span><span class="p">,</span>
+</span><span data-line="242">            <span class="n">exception_handlers</span><span class="o">=</span><span class="n">exception_handlers</span><span class="p">,</span>
+</span><span data-line="243">            <span class="n">guards</span><span class="o">=</span><span class="n">guards</span><span class="p">,</span>
+</span><span data-line="244">            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="245">            <span class="n">opt</span><span class="o">=</span><span class="n">opt</span><span class="p">,</span>
+</span><span data-line="246">            <span class="n">is_mount</span><span class="o">=</span><span class="n">is_mount</span><span class="p">,</span>
+</span><span data-line="247">            <span class="n">signature_namespace</span><span class="o">=</span><span class="n">signature_namespace</span><span class="p">,</span>
+</span><span data-line="248">            <span class="n">copy_scope</span><span class="o">=</span><span class="n">copy_scope</span><span class="p">,</span>
+</span><span data-line="249">            <span class="n">lifespan</span><span class="o">=</span><span class="n">lifespan</span><span class="p">,</span>
+</span><span data-line="250">            <span class="n">copy_state</span><span class="o">=</span><span class="n">copy_state</span><span class="p">,</span>
+</span><span data-line="251">            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="252">        <span class="p">)</span>
+</span><span data-line="253">
+</span><span data-line="254">    <span class="k">return</span> <span class="n">decorator</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">

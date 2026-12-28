@@ -585,8 +585,8 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py attribute">
 <dt class="sig sig-object py" id="litestar.controller.Controller.after_request">
 <span class="sig-name descname"><span class="pre">after_request</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#litestar.types.AfterRequestHookHandler" title="litestar.types.AfterRequestHookHandler"><span class="pre">AfterRequestHookHandler</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#litestar.controller.Controller.after_request" title="Link to this definition">¶</a></dt>
-<dd><p>A sync or async function executed after the route handler function returned and the response object has been resolved.</p>
-<p>It receives the response object and must return a response.</p>
+<dd><p>A sync or async function executed before a <a class="reference internal" href="connection.html#litestar.connection.Request" title="litestar.connection.Request"><code class="xref py py-class docutils literal notranslate"><span class="pre">Request</span></code></a> is passed to any route handler.</p>
+<p>If this function returns a value, the request will not reach the route handler, and instead this value will be used.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -763,14 +763,13 @@ error response is returned.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="litestar.controller.Controller.response_cookies">
 <span class="sig-name descname"><span class="pre">response_cookies</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#litestar.types.ResponseCookies" title="litestar.types.ResponseCookies"><span class="pre">ResponseCookies</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#litestar.controller.Controller.response_cookies" title="Link to this definition">¶</a></dt>
-<dd><p>A sequence of <a class="reference internal" href="datastructures/index.html#litestar.datastructures.Cookie" title="litestar.datastructures.Cookie"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cookie</span></code></a>, or a mapping of cookie names to values.</p>
+<dd><p>A list of <a class="reference internal" href="datastructures/index.html#litestar.datastructures.Cookie" title="litestar.datastructures.Cookie"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cookie</span></code></a> instances.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="litestar.controller.Controller.response_headers">
 <span class="sig-name descname"><span class="pre">response_headers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#litestar.types.ResponseHeaders" title="litestar.types.ResponseHeaders"><span class="pre">ResponseHeaders</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#litestar.controller.Controller.response_headers" title="Link to this definition">¶</a></dt>
-<dd><p>A sequence of <a class="reference internal" href="datastructures/index.html#litestar.datastructures.ResponseHeader" title="litestar.datastructures.ResponseHeader"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResponseHeader</span></code></a>, or a mapping of header names to
-values.</p>
+<dd><p>A string keyed dictionary mapping <a class="reference internal" href="datastructures/index.html#litestar.datastructures.ResponseHeader" title="litestar.datastructures.ResponseHeader"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResponseHeader</span></code></a> instances.</p>
 </dd></dl>
 
 <dl class="py attribute">

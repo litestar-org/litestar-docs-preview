@@ -519,41 +519,38 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="14"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A dependency declaration, converted at handler registration to a</span>
 </span><span data-line="15"><span class="sd">    :class:`~litestar.di.Provider` of ``dependency`` under the key it is declared with: scope</span>
 </span><span data-line="16"><span class="sd">    ``&quot;app&quot;`` with ``use_cache=True``, ``&quot;handler&quot;`` otherwise, and ``sync_to_thread`` as given.</span>
-</span><span data-line="17">
-</span><span data-line="18"><span class="sd">    .. deprecated:: 3.0</span>
-</span><span data-line="19"><span class="sd">        Use :class:`~litestar.di.Provider` instead</span>
-</span><span data-line="20"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="21">
-</span><span data-line="22">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;dependency&quot;</span><span class="p">,</span> <span class="s2">&quot;sync_to_thread&quot;</span><span class="p">,</span> <span class="s2">&quot;use_cache&quot;</span><span class="p">)</span>
-</span><span data-line="23">
+</span><span data-line="17"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="18">
+</span><span data-line="19">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;dependency&quot;</span><span class="p">,</span> <span class="s2">&quot;sync_to_thread&quot;</span><span class="p">,</span> <span class="s2">&quot;use_cache&quot;</span><span class="p">)</span>
+</span><span data-line="20">
 <div class="viewcode-block" id="Provide.__init__">
 <a class="viewcode-back" href="../../../reference/di.html#litestar.di.Provide.__init__">[docs]</a>
-</span><span data-line="24">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="25">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="26">        <span class="n">dependency</span><span class="p">:</span> <span class="n">AnyCallable</span> <span class="o">|</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-</span><span data-line="27">        <span class="n">use_cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="28">        <span class="n">sync_to_thread</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="29">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="30"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Store the arguments, warning that ``Provide`` is deprecated.</span>
-</span><span data-line="31">
-</span><span data-line="32"><span class="sd">        Args:</span>
-</span><span data-line="33"><span class="sd">            dependency: The factory callable</span>
-</span><span data-line="34"><span class="sd">            use_cache: Whether the provider has scope ``&quot;app&quot;`` instead of ``&quot;handler&quot;``</span>
-</span><span data-line="35"><span class="sd">            sync_to_thread: Whether a sync callable runs in a worker thread</span>
-</span><span data-line="36"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="37">        <span class="n">warn_deprecation</span><span class="p">(</span>
-</span><span data-line="38">            <span class="n">version</span><span class="o">=</span><span class="s2">&quot;3.0&quot;</span><span class="p">,</span>
-</span><span data-line="39">            <span class="n">deprecated_name</span><span class="o">=</span><span class="s2">&quot;Provide&quot;</span><span class="p">,</span>
-</span><span data-line="40">            <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;class&quot;</span><span class="p">,</span>
-</span><span data-line="41">            <span class="n">removal_in</span><span class="o">=</span><span class="s2">&quot;4.0&quot;</span><span class="p">,</span>
-</span><span data-line="42">            <span class="n">alternative</span><span class="o">=</span><span class="s2">&quot;litestar.di.Provider&quot;</span><span class="p">,</span>
-</span><span data-line="43">            <span class="n">info</span><span class="o">=</span><span class="s2">&quot;Provide(fn, use_cache, sync_to_thread) is Provider(fn, key=&lt;the key it is declared under&gt;, &quot;</span>
-</span><span data-line="44">            <span class="s2">&quot;scope=&#39;app&#39; if use_cache else &#39;handler&#39;, sync_to_thread=sync_to_thread)&quot;</span><span class="p">,</span>
-</span><span data-line="45">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="46">        <span class="p">)</span>
-</span><span data-line="47">        <span class="bp">self</span><span class="o">.</span><span class="n">dependency</span> <span class="o">=</span> <span class="n">dependency</span>
-</span><span data-line="48">        <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span> <span class="o">=</span> <span class="n">use_cache</span>
-</span><span data-line="49">        <span class="bp">self</span><span class="o">.</span><span class="n">sync_to_thread</span> <span class="o">=</span> <span class="n">sync_to_thread</span></div>
+</span><span data-line="21">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="22">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="23">        <span class="n">dependency</span><span class="p">:</span> <span class="n">AnyCallable</span> <span class="o">|</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+</span><span data-line="24">        <span class="n">use_cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="25">        <span class="n">sync_to_thread</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="26">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="27"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Store the arguments, warning that ``Provide`` is deprecated.</span>
+</span><span data-line="28">
+</span><span data-line="29"><span class="sd">        Args:</span>
+</span><span data-line="30"><span class="sd">            dependency: The factory callable</span>
+</span><span data-line="31"><span class="sd">            use_cache: Whether the provider has scope ``&quot;app&quot;`` instead of ``&quot;handler&quot;``</span>
+</span><span data-line="32"><span class="sd">            sync_to_thread: Whether a sync callable runs in a worker thread</span>
+</span><span data-line="33"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="34">        <span class="n">warn_deprecation</span><span class="p">(</span>
+</span><span data-line="35">            <span class="n">version</span><span class="o">=</span><span class="s2">&quot;3.0&quot;</span><span class="p">,</span>
+</span><span data-line="36">            <span class="n">deprecated_name</span><span class="o">=</span><span class="s2">&quot;Provide&quot;</span><span class="p">,</span>
+</span><span data-line="37">            <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;class&quot;</span><span class="p">,</span>
+</span><span data-line="38">            <span class="n">removal_in</span><span class="o">=</span><span class="s2">&quot;4.0&quot;</span><span class="p">,</span>
+</span><span data-line="39">            <span class="n">alternative</span><span class="o">=</span><span class="s2">&quot;litestar.di.Provider&quot;</span><span class="p">,</span>
+</span><span data-line="40">            <span class="n">info</span><span class="o">=</span><span class="s2">&quot;Provide(fn, use_cache, sync_to_thread) is Provider(fn, key=&lt;the key it is declared under&gt;, &quot;</span>
+</span><span data-line="41">            <span class="s2">&quot;scope=&#39;app&#39; if use_cache else &#39;handler&#39;, sync_to_thread=sync_to_thread)&quot;</span><span class="p">,</span>
+</span><span data-line="42">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="43">        <span class="p">)</span>
+</span><span data-line="44">        <span class="bp">self</span><span class="o">.</span><span class="n">dependency</span> <span class="o">=</span> <span class="n">dependency</span>
+</span><span data-line="45">        <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span> <span class="o">=</span> <span class="n">use_cache</span>
+</span><span data-line="46">        <span class="bp">self</span><span class="o">.</span><span class="n">sync_to_thread</span> <span class="o">=</span> <span class="n">sync_to_thread</span></div>
 </div>
 
 </span></pre></div>
