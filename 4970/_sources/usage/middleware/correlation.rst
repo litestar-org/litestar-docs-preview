@@ -4,7 +4,7 @@ Correlation Middleware
 
 The correlation middleware extracts, generates, and propagates correlation and trace IDs for each connection.
 
-This facilitates distributed tracing and unified logging across microservices and async handlers.
+Use it to attach a consistent ID across handlers, middleware, and downstream libraries.
 
 Features
 --------
@@ -20,12 +20,13 @@ Usage
 
 .. literalinclude:: /examples/middleware/correlation_standalone.py
     :language: python
+    :caption: Standalone correlation middleware
 
 Accessing the correlation ID
 ----------------------------
 
-The active correlation ID is stored on the connection scope and can be retrieved anywhere the scope is available -
-in handlers, dependencies, or other middlewares - using
+The active correlation ID is stored on the connection scope and can be retrieved anywhere the scope is available,
+including handlers, dependencies, and other middleware, using
 :func:`~litestar.middleware.correlation.get_correlation_id`:
 
 .. code-block:: python
@@ -54,13 +55,12 @@ Header behavior
 ---------------
 
 The middleware validates W3C ``traceparent`` values. Values from all other configured headers are treated as opaque
-correlation values. Additional formats, including ``grpc-trace-bin`` and provider-specific headers, can be selected
-without repeating the defaults:
+correlation values. Additional text headers can be selected without repeating the defaults:
 
 .. code-block:: python
 
     CorrelationMiddleware(
-        additional_header_names=("grpc-trace-bin", "x-cloud-trace-context"),
+        additional_header_names=("x-custom-trace-id", "x-forwarded-request-id"),
     )
 
 Use ``header_names`` instead to replace the complete lookup list and control its priority. The two options are
@@ -70,3 +70,30 @@ Incoming scope headers are not modified. By default, the selected correlation ID
 response; set ``response_header_name=None`` to disable this. This response header contains the selected correlation
 value, not a raw copy of the incoming header. The middleware does not propagate correlation headers to outbound
 requests.
+
+Binding downstream context
+--------------------------
+
+Litestar stores the correlation ID on the connection scope and does not maintain a module-level ``ContextVar``. To share
+the ID with libraries that run without an ASGI scope (such as ``structlog`` or a database adapter), pass one or more
+synchronous context manager factories to ``bind``:
+
+.. code-block:: python
+
+    import structlog
+
+    from litestar.middleware.correlation import CorrelationMiddleware
+
+    middleware = CorrelationMiddleware(
+        bind=lambda correlation_id: structlog.contextvars.bound_contextvars(correlation_id=correlation_id),
+    )
+
+When multiple factories are supplied as a sequence, they are entered in order and exited in reverse order around the
+downstream application call.
+
+.. note::
+    If a binder stores the correlation ID in a :class:`contextvars.ContextVar`,
+    :func:`~litestar.concurrency.sync_to_thread`, synchronous generator dependencies, and
+    :class:`~litestar.background_tasks.BackgroundTask` inherit that context.
+    :class:`~litestar.events.SimpleEventEmitter` runs listeners in a separate lifespan worker task and does not inherit
+    per-request context variables.

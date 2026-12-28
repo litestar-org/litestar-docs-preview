@@ -454,6 +454,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#accessing-the-correlation-id">Accessing the correlation ID</a></li>
 <li><a class="reference internal" href="#header-behavior">Header behavior</a></li>
+<li><a class="reference internal" href="#binding-downstream-context">Binding downstream context</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/litestar"
   data-type="github" data-user="litestar-org" data-repo="litestar">
@@ -553,7 +554,7 @@ data-aria-dark="Switch to auto color mode">
           <section id="correlation-middleware">
 <h1>Correlation Middleware<a class="headerlink" href="#correlation-middleware" title="Link to this heading">¶</a></h1>
 <p>The correlation middleware extracts, generates, and propagates correlation and trace IDs for each connection.</p>
-<p>This facilitates distributed tracing and unified logging across microservices and async handlers.</p>
+<p>Use it to attach a consistent ID across handlers, middleware, and downstream libraries.</p>
 <section id="features">
 <h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -566,6 +567,8 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">Standalone correlation middleware</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">Request</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.middleware.correlation</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorrelationMiddleware</span><span class="p">,</span> <span class="n">get_correlation_id</span>
 </span><span data-line="3">
@@ -581,11 +584,12 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="13"><span class="p">)</span>
 </span></pre></div>
 </div>
+</div>
 </section>
 <section id="accessing-the-correlation-id">
 <h2>Accessing the correlation ID<a class="headerlink" href="#accessing-the-correlation-id" title="Link to this heading">¶</a></h2>
-<p>The active correlation ID is stored on the connection scope and can be retrieved anywhere the scope is available -
-in handlers, dependencies, or other middlewares - using
+<p>The active correlation ID is stored on the connection scope and can be retrieved anywhere the scope is available,
+including handlers, dependencies, and other middleware, using
 <a class="reference internal" href="../../reference/middleware/correlation.html#litestar.middleware.correlation.get_correlation_id" title="litestar.middleware.correlation.get_correlation_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_correlation_id()</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.middleware.correlation</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_correlation_id</span>
@@ -610,10 +614,9 @@ in handlers, dependencies, or other middlewares - using
 <section id="header-behavior">
 <h2>Header behavior<a class="headerlink" href="#header-behavior" title="Link to this heading">¶</a></h2>
 <p>The middleware validates W3C <code class="docutils literal notranslate"><span class="pre">traceparent</span></code> values. Values from all other configured headers are treated as opaque
-correlation values. Additional formats, including <code class="docutils literal notranslate"><span class="pre">grpc-trace-bin</span></code> and provider-specific headers, can be selected
-without repeating the defaults:</p>
+correlation values. Additional text headers can be selected without repeating the defaults:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">CorrelationMiddleware</span><span class="p">(</span>
-</span><span data-line="2">    <span class="n">additional_header_names</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;grpc-trace-bin&quot;</span><span class="p">,</span> <span class="s2">&quot;x-cloud-trace-context&quot;</span><span class="p">),</span>
+</span><span data-line="2">    <span class="n">additional_header_names</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;x-custom-trace-id&quot;</span><span class="p">,</span> <span class="s2">&quot;x-forwarded-request-id&quot;</span><span class="p">),</span>
 </span><span data-line="3"><span class="p">)</span>
 </span></pre></div>
 </div>
@@ -623,6 +626,31 @@ mutually exclusive. The middleware does not parse additional or replacement head
 response; set <code class="docutils literal notranslate"><span class="pre">response_header_name=None</span></code> to disable this. This response header contains the selected correlation
 value, not a raw copy of the incoming header. The middleware does not propagate correlation headers to outbound
 requests.</p>
+</section>
+<section id="binding-downstream-context">
+<h2>Binding downstream context<a class="headerlink" href="#binding-downstream-context" title="Link to this heading">¶</a></h2>
+<p>Litestar stores the correlation ID on the connection scope and does not maintain a module-level <code class="docutils literal notranslate"><span class="pre">ContextVar</span></code>. To share
+the ID with libraries that run without an ASGI scope (such as <code class="docutils literal notranslate"><span class="pre">structlog</span></code> or a database adapter), pass one or more
+synchronous context manager factories to <code class="docutils literal notranslate"><span class="pre">bind</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">structlog</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.middleware.correlation</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorrelationMiddleware</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">middleware</span> <span class="o">=</span> <span class="n">CorrelationMiddleware</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">bind</span><span class="o">=</span><span class="k">lambda</span> <span class="n">correlation_id</span><span class="p">:</span> <span class="n">structlog</span><span class="o">.</span><span class="n">contextvars</span><span class="o">.</span><span class="n">bound_contextvars</span><span class="p">(</span><span class="n">correlation_id</span><span class="o">=</span><span class="n">correlation_id</span><span class="p">),</span>
+</span><span data-line="7"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>When multiple factories are supplied as a sequence, they are entered in order and exited in reverse order around the
+downstream application call.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If a binder stores the correlation ID in a <a class="reference external" href="https://docs.python.org/3/library/contextvars.html#contextvars.ContextVar" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">contextvars.ContextVar</span></code></a>,
+<a class="reference internal" href="../../reference/concurrency.html#litestar.concurrency.sync_to_thread" title="litestar.concurrency.sync_to_thread"><code class="xref py py-func docutils literal notranslate"><span class="pre">sync_to_thread()</span></code></a>, synchronous generator dependencies, and
+<a class="reference internal" href="../../reference/background_tasks.html#litestar.background_tasks.BackgroundTask" title="litestar.background_tasks.BackgroundTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">BackgroundTask</span></code></a> inherit that context.
+<a class="reference internal" href="../../reference/events.html#litestar.events.SimpleEventEmitter" title="litestar.events.SimpleEventEmitter"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimpleEventEmitter</span></code></a> runs listeners in a separate lifespan worker task and does not inherit
+per-request context variables.</p>
+</div>
 </section>
 </section>
 
