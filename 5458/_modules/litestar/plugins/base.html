@@ -996,30 +996,36 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="420"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the registered plugin of ``type_``.</span>
 </span><span data-line="421">
 </span><span data-line="422"><span class="sd">        This should be used with subclasses of the plugin protocols.</span>
-</span><span data-line="423"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="424">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">type_</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="425">            <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">:</span>
-</span><span data-line="426">                <span class="n">_name</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
-</span><span data-line="427">                <span class="n">_module</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__module__</span>
-</span><span data-line="428">                <span class="n">_qualname</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="429">                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_module</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="430">                    <span class="k">if</span> <span class="n">_module</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_module</span> <span class="o">!=</span> <span class="s2">&quot;__builtin__&quot;</span>
-</span><span data-line="431">                    <span class="k">else</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__qualname__</span>
-</span><span data-line="432">                <span class="p">)</span>
-</span><span data-line="433">                <span class="k">if</span> <span class="n">type_</span> <span class="ow">in</span> <span class="p">{</span><span class="n">_name</span><span class="p">,</span> <span class="n">_qualname</span><span class="p">}:</span>
-</span><span data-line="434">                    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;PluginT&quot;</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)</span>
-</span><span data-line="435">            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No plugin of type </span><span class="si">{</span><span class="n">type_</span><span class="si">!r}</span><span class="s2"> registered&quot;</span><span class="p">)</span>
-</span><span data-line="436">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="437">            <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;PluginT&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_by_type</span><span class="p">[</span><span class="n">type_</span><span class="p">])</span>  <span class="c1"># type: ignore[index]</span>
-</span><span data-line="438">        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="439">            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No plugin of type </span><span class="si">{</span><span class="n">type_</span><span class="o">.</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> registered&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+</span><span data-line="423">
+</span><span data-line="424"><span class="sd">        Args:</span>
+</span><span data-line="425"><span class="sd">            type_: A plugin class, or the name of one.</span>
+</span><span data-line="426">
+</span><span data-line="427"><span class="sd">        Raises:</span>
+</span><span data-line="428"><span class="sd">            KeyError: If no such plugin is registered.</span>
+</span><span data-line="429"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="430">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">type_</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="431">            <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">:</span>
+</span><span data-line="432">                <span class="n">_name</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+</span><span data-line="433">                <span class="n">_module</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__module__</span>
+</span><span data-line="434">                <span class="n">_qualname</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="435">                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_module</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="436">                    <span class="k">if</span> <span class="n">_module</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_module</span> <span class="o">!=</span> <span class="s2">&quot;__builtin__&quot;</span>
+</span><span data-line="437">                    <span class="k">else</span> <span class="n">plugin</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__qualname__</span>
+</span><span data-line="438">                <span class="p">)</span>
+</span><span data-line="439">                <span class="k">if</span> <span class="n">type_</span> <span class="ow">in</span> <span class="p">{</span><span class="n">_name</span><span class="p">,</span> <span class="n">_qualname</span><span class="p">}:</span>
+</span><span data-line="440">                    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;PluginT&quot;</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)</span>
+</span><span data-line="441">            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No plugin of type </span><span class="si">{</span><span class="n">type_</span><span class="si">!r}</span><span class="s2"> registered&quot;</span><span class="p">)</span>
+</span><span data-line="442">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="443">            <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;PluginT&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_by_type</span><span class="p">[</span><span class="n">type_</span><span class="p">])</span>  <span class="c1"># type: ignore[index]</span>
+</span><span data-line="444">        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="445">            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No plugin of type </span><span class="si">{</span><span class="n">type_</span><span class="o">.</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> registered&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
 
-</span><span data-line="440">
-</span><span data-line="441">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">PluginProtocol</span><span class="p">]:</span>
-</span><span data-line="442">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">)</span>
-</span><span data-line="443">
-</span><span data-line="444">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">PluginProtocol</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="445">        <span class="k">return</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span></div>
+</span><span data-line="446">
+</span><span data-line="447">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">PluginProtocol</span><span class="p">]:</span>
+</span><span data-line="448">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">)</span>
+</span><span data-line="449">
+</span><span data-line="450">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">PluginProtocol</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="451">        <span class="k">return</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">

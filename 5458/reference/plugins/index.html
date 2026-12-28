@@ -489,13 +489,13 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry"><code class="docutils literal notranslate"><span class="pre">PluginRegistry</span></code></a><ul>
-<li><a class="reference internal" href="#litestar.plugins.PluginRegistry.get"><code class="docutils literal notranslate">get()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.init"><code class="docutils literal notranslate">init</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.openapi"><code class="docutils literal notranslate">openapi</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.receive_route"><code class="docutils literal notranslate">receive_route</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.serialization"><code class="docutils literal notranslate">serialization</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.cli"><code class="docutils literal notranslate">cli</span></code></a></li>
 <li><a class="reference internal" href="#litestar.plugins.PluginRegistry.di"><code class="docutils literal notranslate">di</span></code></a></li>
+<li><a class="reference internal" href="#litestar.plugins.PluginRegistry.get"><code class="docutils literal notranslate">get()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.plugins.PluginProtocol"><code class="docutils literal notranslate"><span class="pre">PluginProtocol</span></code></a></li>
@@ -917,13 +917,6 @@ default, return the current config (i.e. closest layer wins)</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.plugins.</span></span><span class="sig-name descname"><span class="pre">PluginRegistry</span></span><a class="reference internal" href="../../_modules/litestar/plugins/base.html#PluginRegistry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.PluginRegistry" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The plugins of an application, available as <code class="docutils literal notranslate"><span class="pre">app.plugins</span></code>.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="litestar.plugins.PluginRegistry.get">
-<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type_</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/litestar/plugins/base.html#PluginRegistry.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.PluginRegistry.get" title="Link to this definition">¶</a></dt>
-<dd><p>Return the registered plugin of <code class="docutils literal notranslate"><span class="pre">type_</span></code>, a plugin class or the name of one. Raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a> if there
-is none.</p>
-</dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="litestar.plugins.PluginRegistry.init">
 <span class="sig-name descname"><span class="pre">init</span></span><a class="headerlink" href="#litestar.plugins.PluginRegistry.init" title="Link to this definition">¶</a></dt>
@@ -958,6 +951,21 @@ is none.</p>
 <dt class="sig sig-object py" id="litestar.plugins.PluginRegistry.di">
 <span class="sig-name descname"><span class="pre">di</span></span><a class="headerlink" href="#litestar.plugins.PluginRegistry.di" title="Link to this definition">¶</a></dt>
 <dd><p>DIPlugin instances</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="litestar.plugins.PluginRegistry.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../openapi/spec.html#litestar.openapi.spec.Schema.type" title="litestar.openapi.spec.Schema.type"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">PluginT</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">PluginT</span></span></span><a class="reference internal" href="../../_modules/litestar/plugins/base.html#PluginRegistry.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.plugins.PluginRegistry.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return the registered plugin of <code class="docutils literal notranslate"><span class="pre">type_</span></code>.</p>
+<p>This should be used with subclasses of the plugin protocols.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="target" id="litestar.plugins.PluginRegistry.get.params.type_"></span><strong>type_</strong><a class="paramlink headerlink reference internal" href="#litestar.plugins.PluginRegistry.get.params.type_">¶</a> – A plugin class, or the name of one.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If no such plugin is registered.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
