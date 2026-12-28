@@ -215,7 +215,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#using-openapi-ui-plugins">Using OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#configuring-openapi-ui-plugins">Configuring OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#configuring-the-openapi-root-path">Configuring the OpenAPI Root Path</a></li>
-<li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#restricting-access-to-the-documentation">Restricting access to the documentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#building-your-own-openapi-ui-plugin">Building your own OpenAPI UI Plugin</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#interacting-with-the-router">Interacting with the <code class="docutils literal notranslate"><span class="pre">Router</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#oauth2-in-swagger-ui">OAuth2 in Swagger UI</a></li>
@@ -577,11 +576,9 @@ but it is suitable for basic applications such as caching and has generally the 
 Litestar internally. If you plan to enable <a class="reference internal" href="../reference/cli.html"><span class="doc">multiple web workers</span></a> and you need inter-process communication
 across multiple worker processes, you should use one of the other non-memory stores instead.</p>
 </dd>
-<dt><a class="reference internal" href="../reference/stores/file.html#litestar.stores.file.FileStore" title="litestar.stores.file.FileStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileStore</span></code></a></dt><dd><p>A store that saves data as files on disk. Persistence is built in, and data is easy to back up.
+<dt><a class="reference internal" href="../reference/stores/file.html#litestar.stores.file.FileStore" title="litestar.stores.file.FileStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileStore</span></code></a></dt><dd><p>A store that saves data as files on disk. Persistence is built in, and data is easy to extract and back up.
 It is slower compared to in-memory solutions, and primarily suitable for situations when larger amounts of data
-need to be stored, is particularly long-lived, or persistence has a very high importance. Offers <a class="reference internal" href="#namespacing">namespacing</a>.
-The parent of its directory has to exist, unless it is <a class="reference internal" href="#managing-stores-with-the-registry">registered</a> with
-<code class="docutils literal notranslate"><span class="pre">create_directories=True</span></code>, in which case missing directories are created when the application starts.</p>
+need to be stored, is particularly long-lived, or persistence has a very high importance. Offers <a class="reference internal" href="#namespacing">namespacing</a>.</p>
 </dd>
 <dt><a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore" title="litestar.stores.redis.RedisStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisStore</span></code></a></dt><dd><p>A store backend by <a class="reference external" href="https://redis.io/">redis</a>. It offers all the guarantees and features of Redis, making it
 suitable for almost all applications. Offers <a class="reference internal" href="#namespacing">namespacing</a>.</p>
@@ -685,7 +682,7 @@ explicitly via <a class="reference internal" href="../reference/stores/memory.ht
 indefinitely.</p>
 <p>In this example, an <a class="reference internal" href="lifecycle-hooks.html#after-response"><span class="std std-ref">after_response</span></a> handler is used to delete expired items at most every 30
 second:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">Request</span>
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.stores.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemoryStore</span>
@@ -694,11 +691,11 @@ second:</p>
 </span><span data-line="7">
 </span><span data-line="8">
 </span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">after_response</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="10">    <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
-</span><span data-line="11">    <span class="n">last_cleared</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;store_last_cleared&quot;</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
-</span><span data-line="12">    <span class="k">if</span> <span class="n">now</span> <span class="o">-</span> <span class="n">last_cleared</span> <span class="o">&gt;</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-</span><span data-line="13">        <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;store_last_cleared&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">now</span>
-</span><span data-line="14">        <span class="k">await</span> <span class="n">memory_store</span><span class="o">.</span><span class="n">delete_expired</span><span class="p">()</span>
+</span><span data-line="10">    <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span>
+</span><span data-line="11">    <span class="n">last_cleared</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;store_last_cleared&quot;</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+</span><span data-line="12">    <span class="k">if</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span> <span class="o">-</span> <span class="n">last_cleared</span> <span class="o">&gt;</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="13">        <span class="k">await</span> <span class="n">memory_store</span><span class="o">.</span><span class="n">delete_expired</span><span class="p">()</span>
+</span><span data-line="14">    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;store_last_cleared&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">now</span>
 </span><span data-line="15">
 </span><span data-line="16">
 </span><span data-line="17"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">after_response</span><span class="o">=</span><span class="n">after_response</span><span class="p">)</span>
@@ -710,14 +707,14 @@ second:</p>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.stores.file</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileStore</span>
 </span><span data-line="5">
-</span><span data-line="6"><span class="n">file_store</span> <span class="o">=</span> <span class="n">FileStore</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span> <span class="n">create_directories</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">file_store</span> <span class="o">=</span> <span class="n">FileStore</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">))</span>
 </span><span data-line="7">
 </span><span data-line="8">
 </span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_startup</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="10">    <span class="k">await</span> <span class="n">file_store</span><span class="o">.</span><span class="n">delete_expired</span><span class="p">()</span>
 </span><span data-line="11">
 </span><span data-line="12">
-</span><span data-line="13"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">stores</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;files&quot;</span><span class="p">:</span> <span class="n">file_store</span><span class="p">},</span> <span class="n">on_startup</span><span class="o">=</span><span class="p">[</span><span class="n">on_startup</span><span class="p">])</span>
+</span><span data-line="13"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">on_startup</span><span class="o">=</span><span class="p">[</span><span class="n">on_startup</span><span class="p">])</span>
 </span></pre></div>
 </div>
 <div class="admonition note">
@@ -778,60 +775,22 @@ will only affect itself and its child namespaces.</p>
 will use the <code class="docutils literal notranslate"><span class="pre">LITESTAR</span></code> prefix when storing data in redis.
 <a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore.delete_all" title="litestar.stores.redis.RedisStore.delete_all"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RedisStore.delete_all</span></code></a> is implemented in such a way that it will only delete
 keys matching the current namespace, making it safe and side-effect free.</p>
-<p>The prefix can be turned off by explicitly passing <code class="docutils literal notranslate"><span class="pre">namespace=None</span></code> to the store when creating a new instance, in
-which case <code class="docutils literal notranslate"><span class="pre">delete_all</span></code> is not available.</p>
+<p>This can be turned off by explicitly passing <code class="docutils literal notranslate"><span class="pre">namespace=None</span></code> to the store when creating a new instance.</p>
 </div>
-<div class="sd-tab-set docutils">
-<input id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="3.11" for="sd-tab-item-0">
-Python 3.11+</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncGenerator</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.stores.redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RedisStore</span>
 </span><span data-line="3">
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.stores.redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RedisStore</span>
-</span><span data-line="6">
-</span><span data-line="7"><span class="n">root_store</span> <span class="o">=</span> <span class="n">RedisStore</span><span class="o">.</span><span class="n">with_client</span><span class="p">()</span>
-</span><span data-line="8"><span class="n">cache_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>
-</span><span data-line="9"><span class="n">session_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;sessions&quot;</span><span class="p">)</span>
-</span><span data-line="10">
+</span><span data-line="4"><span class="n">root_store</span> <span class="o">=</span> <span class="n">RedisStore</span><span class="o">.</span><span class="n">with_client</span><span class="p">()</span>
+</span><span data-line="5"><span class="n">cache_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">session_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;sessions&quot;</span><span class="p">)</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_shutdown</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="10">    <span class="k">await</span> <span class="n">cache_store</span><span class="o">.</span><span class="n">delete_all</span><span class="p">()</span>
 </span><span data-line="11">
-</span><span data-line="12"><span class="nd">@asynccontextmanager</span>
-</span><span data-line="13"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="14">    <span class="k">async</span> <span class="k">with</span> <span class="n">root_store</span><span class="p">:</span>
-</span><span data-line="15">        <span class="k">yield</span>
-</span><span data-line="16">        <span class="k">await</span> <span class="n">cache_store</span><span class="o">.</span><span class="n">delete_all</span><span class="p">()</span>
-</span><span data-line="17">
-</span><span data-line="18">
-</span><span data-line="19"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">lifespan</span><span class="o">=</span><span class="p">[</span><span class="n">lifespan</span><span class="p">])</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">on_shutdown</span><span class="o">=</span><span class="p">[</span><span class="n">on_shutdown</span><span class="p">])</span>
 </span></pre></div>
-</div>
-</div>
-<input checked="checked" id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="3.13" for="sd-tab-item-1">
-Python 3.13+</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncGenerator</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span>
-</span><span data-line="3">
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.stores.redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RedisStore</span>
-</span><span data-line="6">
-</span><span data-line="7"><span class="n">root_store</span> <span class="o">=</span> <span class="n">RedisStore</span><span class="o">.</span><span class="n">with_client</span><span class="p">()</span>
-</span><span data-line="8"><span class="n">cache_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>
-</span><span data-line="9"><span class="n">session_store</span> <span class="o">=</span> <span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">(</span><span class="s2">&quot;sessions&quot;</span><span class="p">)</span>
-</span><span data-line="10">
-</span><span data-line="11">
-</span><span data-line="12"><span class="nd">@asynccontextmanager</span>
-</span><span data-line="13"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="14">    <span class="k">async</span> <span class="k">with</span> <span class="n">root_store</span><span class="p">:</span>
-</span><span data-line="15">        <span class="k">yield</span>
-</span><span data-line="16">        <span class="k">await</span> <span class="n">cache_store</span><span class="o">.</span><span class="n">delete_all</span><span class="p">()</span>
-</span><span data-line="17">
-</span><span data-line="18">
-</span><span data-line="19"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">lifespan</span><span class="o">=</span><span class="p">[</span><span class="n">lifespan</span><span class="p">])</span>
-</span></pre></div>
-</div>
-</div>
 </div>
 <p>Even though all three stores defined here use the same Redis instance, calling <code class="docutils literal notranslate"><span class="pre">delete_all</span></code> on the <code class="docutils literal notranslate"><span class="pre">cache_store</span></code>
 will not affect data within the <code class="docutils literal notranslate"><span class="pre">session_store</span></code>.</p>
@@ -972,12 +931,11 @@ with minimal boilerplate:</p>
 </span><span data-line="16"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span>
 </span><span data-line="17">    <span class="p">[</span><span class="n">cached_handler</span><span class="p">],</span>
 </span><span data-line="18">    <span class="n">stores</span><span class="o">=</span><span class="n">StoreRegistry</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">root_store</span><span class="o">.</span><span class="n">with_namespace</span><span class="p">),</span>
-</span><span data-line="19">    <span class="n">lifespan</span><span class="o">=</span><span class="p">[</span><span class="n">root_store</span><span class="p">],</span>
-</span><span data-line="20">    <span class="n">middleware</span><span class="o">=</span><span class="p">[</span>
-</span><span data-line="21">        <span class="n">RateLimitMiddleware</span><span class="p">((</span><span class="s2">&quot;second&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
-</span><span data-line="22">        <span class="n">ServerSideSessionConfig</span><span class="p">()</span><span class="o">.</span><span class="n">middleware</span><span class="p">,</span>
-</span><span data-line="23">    <span class="p">],</span>
-</span><span data-line="24"><span class="p">)</span>
+</span><span data-line="19">    <span class="n">middleware</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="20">        <span class="n">RateLimitMiddleware</span><span class="p">((</span><span class="s2">&quot;second&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+</span><span data-line="21">        <span class="n">ServerSideSessionConfig</span><span class="p">()</span><span class="o">.</span><span class="n">middleware</span><span class="p">,</span>
+</span><span data-line="22">    <span class="p">],</span>
+</span><span data-line="23"><span class="p">)</span>
 </span></pre></div>
 </div>
 <p>Without any extra configuration, every call to <code class="docutils literal notranslate"><span class="pre">app.stores.get</span></code> with a unique name will return a namespace for this
@@ -985,11 +943,9 @@ name only, while re-using the underlying Redis instance.</p>
 </section>
 <section id="store-lifetime">
 <h3>Store lifetime<a class="headerlink" href="#store-lifetime" title="Link to this heading">¶</a></h3>
-<p>Only stores passed to the application via <code class="docutils literal notranslate"><span class="pre">stores</span></code> are opened when it starts and closed when it is shut down. Stores
-created by a default factory, or outside of the registry, are not. To have the application manage such a store, or the
-root store its namespaces are created from, pass it to <code class="docutils literal notranslate"><span class="pre">lifespan</span></code>, as shown in the example above.</p>
-<p>If you are not using the class method <a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore.with_client" title="litestar.stores.redis.RedisStore.with_client"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RedisStore.with_client</span></code></a> and passing in your own Redis instance,
-closing the store does not close the Redis instance, and you’re responsible to do so yourself.</p>
+<p>Stores may not be automatically closed when the application is shut down.
+This is the case in particular for the RedisStore if you are not using the class method <a class="reference internal" href="../reference/stores/redis.html#litestar.stores.redis.RedisStore.with_client" title="litestar.stores.redis.RedisStore.with_client"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RedisStore.with_client</span></code></a> and passing in your own Redis instance.
+In this case you’re responsible to close the Redis instance yourself.</p>
 </section>
 </section>
 </section>
