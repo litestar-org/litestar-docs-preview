@@ -63,7 +63,10 @@
             <span>About</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev/about">
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="https://litestar.dev">
+                <span>Official Website</span>
+                <small>The Litestar project website</small>
+              </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
               </a></li><li><a href="https://litestar.dev/about/litestar-releases">
@@ -96,9 +99,6 @@
               </a></li><li><a href="https://github.com/orgs/litestar-org/discussions">
                 <span>GitHub Discussions</span>
                 <small>GitHub Discussions</small>
-              </a></li><li><a href="https://stackoverflow.com/questions/tagged/litestar">
-                <span>Stack Overflow</span>
-                <small>We monitor the <code><b>litestar</b></code> tag on Stack Overflow</small>
               </a></li></ul>
       </li><li class="link">
           <a href="https://github.com/sponsors/Litestar-Org">
@@ -113,7 +113,7 @@
       <span class="hidden md:inline">3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
-    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
+    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
   </div><div class="sy-head-socials">
 <a href="https://twitter.com/LitestarAPI" aria-label="X (Twitter)">
   <iconify-icon icon="prime:twitter"></iconify-icon>
@@ -290,7 +290,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/allowed_hosts.html">allowed_hosts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/authentication.html">authentication</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/compression.html">compression</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/csrf.html">csrf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/logging.html">logging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/rate_limit.html">rate_limit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/middleware/session/index.html">session</a><ul>
@@ -308,7 +307,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/openapi/spec.html">spec</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../reference/pagination.html">pagination</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/params.html">params</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/plugins/index.html">plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/plugins/attrs.html">attrs</a></li>
@@ -343,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -625,295 +624,277 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="113"><span class="sd">    Args:</span>
 </span><span data-line="114"><span class="sd">        value: A value to serialized</span>
 </span><span data-line="115"><span class="sd">        type_encoders: Mapping of types to callables to transforming types</span>
-</span><span data-line="116"><span class="sd">        encoding: Target encoding, passed on to :class:`TypeEncoder` instances. ``None`` if unknown</span>
+</span><span data-line="116"><span class="sd">        encoding: Target encoding, used to select the callable of :class:`TypeEncoder` instances</span>
 </span><span data-line="117"><span class="sd">    Returns:</span>
 </span><span data-line="118"><span class="sd">        A serialized value</span>
 </span><span data-line="119"><span class="sd">    Raises:</span>
 </span><span data-line="120"><span class="sd">        TypeError: if value is not supported</span>
 </span><span data-line="121"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="122">    <span class="n">type_encoders</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">DEFAULT_TYPE_ENCODERS</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">type_encoders</span> <span class="ow">or</span> <span class="p">{})}</span>
+</span><span data-line="122">    <span class="n">type_encoders</span> <span class="o">=</span> <span class="n">type_encoders</span> <span class="ow">or</span> <span class="p">{}</span>
 </span><span data-line="123">
 </span><span data-line="124">    <span class="k">for</span> <span class="n">base</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
-</span><span data-line="125">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="126">            <span class="n">encoder</span> <span class="o">=</span> <span class="n">type_encoders</span><span class="p">[</span><span class="n">base</span><span class="p">]</span>
-</span><span data-line="127">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-</span><span data-line="128">            <span class="k">continue</span>
-</span><span data-line="129">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="130">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">TypeEncoder</span><span class="p">):</span>
-</span><span data-line="131">                <span class="n">encoder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">encoding</span> <span class="ow">or</span> <span class="s2">&quot;default&quot;</span><span class="p">)</span>
-</span><span data-line="132">            <span class="k">return</span> <span class="n">encoder</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="133">
-</span><span data-line="134">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+</span><span data-line="125">        <span class="k">if</span> <span class="p">(</span><span class="n">encoder</span> <span class="o">:=</span> <span class="n">type_encoders</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span><span class="p">)</span> <span class="ow">or</span> <span class="n">DEFAULT_TYPE_ENCODERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="126">            <span class="k">if</span> <span class="n">encoding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">TypeEncoder</span><span class="p">):</span>
+</span><span data-line="127">                <span class="n">encoder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">encoding</span><span class="p">)</span>
+</span><span data-line="128">            <span class="k">return</span> <span class="n">encoder</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="129">
+</span><span data-line="130">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
 
-</span><span data-line="135">
-</span><span data-line="136">
+</span><span data-line="131">
+</span><span data-line="132">
 <div class="viewcode-block" id="default_deserializer">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.default_deserializer">[docs]</a>
-</span><span data-line="137"><span class="k">def</span><span class="w"> </span><span class="nf">default_deserializer</span><span class="p">(</span>
-</span><span data-line="138">    <span class="n">target_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="139"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
-</span><span data-line="140"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform values non-natively supported by ``msgspec``</span>
-</span><span data-line="141">
-</span><span data-line="142"><span class="sd">    Args:</span>
-</span><span data-line="143"><span class="sd">        target_type: Encountered type</span>
-</span><span data-line="144"><span class="sd">        value: Value to coerce</span>
-</span><span data-line="145"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
+</span><span data-line="133"><span class="k">def</span><span class="w"> </span><span class="nf">default_deserializer</span><span class="p">(</span>
+</span><span data-line="134">    <span class="n">target_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="135"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+</span><span data-line="136"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform values non-natively supported by ``msgspec``</span>
+</span><span data-line="137">
+</span><span data-line="138"><span class="sd">    Args:</span>
+</span><span data-line="139"><span class="sd">        target_type: Encountered type</span>
+</span><span data-line="140"><span class="sd">        value: Value to coerce</span>
+</span><span data-line="141"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
+</span><span data-line="142">
+</span><span data-line="143"><span class="sd">    Returns:</span>
+</span><span data-line="144"><span class="sd">        A ``msgspec``-supported type</span>
+</span><span data-line="145"><span class="sd">    &quot;&quot;&quot;</span>
 </span><span data-line="146">
-</span><span data-line="147"><span class="sd">    Returns:</span>
-</span><span data-line="148"><span class="sd">        A ``msgspec``-supported type</span>
-</span><span data-line="149"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="150">
-</span><span data-line="151">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures.state</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImmutableState</span>
-</span><span data-line="152">
-</span><span data-line="153">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="154">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_type</span><span class="p">):</span>
-</span><span data-line="155">            <span class="k">return</span> <span class="n">value</span>
-</span><span data-line="156">    <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="157">        <span class="c1"># we might get a TypeError here if target_type is a subscribed generic. For</span>
-</span><span data-line="158">        <span class="c1"># performance reasons, we let this happen and only unwrap this when we&#39;re</span>
-</span><span data-line="159">        <span class="c1"># certain this might be the case</span>
-</span><span data-line="160">        <span class="k">if</span> <span class="p">(</span><span class="n">origin</span> <span class="o">:=</span> <span class="n">get_origin_or_inner_type</span><span class="p">(</span><span class="n">target_type</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="161">            <span class="n">target_type</span> <span class="o">=</span> <span class="n">origin</span>
-</span><span data-line="162">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_type</span><span class="p">):</span>
-</span><span data-line="163">                <span class="k">return</span> <span class="n">value</span>
-</span><span data-line="164">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="165">            <span class="k">raise</span> <span class="n">exc</span>
-</span><span data-line="166">
-</span><span data-line="167">    <span class="k">if</span> <span class="n">type_decoders</span><span class="p">:</span>
-</span><span data-line="168">        <span class="k">for</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">decoder</span> <span class="ow">in</span> <span class="n">type_decoders</span><span class="p">:</span>
-</span><span data-line="169">            <span class="k">if</span> <span class="n">predicate</span><span class="p">(</span><span class="n">target_type</span><span class="p">):</span>
-</span><span data-line="170">                <span class="k">return</span> <span class="n">decoder</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-</span><span data-line="171">
-</span><span data-line="172">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="p">(</span><span class="n">PurePath</span><span class="p">,</span> <span class="n">ImmutableState</span><span class="p">,</span> <span class="n">UUID</span><span class="p">)):</span>
-</span><span data-line="173">        <span class="k">return</span> <span class="n">target_type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="174">
-</span><span data-line="175">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">SecretBytes</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">str</span><span class="p">)):</span>
-</span><span data-line="176">        <span class="k">return</span> <span class="n">SecretBytes</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span><span class="p">)</span>
-</span><span data-line="177">
-</span><span data-line="178">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">SecretString</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="179">        <span class="k">return</span> <span class="n">SecretString</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="180">
-</span><span data-line="181">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+</span><span data-line="147">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures.state</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImmutableState</span>
+</span><span data-line="148">
+</span><span data-line="149">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="150">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_type</span><span class="p">):</span>
+</span><span data-line="151">            <span class="k">return</span> <span class="n">value</span>
+</span><span data-line="152">    <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="153">        <span class="c1"># we might get a TypeError here if target_type is a subscribed generic. For</span>
+</span><span data-line="154">        <span class="c1"># performance reasons, we let this happen and only unwrap this when we&#39;re</span>
+</span><span data-line="155">        <span class="c1"># certain this might be the case</span>
+</span><span data-line="156">        <span class="k">if</span> <span class="p">(</span><span class="n">origin</span> <span class="o">:=</span> <span class="n">get_origin_or_inner_type</span><span class="p">(</span><span class="n">target_type</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="157">            <span class="n">target_type</span> <span class="o">=</span> <span class="n">origin</span>
+</span><span data-line="158">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_type</span><span class="p">):</span>
+</span><span data-line="159">                <span class="k">return</span> <span class="n">value</span>
+</span><span data-line="160">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="161">            <span class="k">raise</span> <span class="n">exc</span>
+</span><span data-line="162">
+</span><span data-line="163">    <span class="k">if</span> <span class="n">type_decoders</span><span class="p">:</span>
+</span><span data-line="164">        <span class="k">for</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">decoder</span> <span class="ow">in</span> <span class="n">type_decoders</span><span class="p">:</span>
+</span><span data-line="165">            <span class="k">if</span> <span class="n">predicate</span><span class="p">(</span><span class="n">target_type</span><span class="p">):</span>
+</span><span data-line="166">                <span class="k">return</span> <span class="n">decoder</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</span><span data-line="167">
+</span><span data-line="168">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="p">(</span><span class="n">PurePath</span><span class="p">,</span> <span class="n">ImmutableState</span><span class="p">,</span> <span class="n">UUID</span><span class="p">)):</span>
+</span><span data-line="169">        <span class="k">return</span> <span class="n">target_type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="170">
+</span><span data-line="171">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">SecretBytes</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">str</span><span class="p">)):</span>
+</span><span data-line="172">        <span class="k">return</span> <span class="n">SecretBytes</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span><span class="p">)</span>
+</span><span data-line="173">
+</span><span data-line="174">    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">target_type</span><span class="p">,</span> <span class="n">SecretString</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="175">        <span class="k">return</span> <span class="n">SecretString</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="176">
+</span><span data-line="177">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
 
+</span><span data-line="178">
+</span><span data-line="179">
+</span><span data-line="180"><span class="k">class</span><span class="w"> </span><span class="nc">_Serializer</span><span class="p">(</span><span class="n">partial</span><span class="p">):</span>
+</span><span data-line="181"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Serializer that :func:`encode_json` and :func:`encode_msgpack` bind to their encoding.&quot;&quot;&quot;</span>
 </span><span data-line="182">
-</span><span data-line="183">
-</span><span data-line="184"><span class="k">class</span><span class="w"> </span><span class="nc">_Serializer</span><span class="p">:</span>
-</span><span data-line="185"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Serializer bound to type encoders; ``json``/``msgpack`` return it bound to that encoding.&quot;&quot;&quot;</span>
-</span><span data-line="186">
-</span><span data-line="187">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;type_encoders&quot;</span><span class="p">,)</span>
-</span><span data-line="188">
-</span><span data-line="189">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="190">        <span class="bp">self</span><span class="o">.</span><span class="n">type_encoders</span> <span class="o">=</span> <span class="n">type_encoders</span>
+</span><span data-line="183">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
+</span><span data-line="184">
+</span><span data-line="185">
+</span><span data-line="186"><span class="n">_msgspec_json_encoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">enc_hook</span><span class="o">=</span><span class="n">default_serializer</span><span class="p">)</span>
+</span><span data-line="187"><span class="n">_msgspec_json_decoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">dec_hook</span><span class="o">=</span><span class="n">default_deserializer</span><span class="p">)</span>
+</span><span data-line="188"><span class="n">_msgspec_msgpack_encoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">enc_hook</span><span class="o">=</span><span class="n">default_serializer</span><span class="p">)</span>
+</span><span data-line="189"><span class="n">_msgspec_msgpack_decoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">dec_hook</span><span class="o">=</span><span class="n">default_deserializer</span><span class="p">)</span>
+</span><span data-line="190">
 </span><span data-line="191">
-</span><span data-line="192">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="193">        <span class="k">return</span> <span class="n">default_serializer</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">type_encoders</span><span class="p">)</span>
-</span><span data-line="194">
-</span><span data-line="195">    <span class="nd">@property</span>
-</span><span data-line="196">    <span class="k">def</span><span class="w"> </span><span class="nf">json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Serializer</span><span class="p">:</span>
-</span><span data-line="197">        <span class="k">return</span> <span class="n">get_serializer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">type_encoders</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">)</span>
-</span><span data-line="198">
-</span><span data-line="199">    <span class="nd">@property</span>
-</span><span data-line="200">    <span class="k">def</span><span class="w"> </span><span class="nf">msgpack</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Serializer</span><span class="p">:</span>
-</span><span data-line="201">        <span class="k">return</span> <span class="n">get_serializer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">type_encoders</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;msgpack&quot;</span><span class="p">)</span>
-</span><span data-line="202">
-</span><span data-line="203">
-</span><span data-line="204"><span class="n">_msgspec_json_encoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">enc_hook</span><span class="o">=</span><span class="n">default_serializer</span><span class="p">)</span>
-</span><span data-line="205"><span class="n">_msgspec_json_decoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">dec_hook</span><span class="o">=</span><span class="n">default_deserializer</span><span class="p">)</span>
-</span><span data-line="206"><span class="n">_msgspec_msgpack_encoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">enc_hook</span><span class="o">=</span><span class="n">default_serializer</span><span class="p">)</span>
-</span><span data-line="207"><span class="n">_msgspec_msgpack_decoder</span> <span class="o">=</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">dec_hook</span><span class="o">=</span><span class="n">default_deserializer</span><span class="p">)</span>
-</span><span data-line="208">
-</span><span data-line="209">
 <div class="viewcode-block" id="encode_json">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.encode_json">[docs]</a>
-</span><span data-line="210"><span class="k">def</span><span class="w"> </span><span class="nf">encode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">serializer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="211"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Encode a value into JSON.</span>
-</span><span data-line="212">
-</span><span data-line="213"><span class="sd">    Args:</span>
-</span><span data-line="214"><span class="sd">        value: Value to encode</span>
-</span><span data-line="215"><span class="sd">        serializer: Optional callable to support non-natively supported types. Use</span>
-</span><span data-line="216"><span class="sd">            :func:`get_serializer` to honour :class:`TypeEncoder` instances.</span>
-</span><span data-line="217">
-</span><span data-line="218"><span class="sd">    Returns:</span>
-</span><span data-line="219"><span class="sd">        JSON as bytes</span>
-</span><span data-line="220">
-</span><span data-line="221"><span class="sd">    Raises:</span>
-</span><span data-line="222"><span class="sd">        SerializationException: If error encoding ``obj``.</span>
-</span><span data-line="223"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="224">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="225">        <span class="k">if</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="226">            <span class="k">return</span> <span class="n">_msgspec_json_encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="227">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">_Serializer</span><span class="p">):</span>
-</span><span data-line="228">            <span class="n">serializer</span> <span class="o">=</span> <span class="n">serializer</span><span class="o">.</span><span class="n">json</span>
-</span><span data-line="229">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">enc_hook</span><span class="o">=</span><span class="n">serializer</span><span class="p">)</span>
-</span><span data-line="230">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">EncodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
-</span><span data-line="231">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
+</span><span data-line="192"><span class="k">def</span><span class="w"> </span><span class="nf">encode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">serializer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="193"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Encode a value into JSON.</span>
+</span><span data-line="194">
+</span><span data-line="195"><span class="sd">    Args:</span>
+</span><span data-line="196"><span class="sd">        value: Value to encode</span>
+</span><span data-line="197"><span class="sd">        serializer: Optional callable to support non-natively supported types. Use</span>
+</span><span data-line="198"><span class="sd">            :func:`get_serializer` to honour :class:`TypeEncoder` instances.</span>
+</span><span data-line="199">
+</span><span data-line="200"><span class="sd">    Returns:</span>
+</span><span data-line="201"><span class="sd">        JSON as bytes</span>
+</span><span data-line="202">
+</span><span data-line="203"><span class="sd">    Raises:</span>
+</span><span data-line="204"><span class="sd">        SerializationException: If error encoding ``obj``.</span>
+</span><span data-line="205"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="206">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="207">        <span class="k">if</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="208">            <span class="k">return</span> <span class="n">_msgspec_json_encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="209">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">_Serializer</span><span class="p">):</span>
+</span><span data-line="210">            <span class="n">serializer</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">)</span>
+</span><span data-line="211">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">enc_hook</span><span class="o">=</span><span class="n">serializer</span><span class="p">)</span>
+</span><span data-line="212">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">EncodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
+</span><span data-line="213">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
 
+</span><span data-line="214">
+</span><span data-line="215">
+</span><span data-line="216"><span class="nd">@overload</span>
+</span><span data-line="217"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="218">
+</span><span data-line="219">
+</span><span data-line="220"><span class="nd">@overload</span>
+</span><span data-line="221"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="222">
+</span><span data-line="223">
+</span><span data-line="224"><span class="nd">@overload</span>
+</span><span data-line="225"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="226">
+</span><span data-line="227">
+</span><span data-line="228"><span class="nd">@overload</span>
+</span><span data-line="229"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span>
+</span><span data-line="230">    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span>
+</span><span data-line="231"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
 </span><span data-line="232">
 </span><span data-line="233">
-</span><span data-line="234"><span class="nd">@overload</span>
-</span><span data-line="235"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="236">
-</span><span data-line="237">
-</span><span data-line="238"><span class="nd">@overload</span>
-</span><span data-line="239"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="240">
-</span><span data-line="241">
-</span><span data-line="242"><span class="nd">@overload</span>
-</span><span data-line="243"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="244">
-</span><span data-line="245">
-</span><span data-line="246"><span class="nd">@overload</span>
-</span><span data-line="247"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span>
-</span><span data-line="248">    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span>
-</span><span data-line="249"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="250">
-</span><span data-line="251">
 <div class="viewcode-block" id="decode_json">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.decode_json">[docs]</a>
-</span><span data-line="252"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span>  <span class="c1"># type: ignore[misc]</span>
-</span><span data-line="253">    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
-</span><span data-line="254">    <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
-</span><span data-line="255">    <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="256">    <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="257"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="258"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode a JSON string/bytes into an object.</span>
-</span><span data-line="259">
-</span><span data-line="260"><span class="sd">    Args:</span>
-</span><span data-line="261"><span class="sd">        value: Value to decode</span>
-</span><span data-line="262"><span class="sd">        target_type: An optional type to decode the data into</span>
-</span><span data-line="263"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
-</span><span data-line="264"><span class="sd">        strict: Whether type coercion rules should be strict. Setting to False enables</span>
-</span><span data-line="265"><span class="sd">            a wider set of coercion rules from string to non-string types for all values</span>
-</span><span data-line="266">
-</span><span data-line="267"><span class="sd">    Returns:</span>
-</span><span data-line="268"><span class="sd">        An object</span>
-</span><span data-line="269">
-</span><span data-line="270"><span class="sd">    Raises:</span>
-</span><span data-line="271"><span class="sd">        SerializationException: If error decoding ``value``.</span>
-</span><span data-line="272"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="273">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="274">        <span class="k">if</span> <span class="n">target_type</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
-</span><span data-line="275">            <span class="k">return</span> <span class="n">_msgspec_json_decoder</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="276">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
-</span><span data-line="277">            <span class="n">value</span><span class="p">,</span>
-</span><span data-line="278">            <span class="n">dec_hook</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
-</span><span data-line="279">                <span class="n">default_deserializer</span><span class="p">,</span>
-</span><span data-line="280">                <span class="n">type_decoders</span><span class="o">=</span><span class="n">type_decoders</span><span class="p">,</span>
-</span><span data-line="281">            <span class="p">),</span>
-</span><span data-line="282">            <span class="nb">type</span><span class="o">=</span><span class="n">target_type</span><span class="p">,</span>
-</span><span data-line="283">            <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">,</span>
-</span><span data-line="284">        <span class="p">)</span>
-</span><span data-line="285">    <span class="k">except</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">DecodeError</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
-</span><span data-line="286">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
+</span><span data-line="234"><span class="k">def</span><span class="w"> </span><span class="nf">decode_json</span><span class="p">(</span>  <span class="c1"># type: ignore[misc]</span>
+</span><span data-line="235">    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">,</span>
+</span><span data-line="236">    <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="237">    <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="238">    <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="239"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="240"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode a JSON string/bytes into an object.</span>
+</span><span data-line="241">
+</span><span data-line="242"><span class="sd">    Args:</span>
+</span><span data-line="243"><span class="sd">        value: Value to decode</span>
+</span><span data-line="244"><span class="sd">        target_type: An optional type to decode the data into</span>
+</span><span data-line="245"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
+</span><span data-line="246"><span class="sd">        strict: Whether type coercion rules should be strict. Setting to False enables</span>
+</span><span data-line="247"><span class="sd">            a wider set of coercion rules from string to non-string types for all values</span>
+</span><span data-line="248">
+</span><span data-line="249"><span class="sd">    Returns:</span>
+</span><span data-line="250"><span class="sd">        An object</span>
+</span><span data-line="251">
+</span><span data-line="252"><span class="sd">    Raises:</span>
+</span><span data-line="253"><span class="sd">        SerializationException: If error decoding ``value``.</span>
+</span><span data-line="254"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="255">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="256">        <span class="k">if</span> <span class="n">target_type</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
+</span><span data-line="257">            <span class="k">return</span> <span class="n">_msgspec_json_decoder</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="258">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
+</span><span data-line="259">            <span class="n">value</span><span class="p">,</span>
+</span><span data-line="260">            <span class="n">dec_hook</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+</span><span data-line="261">                <span class="n">default_deserializer</span><span class="p">,</span>
+</span><span data-line="262">                <span class="n">type_decoders</span><span class="o">=</span><span class="n">type_decoders</span><span class="p">,</span>
+</span><span data-line="263">            <span class="p">),</span>
+</span><span data-line="264">            <span class="nb">type</span><span class="o">=</span><span class="n">target_type</span><span class="p">,</span>
+</span><span data-line="265">            <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">,</span>
+</span><span data-line="266">        <span class="p">)</span>
+</span><span data-line="267">    <span class="k">except</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">DecodeError</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
+</span><span data-line="268">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
 
-</span><span data-line="287">
-</span><span data-line="288">
+</span><span data-line="269">
+</span><span data-line="270">
 <div class="viewcode-block" id="encode_msgpack">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.encode_msgpack">[docs]</a>
-</span><span data-line="289"><span class="k">def</span><span class="w"> </span><span class="nf">encode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">serializer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">default_serializer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="290"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Encode a value into MessagePack.</span>
-</span><span data-line="291">
-</span><span data-line="292"><span class="sd">    Args:</span>
-</span><span data-line="293"><span class="sd">        value: Value to encode</span>
-</span><span data-line="294"><span class="sd">        serializer: Optional callable to support non-natively supported types. Use</span>
-</span><span data-line="295"><span class="sd">            :func:`get_serializer` to honour :class:`TypeEncoder` instances.</span>
-</span><span data-line="296">
-</span><span data-line="297"><span class="sd">    Returns:</span>
-</span><span data-line="298"><span class="sd">        MessagePack as bytes</span>
-</span><span data-line="299">
-</span><span data-line="300"><span class="sd">    Raises:</span>
-</span><span data-line="301"><span class="sd">        SerializationException: If error encoding ``obj``.</span>
-</span><span data-line="302"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="303">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="304">        <span class="k">if</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="n">default_serializer</span><span class="p">:</span>
-</span><span data-line="305">            <span class="k">return</span> <span class="n">_msgspec_msgpack_encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="306">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">_Serializer</span><span class="p">):</span>
-</span><span data-line="307">            <span class="n">serializer</span> <span class="o">=</span> <span class="n">serializer</span><span class="o">.</span><span class="n">msgpack</span>
-</span><span data-line="308">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">enc_hook</span><span class="o">=</span><span class="n">serializer</span><span class="p">)</span>
-</span><span data-line="309">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">EncodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
-</span><span data-line="310">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
+</span><span data-line="271"><span class="k">def</span><span class="w"> </span><span class="nf">encode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">serializer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">default_serializer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="272"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Encode a value into MessagePack.</span>
+</span><span data-line="273">
+</span><span data-line="274"><span class="sd">    Args:</span>
+</span><span data-line="275"><span class="sd">        value: Value to encode</span>
+</span><span data-line="276"><span class="sd">        serializer: Optional callable to support non-natively supported types. Use</span>
+</span><span data-line="277"><span class="sd">            :func:`get_serializer` to honour :class:`TypeEncoder` instances.</span>
+</span><span data-line="278">
+</span><span data-line="279"><span class="sd">    Returns:</span>
+</span><span data-line="280"><span class="sd">        MessagePack as bytes</span>
+</span><span data-line="281">
+</span><span data-line="282"><span class="sd">    Raises:</span>
+</span><span data-line="283"><span class="sd">        SerializationException: If error encoding ``obj``.</span>
+</span><span data-line="284"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="285">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="286">        <span class="k">if</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">serializer</span> <span class="ow">is</span> <span class="n">default_serializer</span><span class="p">:</span>
+</span><span data-line="287">            <span class="k">return</span> <span class="n">_msgspec_msgpack_encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="288">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">_Serializer</span><span class="p">):</span>
+</span><span data-line="289">            <span class="n">serializer</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">serializer</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;msgpack&quot;</span><span class="p">)</span>
+</span><span data-line="290">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">enc_hook</span><span class="o">=</span><span class="n">serializer</span><span class="p">)</span>
+</span><span data-line="291">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">EncodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
+</span><span data-line="292">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
 
+</span><span data-line="293">
+</span><span data-line="294">
+</span><span data-line="295"><span class="nd">@overload</span>
+</span><span data-line="296"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="297">
+</span><span data-line="298">
+</span><span data-line="299"><span class="nd">@overload</span>
+</span><span data-line="300"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="301">
+</span><span data-line="302">
+</span><span data-line="303"><span class="nd">@overload</span>
+</span><span data-line="304"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="305">
+</span><span data-line="306">
+</span><span data-line="307"><span class="nd">@overload</span>
+</span><span data-line="308"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span>
+</span><span data-line="309">    <span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span>
+</span><span data-line="310"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
 </span><span data-line="311">
 </span><span data-line="312">
-</span><span data-line="313"><span class="nd">@overload</span>
-</span><span data-line="314"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="315">
-</span><span data-line="316">
-</span><span data-line="317"><span class="nd">@overload</span>
-</span><span data-line="318"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="319">
-</span><span data-line="320">
-</span><span data-line="321"><span class="nd">@overload</span>
-</span><span data-line="322"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="323">
-</span><span data-line="324">
-</span><span data-line="325"><span class="nd">@overload</span>
-</span><span data-line="326"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span>
-</span><span data-line="327">    <span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span>
-</span><span data-line="328"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span> <span class="o">...</span>
-</span><span data-line="329">
-</span><span data-line="330">
 <div class="viewcode-block" id="decode_msgpack">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.decode_msgpack">[docs]</a>
-</span><span data-line="331"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span>  <span class="c1"># type: ignore[misc]</span>
-</span><span data-line="332">    <span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
-</span><span data-line="333">    <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
-</span><span data-line="334">    <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="335">    <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="336"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="337"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode a MessagePack string/bytes into an object.</span>
-</span><span data-line="338">
-</span><span data-line="339"><span class="sd">    Args:</span>
-</span><span data-line="340"><span class="sd">        value: Value to decode</span>
-</span><span data-line="341"><span class="sd">        target_type: An optional type to decode the data into</span>
-</span><span data-line="342"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
-</span><span data-line="343"><span class="sd">        strict: Whether type coercion rules should be strict. Setting to False enables</span>
-</span><span data-line="344"><span class="sd">            a wider set of coercion rules from string to non-string types for all values</span>
-</span><span data-line="345">
-</span><span data-line="346"><span class="sd">    Returns:</span>
-</span><span data-line="347"><span class="sd">        An object</span>
-</span><span data-line="348">
-</span><span data-line="349"><span class="sd">    Raises:</span>
-</span><span data-line="350"><span class="sd">        SerializationException: If error decoding ``value``.</span>
-</span><span data-line="351"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="352">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="353">        <span class="k">if</span> <span class="n">target_type</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
-</span><span data-line="354">            <span class="k">return</span> <span class="n">_msgspec_msgpack_decoder</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="355">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
-</span><span data-line="356">            <span class="n">value</span><span class="p">,</span>
-</span><span data-line="357">            <span class="n">dec_hook</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">default_deserializer</span><span class="p">,</span> <span class="n">type_decoders</span><span class="o">=</span><span class="n">type_decoders</span><span class="p">),</span>
-</span><span data-line="358">            <span class="nb">type</span><span class="o">=</span><span class="n">target_type</span><span class="p">,</span>
-</span><span data-line="359">            <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">,</span>
-</span><span data-line="360">        <span class="p">)</span>
-</span><span data-line="361">    <span class="k">except</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">DecodeError</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
-</span><span data-line="362">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
+</span><span data-line="313"><span class="k">def</span><span class="w"> </span><span class="nf">decode_msgpack</span><span class="p">(</span>  <span class="c1"># type: ignore[misc]</span>
+</span><span data-line="314">    <span class="n">value</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+</span><span data-line="315">    <span class="n">target_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="n">EmptyType</span> <span class="o">=</span> <span class="n">Empty</span><span class="p">,</span>
+</span><span data-line="316">    <span class="n">type_decoders</span><span class="p">:</span> <span class="n">TypeDecodersSequence</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="317">    <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="318"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="319"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode a MessagePack string/bytes into an object.</span>
+</span><span data-line="320">
+</span><span data-line="321"><span class="sd">    Args:</span>
+</span><span data-line="322"><span class="sd">        value: Value to decode</span>
+</span><span data-line="323"><span class="sd">        target_type: An optional type to decode the data into</span>
+</span><span data-line="324"><span class="sd">        type_decoders: Optional sequence of type decoders</span>
+</span><span data-line="325"><span class="sd">        strict: Whether type coercion rules should be strict. Setting to False enables</span>
+</span><span data-line="326"><span class="sd">            a wider set of coercion rules from string to non-string types for all values</span>
+</span><span data-line="327">
+</span><span data-line="328"><span class="sd">    Returns:</span>
+</span><span data-line="329"><span class="sd">        An object</span>
+</span><span data-line="330">
+</span><span data-line="331"><span class="sd">    Raises:</span>
+</span><span data-line="332"><span class="sd">        SerializationException: If error decoding ``value``.</span>
+</span><span data-line="333"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="334">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="335">        <span class="k">if</span> <span class="n">target_type</span> <span class="ow">is</span> <span class="n">Empty</span><span class="p">:</span>
+</span><span data-line="336">            <span class="k">return</span> <span class="n">_msgspec_msgpack_decoder</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="337">        <span class="k">return</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">msgpack</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span>
+</span><span data-line="338">            <span class="n">value</span><span class="p">,</span>
+</span><span data-line="339">            <span class="n">dec_hook</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">default_deserializer</span><span class="p">,</span> <span class="n">type_decoders</span><span class="o">=</span><span class="n">type_decoders</span><span class="p">),</span>
+</span><span data-line="340">            <span class="nb">type</span><span class="o">=</span><span class="n">target_type</span><span class="p">,</span>
+</span><span data-line="341">            <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">,</span>
+</span><span data-line="342">        <span class="p">)</span>
+</span><span data-line="343">    <span class="k">except</span> <span class="n">msgspec</span><span class="o">.</span><span class="n">DecodeError</span> <span class="k">as</span> <span class="n">msgspec_error</span><span class="p">:</span>
+</span><span data-line="344">        <span class="k">raise</span> <span class="n">SerializationException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">msgspec_error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">msgspec_error</span></div>
 
-</span><span data-line="363">
-</span><span data-line="364">
+</span><span data-line="345">
+</span><span data-line="346">
 <div class="viewcode-block" id="get_serializer">
 <a class="viewcode-back" href="../../../reference/serialization.html#litestar.serialization.get_serializer">[docs]</a>
-</span><span data-line="365"><span class="k">def</span><span class="w"> </span><span class="nf">get_serializer</span><span class="p">(</span>
-</span><span data-line="366">    <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">encoding</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="s2">&quot;msgpack&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="367"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Serializer</span><span class="p">:</span>
-</span><span data-line="368"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the serializer for the given type encoders.</span>
-</span><span data-line="369">
-</span><span data-line="370"><span class="sd">    Args:</span>
-</span><span data-line="371"><span class="sd">        type_encoders: Mapping of types to callables to transforming types</span>
-</span><span data-line="372"><span class="sd">        encoding: Bind the serializer to this encoding when passing it directly to a ``msgspec``</span>
-</span><span data-line="373"><span class="sd">            encoder as ``enc_hook``; :func:`encode_json` and :func:`encode_msgpack` resolve</span>
-</span><span data-line="374"><span class="sd">            :class:`TypeEncoder` instances themselves</span>
-</span><span data-line="375">
-</span><span data-line="376"><span class="sd">    Returns:</span>
-</span><span data-line="377"><span class="sd">        A serializer function</span>
-</span><span data-line="378"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="379">
-</span><span data-line="380">    <span class="k">if</span> <span class="ow">not</span> <span class="n">type_encoders</span><span class="p">:</span>
-</span><span data-line="381">        <span class="k">return</span> <span class="n">default_serializer</span>
-</span><span data-line="382">
-</span><span data-line="383">    <span class="k">if</span> <span class="n">encoding</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="384">        <span class="k">return</span> <span class="n">_Serializer</span><span class="p">(</span><span class="n">type_encoders</span><span class="p">)</span>
-</span><span data-line="385">
-</span><span data-line="386">    <span class="k">return</span> <span class="n">partial</span><span class="p">(</span><span class="n">default_serializer</span><span class="p">,</span> <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">)</span></div>
+</span><span data-line="347"><span class="k">def</span><span class="w"> </span><span class="nf">get_serializer</span><span class="p">(</span>
+</span><span data-line="348">    <span class="n">type_encoders</span><span class="p">:</span> <span class="n">TypeEncodersMap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">encoding</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="s2">&quot;msgpack&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="349"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Serializer</span><span class="p">:</span>
+</span><span data-line="350"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the serializer for the given type encoders.</span>
+</span><span data-line="351">
+</span><span data-line="352"><span class="sd">    Args:</span>
+</span><span data-line="353"><span class="sd">        type_encoders: Mapping of types to callables to transforming types</span>
+</span><span data-line="354"><span class="sd">        encoding: Bind the serializer to this encoding when passing it directly to a ``msgspec``</span>
+</span><span data-line="355"><span class="sd">            encoder as ``enc_hook``; :func:`encode_json` and :func:`encode_msgpack` resolve</span>
+</span><span data-line="356"><span class="sd">            :class:`TypeEncoder` instances themselves</span>
+</span><span data-line="357">
+</span><span data-line="358"><span class="sd">    Returns:</span>
+</span><span data-line="359"><span class="sd">        A serializer function</span>
+</span><span data-line="360"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="361">
+</span><span data-line="362">    <span class="k">if</span> <span class="ow">not</span> <span class="n">type_encoders</span><span class="p">:</span>
+</span><span data-line="363">        <span class="k">return</span> <span class="n">default_serializer</span>
+</span><span data-line="364">
+</span><span data-line="365">    <span class="k">if</span> <span class="n">encoding</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="366">        <span class="k">return</span> <span class="n">_Serializer</span><span class="p">(</span><span class="n">default_serializer</span><span class="p">,</span> <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">)</span>
+</span><span data-line="367">
+</span><span data-line="368">    <span class="k">return</span> <span class="n">partial</span><span class="p">(</span><span class="n">default_serializer</span><span class="p">,</span> <span class="n">type_encoders</span><span class="o">=</span><span class="n">type_encoders</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
