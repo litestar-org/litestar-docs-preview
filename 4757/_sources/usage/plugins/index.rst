@@ -156,20 +156,20 @@ Implementations of this plugin must define the following methods:
 2. :meth:`to_openapi_schema(self, field_definition: FieldDefinition, schema_creator: SchemaCreator) -> Schema | Reference: <litestar.plugins.OpenAPISchemaPlugin.to_openapi_schema>`
 
 
-OpenAPISpecPlugin
------------------
+OpenAPIDocumentPlugin
+---------------------
 
-:class:`~litestar.plugins.OpenAPISpecPlugin` is a small extension point for contributing fragments
+:class:`~litestar.plugins.OpenAPIDocumentPlugin` is a small extension point for contributing fragments
 to the generated OpenAPI document after routes have been resolved. It is distinct from
 :class:`~litestar.plugins.OpenAPISchemaPlugin`, which is used to extend OpenAPI schema generation
 for non-library Python types; this plugin contributes finished document pieces.
 
 Implementations may override either or both default methods:
 
-- :meth:`get_openapi_components(self) -> Components | None <litestar.plugins.OpenAPISpecPlugin.get_openapi_components>`
+- :meth:`get_openapi_components(self) -> Components | None <litestar.plugins.OpenAPIDocumentPlugin.get_openapi_components>`
   returns components that are merged into ``components`` on the document. Key collisions raise
   :class:`~litestar.exceptions.ImproperlyConfiguredException`.
-- :meth:`get_openapi_operation(self, route_handler, http_method, path) -> Operation | None <litestar.plugins.OpenAPISpecPlugin.get_openapi_operation>`
+- :meth:`get_openapi_operation(self, route_handler, http_method, path) -> Operation | None <litestar.plugins.OpenAPIDocumentPlugin.get_openapi_operation>`
   returns a partial :class:`~litestar.openapi.spec.Operation` merged into that operation. Returning ``None``
   contributes nothing for that operation.
 
@@ -181,9 +181,9 @@ Example
 The following example shows a plugin that contributes a ``BearerJWT`` security scheme and applies
 it to every operation:
 
-.. literalinclude:: /examples/plugins/openapi_spec_plugin.py
+.. literalinclude:: /examples/plugins/openapi_document_plugin.py
    :language: python
-   :caption: ``OpenAPISpecPlugin`` implementation example
+   :caption: ``OpenAPIDocumentPlugin`` implementation example
 
 
 Built-in plugins
