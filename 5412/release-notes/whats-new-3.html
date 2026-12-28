@@ -1383,8 +1383,8 @@ session in a single cookie. In 2.x, a session too large for one cookie was split
 header on every request, and servers and proxies commonly reject headers over 8 KB, so a
 split session soon failed with a <code class="docutils literal notranslate"><span class="pre">400</span></code> or <code class="docutils literal notranslate"><span class="pre">431</span></code> response, before the application ran.</p>
 <p>A session cookie larger than 4096 bytes, including its name and attributes, which is the
-size browsers are required to support, now raises an
-<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.ImproperlyConfiguredException" title="litestar.exceptions.ImproperlyConfiguredException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImproperlyConfiguredException</span></code></a>, and the response is a <code class="docutils literal notranslate"><span class="pre">500</span></code>.
+size browsers are required to support, now raises a
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.LitestarException" title="litestar.exceptions.LitestarException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">LitestarException</span></code></a>, and the response is a <code class="docutils literal notranslate"><span class="pre">500</span></code>.
 To store more data, use
 <a class="reference internal" href="../reference/middleware/session/server_side.html#litestar.middleware.session.server_side.ServerSideSessionConfig" title="litestar.middleware.session.server_side.ServerSideSessionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSideSessionConfig</span></code></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ClientSideSessionBackend.get_cookie_keys</span></code> and <code class="docutils literal notranslate"><span class="pre">get_cookie_key_set</span></code> have been removed.
