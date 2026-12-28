@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Events - Litestar Framework</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Exceptions and exception handling" href="exceptions.html" /><link rel="prev" title="Implementing Custom DTO Classes" href="dto/2-creating-custom-dto-classes.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=470ca8b0" />
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=43ee53b8" />
     <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=44020203" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_paramlinks.css" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/style.css?v=326d68a3" />
-    <link rel="stylesheet" type="text/css" href="../_static/litestar-sphinx-theme.css?v=f8f74789" />
+    <link rel="stylesheet" type="text/css" href="../_static/style.css?v=8cfe20ef" />
+    <link rel="stylesheet" type="text/css" href="../_static/litestar-sphinx-theme.css?v=9a8390f1" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
   </head>
 <body><div class="announcement">
     <div class="announcement-inner">
-      <p>You are viewing the <strong>local</strong> version of the documentation. <a href="/latest/">Click here to go to the latest version.</a></p>
+      <p>You are viewing the documentation for <strong>v3</strong>. <a href="/latest/">Go to the latest stable version.</a></p>
       <button class="announcement-close" aria-label="Close announcement">
         <i class="i-lucide close"></i>
       </button>
@@ -37,7 +37,7 @@
   </div><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
-    <a class="sy-head-brand" href="/">
+    <a class="sy-head-brand" href="../index.html">
       <img class="light-logo" src="../_static/logo-light.png" alt="Litestar" height="28" loading="lazy" />
       <img class="dark-logo" src="../_static/logo-dark.png" alt="Litestar" height="28" loading="lazy" />
       <strong>Litestar</strong>
@@ -69,9 +69,9 @@
               </a></li><li><a href="https://litestar.dev/about">
                 <span>Litestar Organization</span>
                 <small>Details about the Litestar organization</small>
-              </a></li><li><a href="https://litestar.dev/about/litestar-releases">
+              </a></li><li><a href="https://github.com/litestar-org/litestar/releases">
                 <span>Releases</span>
-                <small>Explore the release process, versioning, and deprecation policy for Litestar</small>
+                <small>All Litestar releases and their release notes</small>
               </a></li></ul>
       </li>
       <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
@@ -110,7 +110,7 @@
 </form><div class="nav-versions">
     <button type="button" aria-label="Versions">
       <span class="md:hidden">Versions</span>
-      <span class="hidden md:inline">3</span>
+      <span class="hidden md:inline">v3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
     <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
@@ -215,6 +215,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#using-openapi-ui-plugins">Using OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#configuring-openapi-ui-plugins">Configuring OpenAPI UI Plugins</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#configuring-the-openapi-root-path">Configuring the OpenAPI Root Path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#restricting-access-to-the-documentation">Restricting access to the documentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#building-your-own-openapi-ui-plugin">Building your own OpenAPI UI Plugin</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#interacting-with-the-router">Interacting with the <code class="docutils literal notranslate"><span class="pre">Router</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="openapi/ui_plugins.html#oauth2-in-swagger-ui">OAuth2 in Swagger UI</a></li>
@@ -592,6 +593,8 @@ data-aria-dark="Switch to auto color mode">
 </div>
 <p>The above example illustrates the power of this pattern - it allows us to perform async operations without blocking,
 and without slowing down the response cycle.</p>
+<p>Listeners for the same event run concurrently, in no particular order, and synchronous listeners run in a thread. Events
+can only be emitted while the application is running. On shutdown, the application waits for running listeners to finish.</p>
 <p>Emitting an event that no listener is registered for does nothing, so the code emitting an event does not need to know
 whether anything listens to it. As a consequence, a misspelled event ID is not reported; defining event IDs once, for
 example as constants, catches such typos before runtime.</p>
@@ -659,7 +662,8 @@ sending an HTTP request to a service management system to create an issue.</p>
 <p>This means that it expects a string for <code class="docutils literal notranslate"><span class="pre">event_id</span></code> followed by any number of positional and keyword arguments. While
 this is highly flexible, it also means you need to ensure the listeners for a given event can handle all the expected args
 and kwargs.</p>
-<p>For example, the following would raise an exception in python:</p>
+<p>For example, calling the listeners would fail in the following case. Errors in a listener are logged, not raised, so the
+request itself, and the other listeners, are not affected:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@listener</span><span class="p">(</span><span class="s2">&quot;user_deleted&quot;</span><span class="p">)</span>
 </span><span data-line="2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_farewell_email_handler</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="3">    <span class="k">await</span> <span class="n">send_farewell_email</span><span class="p">(</span><span class="n">email</span><span class="p">)</span>
@@ -709,11 +713,11 @@ logic.</p></li>
 emitter to be used as an async context manager.</p>
 <p>By default Litestar uses the
 <a class="reference internal" href="../reference/events.html#litestar.events.SimpleEventEmitter" title="litestar.events.SimpleEventEmitter"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimpleEventEmitter</span></code></a>, which offers an
-in-memory async queue.</p>
+in-memory async queue. An event only reaches the listeners in the process it has been emitted in.</p>
 <p>This solution works well if the system does not need to rely on complex behaviour, such as a retry
 mechanism, persistence, or scheduling/cron. For these more complex use cases, users should implement their own backend
 using either a DB/Key store that supports events (Redis, Postgres, etc.), or a message broker, job queue, or task queue
-technology.</p>
+technology. To use it, pass the class to the application: <code class="docutils literal notranslate"><span class="pre">Litestar(event_emitter_backend=MyEventEmitter)</span></code>.</p>
 </section>
 </section>
 </section>
