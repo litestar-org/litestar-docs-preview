@@ -10,7 +10,6 @@ to understand and interact with your API.
 Litestar maintains and ships with UI plugins for a range of popular OpenAPI documentation tools:
 
 - `Scalar <https://github.com/scalar/scalar/>`_
-- `RapiDoc <https://rapidocweb.com/>`_
 - `ReDoc <https://redocly.com/>`_
 - `Stoplight Elements <https://stoplight.io/open-source/elements>`_
 - `Swagger UI <https://swagger.io/tools/swagger-ui/>`_
@@ -23,7 +22,11 @@ resources.
 Using OpenAPI UI Plugins
 ------------------------
 
+By default, the Scalar UI is served at ``/schema`` and ``/schema/scalar``, and the schema at ``/schema/openapi.json``.
+
 Using OpenAPI UI Plugins is as simple as importing the plugin, instantiating it, and adding it to the OpenAPIConfig.
+If multiple plugins are used, the first one is also served at ``/schema``. With ``render_plugins=[]``, only the schema is
+served.
 
 .. tab-set::
 
@@ -31,12 +34,6 @@ Using OpenAPI UI Plugins is as simple as importing the plugin, instantiating it,
         :sync: scalar
 
         .. literalinclude:: /examples/openapi/plugins/scalar_simple.py
-            :language: python
-
-    .. tab-item:: rapidoc
-        :sync: rapidoc
-
-        .. literalinclude:: /examples/openapi/plugins/rapidoc_simple.py
             :language: python
 
     .. tab-item:: redoc
@@ -83,7 +80,7 @@ each plugin's options, see the :doc:`API Reference </reference/openapi/plugins>`
 
 All plugins support:
 
-- ``path``: Each plugin has its own default, e.g., ``/rapidoc`` for RapiDoc. This can be overridden to serve the UI at
+- ``path``: Each plugin has its own default, e.g., ``/scalar`` for Scalar. This can be overridden to serve the UI at
   a different path.
 - ``media_type``: The default media type for the plugin, typically the default is ``text/html``.
 - ``favicon``: A string that should be a valid ``<link>`` tag, e.g.,
@@ -93,7 +90,7 @@ All plugins support:
 Most plugins support the following additional options:
 
 - ``version``: The version of the UIs JS and (in some cases) CSS bundle to use. We use the ``version`` to construct the
-  URL to retrieve the bundle from ``unpkg``, e.g., ``https://unpkg.com/rapidoc@<version>/dist/rapidoc-min.js``
+  URL to retrieve the bundle from a CDN, e.g., ``https://unpkg.com/@stoplight/elements@<version>/web-components.min.js``
 - ``js_url``: The URL to the JS bundle. If provided, this will override the ``version`` option.
 - ``css_url``: The URL to the CSS bundle. If provided, this will override the ``version`` option.
 
@@ -105,12 +102,6 @@ Here's some example plugin configurations:
         :sync: scalar
 
         .. literalinclude:: /examples/openapi/plugins/scalar_config.py
-            :language: python
-
-    .. tab-item:: rapidoc
-        :sync: rapidoc
-
-        .. literalinclude:: /examples/openapi/plugins/rapidoc_config.py
             :language: python
 
     .. tab-item:: redoc
@@ -151,6 +142,16 @@ In the following example, we configure the OpenAPI root path to be ``/docs``:
 This will result in any of the OpenAPI endpoints being served at ``/docs`` instead of ``/schema``, e.g.,
 ``/docs/openapi.json``.
 
+Restricting access to the documentation
+---------------------------------------
+
+The OpenAPI endpoints are public by default. To add guards or middleware to them, pass a router as
+:attr:`OpenAPIConfig.openapi_router`. Its path is used instead of :attr:`OpenAPIConfig.path`. Set
+``include_in_schema=False`` on it to keep these endpoints out of the schema:
+
+.. literalinclude:: /examples/openapi/restrict_access.py
+    :language: python
+
 Building your own OpenAPI UI Plugin
 -----------------------------------
 
@@ -181,10 +182,10 @@ The class ``ScalarRenderPlugin`` inherits from :class:`OpenAPIRenderPlugin`:
 
 We support configuration via the following arguments:
 
-- ``version``: Specifies the version of RapiDoc to use.
-- ``js_url``: Custom URL to the RapiDoc JavaScript bundle.
-- ``css_url``: Custom URL to the RapiDoc CSS bundle.
-- ``path``: The URL path where the RapiDoc UI will be served.
+- ``version``: Specifies the version of Scalar to use.
+- ``js_url``: Custom URL to the Scalar JavaScript bundle.
+- ``css_url``: Custom URL to the Scalar CSS bundle.
+- ``path``: The URL path where the Scalar UI will be served.
 - ``**kwargs``: Captures additional arguments to pass to the superclass.
 
 And we construct a url for the Scalar JavaScript bundle if one is not provided:
@@ -203,7 +204,7 @@ And we construct a url for the Scalar JavaScript bundle if one is not provided:
 Finally we define the ``render`` method, which is called by Litestar to render the UI. It receives the a
 :class:`Request` object and the ``openapi_schema`` as a dictionary.
 
-Inside the ``render`` method, we construct the HTML to render the UI, and return it as a string.
+Inside the ``render`` method, we construct the HTML to render the UI, and return it as bytes.
 
 - ``head``: Defines the HTML ``<head>`` section, including the title from ``openapi_schema``, any additional styles
   (``self.style``), the favicon and custom style sheet if one is provided:
@@ -230,7 +231,8 @@ Interacting with the ``Router``
 An instance of :class:`Router` is used to serve the OpenAPI endpoints and is made available to plugins via the
 :meth:`OpenAPIRenderPlugin.receive_router` method.
 
-This can be used for a variety of purposes, including adding additional routes to the ``Router``.
+This can be used for a variety of purposes, including adding additional routes to the ``Router``. The plugin in this example
+has no default path, so it has to be created with one, e.g. ``MyOpenAPIPlugin(path="/custom")``.
 
 .. literalinclude:: /examples/openapi/plugins/receive_router.py
     :language: python
@@ -251,5 +253,13 @@ With that, you can preset your clientId or enable PKCE support.
 CDN and offline file support
 ----------------------------
 
-Each plugin supports ``js_url`` and ``css_url`` attributes, which can be used to specify a custom URL to the JavaScript.
-These can be used to serve the JavaScript and CSS from a CDN, or to serve the files from a local directory.
+The plugins for Scalar, Stoplight Elements and Swagger UI support ``js_url`` and ``css_url`` attributes, which can be used to
+specify a custom URL to the JavaScript and CSS. ReDoc only supports ``js_url``. These can be used to serve the files from
+another CDN, or from a local directory.
+
+The ``favicon`` is loaded from an external host as well, unless it is set. Swagger UI additionally needs
+``standalone_preset_js_url``, and ReDoc ``google_fonts=False``:
+
+.. literalinclude:: /examples/openapi/plugins/swagger_ui_offline.py
+    :language: python
+    :caption: Serving Swagger UI without a CDN

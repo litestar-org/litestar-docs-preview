@@ -24,6 +24,29 @@ provides |uvicorn|_ (needed to run your application using ``litestar run``) and
 
 Once you have installed ``standard``, you will have access to the ``litestar run`` command.
 
+Running an application
+----------------------
+
+``litestar run`` serves the application found by `autodiscovery`_ with |uvicorn|_, by default on
+``http://127.0.0.1:8000``:
+
+.. code-block:: shell
+    :caption: Run the application in debug mode, and restart it when a file changes
+
+    litestar run --reload --debug
+
+The most common options are:
+
+- ``--host`` and ``--port``: The address to serve the application on
+- ``--reload``: Restart the server when a file changes. For development only
+- ``--debug``: Enable :ref:`debug mode <usage/debugging:Debug mode>`. For development only
+- ``--wc``: The number of worker processes
+
+Other commands are ``litestar info`` and ``litestar routes``, which show information about the application and its
+routes, ``litestar schema``, which exports the OpenAPI schema or TypeScript definitions generated from it, and
+``litestar sessions``, which deletes server-side sessions. See the :doc:`CLI reference </reference/cli>` for all of their
+options.
+
 Autodiscovery
 -------------
 
@@ -71,6 +94,73 @@ the environment variable.
 
     LITESTAR_APP=my_application.app:create_my_app litestar run
 
+
+
+Loading environment variables from a file
+-----------------------------------------
+
+If `python-dotenv <https://pypi.org/project/python-dotenv/>`_ is installed, the CLI loads
+environment variables from a ``.env`` file before the application is loaded. Variables
+that are already set in the environment are not overridden.
+
+Use ``--env-file`` to load one or more specific files instead of the default ``.env``
+file. If several files define the same variable, the file given last wins.
+``--no-env-file`` disables loading of the default ``.env`` file.
+
+.. code-block:: bash
+    :caption: Using 'litestar run' with specific env files
+
+    litestar --env-file=.env --env-file=.env.local run
+
+
+.. code-block:: bash
+    :caption: Using 'litestar run' without loading the default '.env' file
+
+    litestar --no-env-file run
+
+
+Configuring uvicorn with environment variables
+----------------------------------------------
+
+``litestar run`` honours the ``UVICORN_*`` environment variables read by
+`uvicorn's own CLI <https://www.uvicorn.org/settings/>`_, for example ``UVICORN_LOOP``
+or ``UVICORN_LOG_LEVEL``.
+
+The application, the host and port, reloading and the number of workers are always
+controlled by the options of ``litestar run`` and their ``LITESTAR_*`` variables, so
+``UVICORN_APP_DIR``, ``UVICORN_HOST``, ``UVICORN_PORT``, ``UVICORN_RELOAD*`` and
+``UVICORN_WORKERS`` are ignored. Other options given to ``litestar run``, such as
+``--uds`` or ``--ssl-certfile``, take precedence over the corresponding variable.
+
+.. code-block:: bash
+    :caption: Using 'litestar run' with the asyncio event loop
+
+    UVICORN_LOOP=asyncio litestar run
+
+
+Environment variables
+---------------------
+
+The environment variable of each option is listed in the :doc:`CLI reference </reference/cli>`. An option given on the
+command line takes precedence over it. Debug mode is taken from
+``litestar run --debug``, then ``Litestar(debug=...)``, then ``LITESTAR_DEBUG``; the same applies to ``--pdb``,
+``pdb_on_exception`` and ``LITESTAR_PDB``.
+
+These variables have no matching option:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Variable
+      - Meaning
+      - Default
+    * - ``LITESTAR_APP_NAME``
+      - Application name shown by the CLI
+      - ``Litestar``
+    * - ``LITESTAR_WARN_IMPLICIT_SYNC_TO_THREAD``, ``LITESTAR_WARN_SYNC_TO_THREAD_WITH_ASYNC``,
+        ``LITESTAR_WARN_SIGNATURE_NAMESPACE_OVERRIDE``
+      - Set to ``0`` to disable the warning
+      - On
 
 
 Extending the CLI

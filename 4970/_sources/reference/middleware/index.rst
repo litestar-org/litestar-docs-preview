@@ -11,7 +11,6 @@ middleware
     authentication
     compression
     correlation
-    csrf
     logging
     rate_limit
     session/index
