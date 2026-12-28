@@ -719,8 +719,7 @@ working without Uvicorn. Install ``litestar[uvicorn]`` for the CLI with Uvicorn,
 -------------------------------------------
 
 A ``litestar[granian]`` extra has been added, installing ``litestar[cli]`` and
-``litestar-granian>=0.17.1``. Because ``litestar-granian`` does not register a
-``litestar.commands`` entry point, register ``GranianPlugin()`` in
+``litestar-granian>=0.17.1``. Register ``GranianPlugin()`` in
 ``Litestar(plugins=[...])`` so ``litestar run`` uses Granian.
 
 
