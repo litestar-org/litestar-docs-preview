@@ -541,7 +541,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="36"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.routes</span><span class="w"> </span><span class="kn">import</span> <span class="n">ASGIRoute</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">,</span> <span class="n">WebSocketRoute</span>
 </span><span data-line="37"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.utils.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">unwrap_partial</span>
 </span><span data-line="38">
-</span><span data-line="39"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;DelimitedPath&quot;</span><span class="p">,</span> <span class="s2">&quot;info_command&quot;</span><span class="p">,</span> <span class="s2">&quot;routes_command&quot;</span><span class="p">,</span> <span class="s2">&quot;run_command&quot;</span><span class="p">,</span> <span class="s2">&quot;server_lifespan&quot;</span><span class="p">)</span>
+</span><span data-line="39"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;CommaSplittedPath&quot;</span><span class="p">,</span> <span class="s2">&quot;info_command&quot;</span><span class="p">,</span> <span class="s2">&quot;routes_command&quot;</span><span class="p">,</span> <span class="s2">&quot;run_command&quot;</span><span class="p">,</span> <span class="s2">&quot;server_lifespan&quot;</span><span class="p">)</span>
 </span><span data-line="40">
 </span><span data-line="41"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
 </span><span data-line="42">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
@@ -667,16 +667,16 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="159">    <span class="p">)</span>
 </span><span data-line="160">
 </span><span data-line="161">
-<div class="viewcode-block" id="DelimitedPath">
-<a class="viewcode-back" href="../../../../reference/cli.html#litestar.cli.DelimitedPath">[docs]</a>
-</span><span data-line="162"><span class="k">class</span><span class="w"> </span><span class="nc">DelimitedPath</span><span class="p">(</span><span class="n">click</span><span class="o">.</span><span class="n">Path</span><span class="p">):</span>
-</span><span data-line="163"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A Click ``Path`` that splits environment variable values on commas.&quot;&quot;&quot;</span>
+<div class="viewcode-block" id="CommaSplittedPath">
+<a class="viewcode-back" href="../../../../reference/cli.html#litestar.cli.CommaSplittedPath">[docs]</a>
+</span><span data-line="162"><span class="k">class</span><span class="w"> </span><span class="nc">CommaSplittedPath</span><span class="p">(</span><span class="n">click</span><span class="o">.</span><span class="n">Path</span><span class="p">):</span>
+</span><span data-line="163"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A Click Path that splits the input string by commas.</span>
 </span><span data-line="164">
-</span><span data-line="165">    <span class="n">envvar_list_splitter</span> <span class="o">=</span> <span class="s2">&quot;,&quot;</span></div>
-
-</span><span data-line="166">
+</span><span data-line="165"><span class="sd">    .. versionadded:: 2.8.0</span>
+</span><span data-line="166"><span class="sd">    &quot;&quot;&quot;</span>
 </span><span data-line="167">
-</span><span data-line="168"><span class="n">CommaSplittedPath</span> <span class="o">=</span> <span class="n">DelimitedPath</span>
+</span><span data-line="168">    <span class="n">envvar_list_splitter</span> <span class="o">=</span> <span class="s2">&quot;,&quot;</span></div>
+
 </span><span data-line="169">
 </span><span data-line="170">
 </span><span data-line="171"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;version&quot;</span><span class="p">)</span>
@@ -716,7 +716,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="205">    <span class="s2">&quot;-R&quot;</span><span class="p">,</span>
 </span><span data-line="206">    <span class="s2">&quot;--reload-dir&quot;</span><span class="p">,</span>
 </span><span data-line="207">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directories to watch for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="208">    <span class="nb">type</span><span class="o">=</span><span class="n">DelimitedPath</span><span class="p">(),</span>
+</span><span data-line="208">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
 </span><span data-line="209">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span data-line="210">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_DIRS&quot;</span><span class="p">,</span>
 </span><span data-line="211"><span class="p">)</span>
@@ -724,7 +724,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="213">    <span class="s2">&quot;-I&quot;</span><span class="p">,</span>
 </span><span data-line="214">    <span class="s2">&quot;--reload-include&quot;</span><span class="p">,</span>
 </span><span data-line="215">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to include when watching for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="216">    <span class="nb">type</span><span class="o">=</span><span class="n">DelimitedPath</span><span class="p">(),</span>
+</span><span data-line="216">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
 </span><span data-line="217">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span data-line="218">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_INCLUDES&quot;</span><span class="p">,</span>
 </span><span data-line="219"><span class="p">)</span>
@@ -732,7 +732,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="221">    <span class="s2">&quot;-E&quot;</span><span class="p">,</span>
 </span><span data-line="222">    <span class="s2">&quot;--reload-exclude&quot;</span><span class="p">,</span>
 </span><span data-line="223">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to exclude when watching for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="224">    <span class="nb">type</span><span class="o">=</span><span class="n">DelimitedPath</span><span class="p">(),</span>
+</span><span data-line="224">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
 </span><span data-line="225">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span data-line="226">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_EXCLUDES&quot;</span><span class="p">,</span>
 </span><span data-line="227"><span class="p">)</span>

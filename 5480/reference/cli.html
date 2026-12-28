@@ -449,8 +449,8 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
-<li><a class="reference internal" href="#litestar.cli.DelimitedPath"><code class="docutils literal notranslate"><span class="pre">DelimitedPath</span></code></a><ul>
-<li><a class="reference internal" href="#litestar.cli.DelimitedPath.envvar_list_splitter"><code class="docutils literal notranslate">envvar_list_splitter</span></code></a></li>
+<li><a class="reference internal" href="#litestar.cli.CommaSplittedPath"><code class="docutils literal notranslate"><span class="pre">CommaSplittedPath</span></code></a><ul>
+<li><a class="reference internal" href="#litestar.cli.CommaSplittedPath.envvar_list_splitter"><code class="docutils literal notranslate">envvar_list_splitter</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#litestar.cli.LitestarCLIException"><code class="docutils literal notranslate"><span class="pre">LitestarCLIException</span></code></a><ul>
@@ -590,13 +590,16 @@ data-aria-dark="Switch to auto color mode">
 <span id="cli"></span><h1>cli<a class="headerlink" href="#module-litestar.cli" title="Link to this heading">¶</a></h1>
 <p>Litestar CLI.</p>
 <dl class="py class">
-<dt class="sig sig-object py" id="litestar.cli.DelimitedPath">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">DelimitedPath</span></span><a class="reference internal" href="../_modules/litestar/cli/commands/core.html#DelimitedPath"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.DelimitedPath" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="litestar.cli.CommaSplittedPath">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">CommaSplittedPath</span></span><a class="reference internal" href="../_modules/litestar/cli/commands/core.html#CommaSplittedPath"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.CommaSplittedPath" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Path" title="(in Click v9.0.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></p>
-<p>A Click <code class="docutils literal notranslate"><span class="pre">Path</span></code> that splits environment variable values on commas.</p>
+<p>A Click Path that splits the input string by commas.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.8.0.</span></p>
+</div>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="litestar.cli.DelimitedPath.envvar_list_splitter">
-<span class="sig-name descname"><span class="pre">envvar_list_splitter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">t.ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">','</span></span><a class="headerlink" href="#litestar.cli.DelimitedPath.envvar_list_splitter" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="litestar.cli.CommaSplittedPath.envvar_list_splitter">
+<span class="sig-name descname"><span class="pre">envvar_list_splitter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">t.ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">','</span></span><a class="headerlink" href="#litestar.cli.CommaSplittedPath.envvar_list_splitter" title="Link to this definition">¶</a></dt>
 <dd><p>if a list of this type is expected and the value is pulled from a
 string environment variable, this is what splits it up.  <cite>None</cite>
 means any whitespace.  For all parameters the general rule is that
