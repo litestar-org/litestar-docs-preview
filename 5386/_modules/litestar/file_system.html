@@ -113,7 +113,7 @@
       <span class="hidden md:inline">3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
-    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
+    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
   </div><div class="sy-head-socials">
 <a href="https://twitter.com/LitestarAPI" aria-label="X (Twitter)">
   <iconify-icon icon="prime:twitter"></iconify-icon>
@@ -341,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -641,483 +642,473 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="117"><span class="sd">                with all symlinks resolved</span>
 </span><span data-line="118">
 </span><span data-line="119"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="120">        <span class="n">_register_fsspec_local_resolver</span><span class="p">()</span>
-</span><span data-line="121">        <span class="bp">cls</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">fs_type</span><span class="p">]</span> <span class="o">=</span> <span class="n">resolver</span></div>
+</span><span data-line="120">        <span class="bp">cls</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">fs_type</span><span class="p">]</span> <span class="o">=</span> <span class="n">resolver</span></div>
 
-</span><span data-line="122">
+</span><span data-line="121">
 <div class="viewcode-block" id="LinkableFileSystem.get_symlink_resolver">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.LinkableFileSystem.get_symlink_resolver">[docs]</a>
-</span><span data-line="123">    <span class="nd">@classmethod</span>
-</span><span data-line="124">    <span class="k">def</span><span class="w"> </span><span class="nf">get_symlink_resolver</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SymlinkResolver</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="125"><span class="w">        </span><span class="sd">&quot;&quot;&quot;For a given file system, get a function to resolve potential symlinks in a path.</span>
-</span><span data-line="126">
-</span><span data-line="127"><span class="sd">        For classes implementing :class:`~litestar.file_system.LinkableFileSystem`,</span>
-</span><span data-line="128"><span class="sd">        their :meth:`~litestar.file_system.LinkableFileSystem.resolve_symlinks` is</span>
-</span><span data-line="129"><span class="sd">        returned. Otherwise, the ``resolver`` registered via</span>
-</span><span data-line="130"><span class="sd">        :class:`~litestar.file_system.LinkableFileSystem.register_as_linkable` will be</span>
-</span><span data-line="131"><span class="sd">        returned.</span>
-</span><span data-line="132"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="133">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">LinkableFileSystem</span><span class="p">):</span>
-</span><span data-line="134">            <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span><span class="o">.</span><span class="n">resolve_symlinks</span>  <span class="c1"># type: ignore[return-value]</span>
-</span><span data-line="135">
-</span><span data-line="136">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="p">(</span><span class="n">FsspecAsyncWrapper</span><span class="p">,</span> <span class="n">FsspecSyncWrapper</span><span class="p">)):</span>
-</span><span data-line="137">            <span class="n">fs</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">wrapped_fs</span>
-</span><span data-line="138">
-</span><span data-line="139">        <span class="n">_register_fsspec_local_resolver</span><span class="p">()</span>
-</span><span data-line="140">
-</span><span data-line="141">        <span class="k">for</span> <span class="n">fs_type</span><span class="p">,</span> <span class="n">resolver</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="142">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">fs_type</span><span class="p">):</span>
-</span><span data-line="143">                <span class="k">return</span> <span class="n">resolver</span>
-</span><span data-line="144">
-</span><span data-line="145">        <span class="k">return</span> <span class="kc">None</span></div>
+</span><span data-line="122">    <span class="nd">@classmethod</span>
+</span><span data-line="123">    <span class="k">def</span><span class="w"> </span><span class="nf">get_symlink_resolver</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SymlinkResolver</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="124"><span class="w">        </span><span class="sd">&quot;&quot;&quot;For a given file system, get a function to resolve potential symlinks in a path.</span>
+</span><span data-line="125">
+</span><span data-line="126"><span class="sd">        For classes implementing :class:`~litestar.file_system.LinkableFileSystem`,</span>
+</span><span data-line="127"><span class="sd">        their :meth:`~litestar.file_system.LinkableFileSystem.resolve_symlinks` is</span>
+</span><span data-line="128"><span class="sd">        returned. Otherwise, the ``resolver`` registered via</span>
+</span><span data-line="129"><span class="sd">        :class:`~litestar.file_system.LinkableFileSystem.register_as_linkable` will be</span>
+</span><span data-line="130"><span class="sd">        returned.</span>
+</span><span data-line="131"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="132">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">LinkableFileSystem</span><span class="p">):</span>
+</span><span data-line="133">            <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span><span class="o">.</span><span class="n">resolve_symlinks</span>  <span class="c1"># type: ignore[return-value]</span>
+</span><span data-line="134">
+</span><span data-line="135">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="p">(</span><span class="n">FsspecAsyncWrapper</span><span class="p">,</span> <span class="n">FsspecSyncWrapper</span><span class="p">)):</span>
+</span><span data-line="136">            <span class="n">fs</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">wrapped_fs</span>
+</span><span data-line="137">
+</span><span data-line="138">        <span class="n">fsspec_local</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;fsspec.implementations.local&quot;</span><span class="p">),</span> <span class="s2">&quot;LocalFileSystem&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="139">        <span class="k">if</span> <span class="n">fsspec_local</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">fsspec_local</span><span class="p">):</span>
+</span><span data-line="140">            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">fsspec_local</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_resolve_symlink_fsspec_local</span>
+</span><span data-line="141">
+</span><span data-line="142">        <span class="k">for</span> <span class="n">fs_type</span><span class="p">,</span> <span class="n">resolver</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="143">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">fs_type</span><span class="p">):</span>
+</span><span data-line="144">                <span class="k">return</span> <span class="n">resolver</span>
+</span><span data-line="145">
+</span><span data-line="146">        <span class="k">return</span> <span class="kc">None</span></div>
 </div>
 
-</span><span data-line="146">
 </span><span data-line="147">
-</span><span data-line="148"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_symlink_fsspec_local</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="149">    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="150">
+</span><span data-line="148">
+</span><span data-line="149"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_symlink_fsspec_local</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="150">    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 </span><span data-line="151">
-</span><span data-line="152"><span class="k">def</span><span class="w"> </span><span class="nf">_register_fsspec_local_resolver</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="153">    <span class="k">if</span> <span class="s2">&quot;fsspec&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
-</span><span data-line="154">        <span class="k">return</span>
-</span><span data-line="155">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="156">        <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec.implementations.local</span><span class="w"> </span><span class="kn">import</span> <span class="n">LocalFileSystem</span> <span class="k">as</span> <span class="n">FsspecLocalFileSystem</span>
-</span><span data-line="157">    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="158">        <span class="k">return</span>
-</span><span data-line="159">    <span class="n">LinkableFileSystem</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">FsspecLocalFileSystem</span><span class="p">,</span> <span class="n">_resolve_symlink_fsspec_local</span><span class="p">)</span>
-</span><span data-line="160">
-</span><span data-line="161">
+</span><span data-line="152">
 <div class="viewcode-block" id="BaseLocalFileSystem">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.BaseLocalFileSystem">[docs]</a>
-</span><span data-line="162"><span class="k">class</span><span class="w"> </span><span class="nc">BaseLocalFileSystem</span><span class="p">(</span><span class="n">LinkableFileSystem</span><span class="p">):</span>
-</span><span data-line="163"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Base class for a local file system.&quot;&quot;&quot;</span>
-</span><span data-line="164">
-</span><span data-line="165">    <span class="k">def</span><span class="w"> </span><span class="nf">_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
-</span><span data-line="166"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``&quot;&quot;&quot;</span>
-</span><span data-line="167">        <span class="n">path</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="168">        <span class="n">result</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
-</span><span data-line="169">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="170">            <span class="s2">&quot;is_symlink&quot;</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">(),</span>
-</span><span data-line="171">            <span class="s2">&quot;mtime&quot;</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">st_mtime</span><span class="p">,</span>
-</span><span data-line="172">            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
-</span><span data-line="173">            <span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
-</span><span data-line="174">            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;directory&quot;</span> <span class="k">if</span> <span class="n">S_ISDIR</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">st_mode</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span>
-</span><span data-line="175">        <span class="p">}</span>
-</span><span data-line="176">
+</span><span data-line="153"><span class="k">class</span><span class="w"> </span><span class="nc">BaseLocalFileSystem</span><span class="p">(</span><span class="n">LinkableFileSystem</span><span class="p">):</span>
+</span><span data-line="154"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Base class for a local file system.&quot;&quot;&quot;</span>
+</span><span data-line="155">
+</span><span data-line="156">    <span class="k">def</span><span class="w"> </span><span class="nf">_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
+</span><span data-line="157"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``&quot;&quot;&quot;</span>
+</span><span data-line="158">        <span class="n">path</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="159">        <span class="n">result</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+</span><span data-line="160">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="161">            <span class="s2">&quot;is_symlink&quot;</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">(),</span>
+</span><span data-line="162">            <span class="s2">&quot;mtime&quot;</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">st_mtime</span><span class="p">,</span>
+</span><span data-line="163">            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+</span><span data-line="164">            <span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
+</span><span data-line="165">            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;directory&quot;</span> <span class="k">if</span> <span class="n">S_ISDIR</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">st_mode</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span>
+</span><span data-line="166">        <span class="p">}</span>
+</span><span data-line="167">
 <div class="viewcode-block" id="BaseLocalFileSystem.info">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.BaseLocalFileSystem.info">[docs]</a>
-</span><span data-line="177">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
-</span><span data-line="178"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``&quot;&quot;&quot;</span>
-</span><span data-line="179">        <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_info</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span></div>
+</span><span data-line="168">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
+</span><span data-line="169"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``&quot;&quot;&quot;</span>
+</span><span data-line="170">        <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_info</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span></div>
 
-</span><span data-line="180">
+</span><span data-line="171">
 <div class="viewcode-block" id="BaseLocalFileSystem.read_bytes">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.BaseLocalFileSystem.read_bytes">[docs]</a>
-</span><span data-line="181">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
-</span><span data-line="182">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="183">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
-</span><span data-line="184">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="185">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="186">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="187"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path``</span>
+</span><span data-line="172">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
+</span><span data-line="173">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="174">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
+</span><span data-line="175">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="176">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="177">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="178"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path``</span>
+</span><span data-line="179">
+</span><span data-line="180"><span class="sd">        Args:</span>
+</span><span data-line="181"><span class="sd">            path: File to read from</span>
+</span><span data-line="182"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="183"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="184"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="185">        <span class="c1"># simple case; read the whole thing in one go</span>
+</span><span data-line="186">        <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="187">            <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">)</span>
 </span><span data-line="188">
-</span><span data-line="189"><span class="sd">        Args:</span>
-</span><span data-line="190"><span class="sd">            path: File to read from</span>
-</span><span data-line="191"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="192"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="193"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="194">        <span class="c1"># simple case; read the whole thing in one go</span>
-</span><span data-line="195">        <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="196">            <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">)</span>
-</span><span data-line="197">
-</span><span data-line="198">        <span class="c1"># we have either a start or end set, so open explicitly and then seek / read</span>
-</span><span data-line="199">        <span class="n">fh</span><span class="p">:</span> <span class="n">anyio</span><span class="o">.</span><span class="n">AsyncFile</span>
-</span><span data-line="200">        <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="201">            <span class="n">end</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span>
-</span><span data-line="202">        <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">anyio</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
-</span><span data-line="203">            <span class="k">if</span> <span class="n">start</span><span class="p">:</span>
-</span><span data-line="204">                <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
-</span><span data-line="205">            <span class="k">return</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">end</span><span class="p">)</span></div>
+</span><span data-line="189">        <span class="c1"># we have either a start or end set, so open explicitly and then seek / read</span>
+</span><span data-line="190">        <span class="n">fh</span><span class="p">:</span> <span class="n">anyio</span><span class="o">.</span><span class="n">AsyncFile</span>
+</span><span data-line="191">        <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="192">            <span class="n">end</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span>
+</span><span data-line="193">        <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">anyio</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+</span><span data-line="194">            <span class="k">if</span> <span class="n">start</span><span class="p">:</span>
+</span><span data-line="195">                <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</span><span data-line="196">            <span class="k">return</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">end</span><span class="p">)</span></div>
 
-</span><span data-line="206">
+</span><span data-line="197">
 <div class="viewcode-block" id="BaseLocalFileSystem.iter">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.BaseLocalFileSystem.iter">[docs]</a>
-</span><span data-line="207">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span>
-</span><span data-line="208">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="209">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
-</span><span data-line="210">        <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span data-line="211">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="212">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="213">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="214"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path``</span>
-</span><span data-line="215">
-</span><span data-line="216"><span class="sd">        Args:</span>
-</span><span data-line="217"><span class="sd">            path: Path to read from</span>
-</span><span data-line="218"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
-</span><span data-line="219"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="220"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="221"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="222">
-</span><span data-line="223">        <span class="n">fh</span><span class="p">:</span> <span class="n">anyio</span><span class="o">.</span><span class="n">AsyncFile</span>
-</span><span data-line="224">        <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">anyio</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
-</span><span data-line="225">            <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="226">                <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</span><span data-line="198">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span>
+</span><span data-line="199">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="200">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
+</span><span data-line="201">        <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="202">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="203">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="204">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="205"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path``</span>
+</span><span data-line="206">
+</span><span data-line="207"><span class="sd">        Args:</span>
+</span><span data-line="208"><span class="sd">            path: Path to read from</span>
+</span><span data-line="209"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
+</span><span data-line="210"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="211"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="212"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="213">
+</span><span data-line="214">        <span class="n">fh</span><span class="p">:</span> <span class="n">anyio</span><span class="o">.</span><span class="n">AsyncFile</span>
+</span><span data-line="215">        <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">anyio</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+</span><span data-line="216">            <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="217">                <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</span><span data-line="218">
+</span><span data-line="219">            <span class="n">current_pos</span> <span class="o">=</span> <span class="n">start</span>
+</span><span data-line="220">            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="221">                <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
+</span><span data-line="222">                <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="223">                    <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
+</span><span data-line="224">                        <span class="k">break</span>
+</span><span data-line="225">
+</span><span data-line="226">                    <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
 </span><span data-line="227">
-</span><span data-line="228">            <span class="n">current_pos</span> <span class="o">=</span> <span class="n">start</span>
-</span><span data-line="229">            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="230">                <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
-</span><span data-line="231">                <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="232">                    <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
-</span><span data-line="233">                        <span class="k">break</span>
+</span><span data-line="228">                <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">to_read</span><span class="p">)</span>
+</span><span data-line="229">
+</span><span data-line="230">                <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+</span><span data-line="231">                    <span class="k">break</span>
+</span><span data-line="232">
+</span><span data-line="233">                <span class="k">yield</span> <span class="n">chunk</span>
 </span><span data-line="234">
-</span><span data-line="235">                    <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
-</span><span data-line="236">
-</span><span data-line="237">                <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">to_read</span><span class="p">)</span>
-</span><span data-line="238">
-</span><span data-line="239">                <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
-</span><span data-line="240">                    <span class="k">break</span>
-</span><span data-line="241">
-</span><span data-line="242">                <span class="k">yield</span> <span class="n">chunk</span>
-</span><span data-line="243">
-</span><span data-line="244">                <span class="n">current_pos</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span></div>
+</span><span data-line="235">                <span class="n">current_pos</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span></div>
 
-</span><span data-line="245">
+</span><span data-line="236">
 <div class="viewcode-block" id="BaseLocalFileSystem.resolve_symlinks">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.BaseLocalFileSystem.resolve_symlinks">[docs]</a>
-</span><span data-line="246">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">resolve_symlinks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="247">        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
+</span><span data-line="237">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">resolve_symlinks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="238">        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="248">
-</span><span data-line="249">
+</span><span data-line="239">
+</span><span data-line="240">
 <div class="viewcode-block" id="FsspecSyncWrapper">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecSyncWrapper">[docs]</a>
-</span><span data-line="250"><span class="k">class</span><span class="w"> </span><span class="nc">FsspecSyncWrapper</span><span class="p">(</span><span class="n">BaseFileSystem</span><span class="p">):</span>
+</span><span data-line="241"><span class="k">class</span><span class="w"> </span><span class="nc">FsspecSyncWrapper</span><span class="p">(</span><span class="n">BaseFileSystem</span><span class="p">):</span>
 <div class="viewcode-block" id="FsspecSyncWrapper.__init__">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecSyncWrapper.__init__">[docs]</a>
-</span><span data-line="251">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FsspecFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="252"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Wrap a :class:`fsspec.spec.AbstractFileSystem` to provide a</span>
-</span><span data-line="253"><span class="sd">        :class:`litestar.file_system.BaseFileSystem` compatible interface</span>
-</span><span data-line="254"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="255">        <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span> <span class="o">=</span> <span class="n">fs</span></div>
+</span><span data-line="242">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FsspecFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="243"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Wrap a :class:`fsspec.spec.AbstractFileSystem` to provide a</span>
+</span><span data-line="244"><span class="sd">        :class:`litestar.file_system.BaseFileSystem` compatible interface</span>
+</span><span data-line="245"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="246">        <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span> <span class="o">=</span> <span class="n">fs</span></div>
 
-</span><span data-line="256">
+</span><span data-line="247">
 <div class="viewcode-block" id="FsspecSyncWrapper.info">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecSyncWrapper.info">[docs]</a>
-</span><span data-line="257">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
-</span><span data-line="258"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``.</span>
-</span><span data-line="259">
-</span><span data-line="260"><span class="sd">        Return info verbatim from :meth:`fsspec.spec.AbstractFileSystem.info`, but try to</span>
-</span><span data-line="261"><span class="sd">        patch &#39;mtime&#39; using :func:`litestar.file_system.get_fsspec_mtime_equivalent`.</span>
-</span><span data-line="262"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="263">        <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">info</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="264">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;mtime&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="265">        <span class="n">result</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;is_symlink&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;islink&quot;</span><span class="p">))</span>
-</span><span data-line="266">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;FileInfo&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
+</span><span data-line="248">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
+</span><span data-line="249"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``.</span>
+</span><span data-line="250">
+</span><span data-line="251"><span class="sd">        Return info verbatim from :meth:`fsspec.spec.AbstractFileSystem.info`, but try to</span>
+</span><span data-line="252"><span class="sd">        patch &#39;mtime&#39; using :func:`litestar.file_system.get_fsspec_mtime_equivalent`.</span>
+</span><span data-line="253"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="254">        <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">info</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="255">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;mtime&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="256">        <span class="n">result</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;is_symlink&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;islink&quot;</span><span class="p">))</span>
+</span><span data-line="257">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;FileInfo&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
 
-</span><span data-line="267">
+</span><span data-line="258">
 <div class="viewcode-block" id="FsspecSyncWrapper.read_bytes">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecSyncWrapper.read_bytes">[docs]</a>
-</span><span data-line="268">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
-</span><span data-line="269">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="270">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
-</span><span data-line="271">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="272">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="273">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="274"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path`` using :meth:`fsspec.spec.AbstractFileSystem.cat_file`</span>
-</span><span data-line="275">
-</span><span data-line="276"><span class="sd">        Args:</span>
-</span><span data-line="277"><span class="sd">            path: File to read from</span>
-</span><span data-line="278"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="279"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="280"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="281">        <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span>  <span class="c1"># pyright: ignore[reportReturnType]</span>
-</span><span data-line="282">            <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">cat_file</span><span class="p">,</span>
-</span><span data-line="283">            <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
-</span><span data-line="284">            <span class="n">start</span><span class="o">=</span><span class="n">start</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="285">            <span class="n">end</span><span class="o">=</span><span class="n">end</span> <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="286">        <span class="p">)</span></div>
+</span><span data-line="259">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
+</span><span data-line="260">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="261">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
+</span><span data-line="262">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="263">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="264">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="265"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path`` using :meth:`fsspec.spec.AbstractFileSystem.cat_file`</span>
+</span><span data-line="266">
+</span><span data-line="267"><span class="sd">        Args:</span>
+</span><span data-line="268"><span class="sd">            path: File to read from</span>
+</span><span data-line="269"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="270"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="271"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="272">        <span class="k">return</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span>  <span class="c1"># pyright: ignore[reportReturnType]</span>
+</span><span data-line="273">            <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">cat_file</span><span class="p">,</span>
+</span><span data-line="274">            <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+</span><span data-line="275">            <span class="n">start</span><span class="o">=</span><span class="n">start</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="276">            <span class="n">end</span><span class="o">=</span><span class="n">end</span> <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="277">        <span class="p">)</span></div>
 
-</span><span data-line="287">
+</span><span data-line="278">
 <div class="viewcode-block" id="FsspecSyncWrapper.iter">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecSyncWrapper.iter">[docs]</a>
-</span><span data-line="288">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span>
-</span><span data-line="289">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="290">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
-</span><span data-line="291">        <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span data-line="292">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="293">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="294">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="295"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path`` using :meth:`fsspec.spec.AbstractFileSystem.open`</span>
-</span><span data-line="296">
-</span><span data-line="297"><span class="sd">        Args:</span>
-</span><span data-line="298"><span class="sd">            path: Path to read from</span>
-</span><span data-line="299"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
-</span><span data-line="300"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="301"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="302"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="303">
-</span><span data-line="304">        <span class="n">fh</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;io.BytesIO&quot;</span><span class="p">,</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">open</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">))</span>
-</span><span data-line="305">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="306">            <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="307">                <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+</span><span data-line="279">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span>
+</span><span data-line="280">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="281">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
+</span><span data-line="282">        <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="283">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="284">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="285">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="286"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path`` using :meth:`fsspec.spec.AbstractFileSystem.open`</span>
+</span><span data-line="287">
+</span><span data-line="288"><span class="sd">        Args:</span>
+</span><span data-line="289"><span class="sd">            path: Path to read from</span>
+</span><span data-line="290"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
+</span><span data-line="291"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="292"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="293"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="294">
+</span><span data-line="295">        <span class="n">fh</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;io.BytesIO&quot;</span><span class="p">,</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">open</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">))</span>
+</span><span data-line="296">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="297">            <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="298">                <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">seek</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+</span><span data-line="299">
+</span><span data-line="300">            <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
+</span><span data-line="301">            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="302">                <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="303">                    <span class="n">current_pos</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">tell</span><span class="p">)</span>
+</span><span data-line="304">                    <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
+</span><span data-line="305">                        <span class="k">break</span>
+</span><span data-line="306">
+</span><span data-line="307">                    <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
 </span><span data-line="308">
-</span><span data-line="309">            <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
-</span><span data-line="310">            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="311">                <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="312">                    <span class="n">current_pos</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">tell</span><span class="p">)</span>
-</span><span data-line="313">                    <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
-</span><span data-line="314">                        <span class="k">break</span>
-</span><span data-line="315">
-</span><span data-line="316">                    <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
-</span><span data-line="317">
-</span><span data-line="318">                <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">,</span> <span class="n">to_read</span><span class="p">)</span>
-</span><span data-line="319">
-</span><span data-line="320">                <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
-</span><span data-line="321">                    <span class="k">break</span>
-</span><span data-line="322">
-</span><span data-line="323">                <span class="k">yield</span> <span class="n">chunk</span>
-</span><span data-line="324">        <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="325">            <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">close</span><span class="p">)</span></div>
+</span><span data-line="309">                <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">,</span> <span class="n">to_read</span><span class="p">)</span>
+</span><span data-line="310">
+</span><span data-line="311">                <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+</span><span data-line="312">                    <span class="k">break</span>
+</span><span data-line="313">
+</span><span data-line="314">                <span class="k">yield</span> <span class="n">chunk</span>
+</span><span data-line="315">        <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="316">            <span class="k">await</span> <span class="n">sync_to_thread</span><span class="p">(</span><span class="n">fh</span><span class="o">.</span><span class="n">close</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="326">
-</span><span data-line="327">
+</span><span data-line="317">
+</span><span data-line="318">
 <div class="viewcode-block" id="FsspecAsyncWrapper">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecAsyncWrapper">[docs]</a>
-</span><span data-line="328"><span class="k">class</span><span class="w"> </span><span class="nc">FsspecAsyncWrapper</span><span class="p">(</span><span class="n">BaseFileSystem</span><span class="p">):</span>
+</span><span data-line="319"><span class="k">class</span><span class="w"> </span><span class="nc">FsspecAsyncWrapper</span><span class="p">(</span><span class="n">BaseFileSystem</span><span class="p">):</span>
 <div class="viewcode-block" id="FsspecAsyncWrapper.__init__">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecAsyncWrapper.__init__">[docs]</a>
-</span><span data-line="329">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FsspecAsyncFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="330"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Wrap a :class:`fsspec.asyn.AsyncFileSystem` to provide a</span>
-</span><span data-line="331"><span class="sd">        class:`litestar.file_system.BaseFileSystem` compatible interface</span>
-</span><span data-line="332">
-</span><span data-line="333"><span class="sd">        Args:</span>
-</span><span data-line="334"><span class="sd">            fs: An :class:`fsspec.asyn.AsyncFileSystem` instantiated with `</span>
-</span><span data-line="335"><span class="sd">                `asynchronous=True``</span>
-</span><span data-line="336"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="337">        <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec.asyn</span>
-</span><span data-line="338">
-</span><span data-line="339">        <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span> <span class="o">=</span> <span class="n">fs</span>
-</span><span data-line="340">        <span class="c1"># &#39;open_async&#39; may not be implemented</span>
-</span><span data-line="341">        <span class="bp">self</span><span class="o">.</span><span class="n">_supports_open_async</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span><span class="o">.</span><span class="n">open_async</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">fsspec</span><span class="o">.</span><span class="n">asyn</span><span class="o">.</span><span class="n">AsyncFileSystem</span><span class="o">.</span><span class="n">open_async</span></div>
+</span><span data-line="320">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FsspecAsyncFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="321"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Wrap a :class:`fsspec.asyn.AsyncFileSystem` to provide a</span>
+</span><span data-line="322"><span class="sd">        class:`litestar.file_system.BaseFileSystem` compatible interface</span>
+</span><span data-line="323">
+</span><span data-line="324"><span class="sd">        Args:</span>
+</span><span data-line="325"><span class="sd">            fs: An :class:`fsspec.asyn.AsyncFileSystem` instantiated with `</span>
+</span><span data-line="326"><span class="sd">                `asynchronous=True``</span>
+</span><span data-line="327"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="328">        <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec.asyn</span>
+</span><span data-line="329">
+</span><span data-line="330">        <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span> <span class="o">=</span> <span class="n">fs</span>
+</span><span data-line="331">        <span class="c1"># &#39;open_async&#39; may not be implemented</span>
+</span><span data-line="332">        <span class="bp">self</span><span class="o">.</span><span class="n">_supports_open_async</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span><span class="o">.</span><span class="n">open_async</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">fsspec</span><span class="o">.</span><span class="n">asyn</span><span class="o">.</span><span class="n">AsyncFileSystem</span><span class="o">.</span><span class="n">open_async</span></div>
 
-</span><span data-line="342">
+</span><span data-line="333">
 <div class="viewcode-block" id="FsspecAsyncWrapper.info">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecAsyncWrapper.info">[docs]</a>
-</span><span data-line="343">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
-</span><span data-line="344"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``.</span>
-</span><span data-line="345">
-</span><span data-line="346"><span class="sd">        Return info verbatim from ``fsspec.async.AsyncFileSystem._info``, but try</span>
-</span><span data-line="347"><span class="sd">        to patch &#39;mtime&#39; using :func:`litestar.file_system.get_fsspec_mtime_equivalent`.</span>
-</span><span data-line="348"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="349">        <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">_info</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="350">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;mtime&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="351">        <span class="n">result</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;is_symlink&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;islink&quot;</span><span class="p">))</span>
-</span><span data-line="352">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;FileInfo&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
+</span><span data-line="334">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FileInfo</span><span class="p">:</span>
+</span><span data-line="335"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a :class:`~litestar.file_system.FileInfo` for the given ``path``.</span>
+</span><span data-line="336">
+</span><span data-line="337"><span class="sd">        Return info verbatim from ``fsspec.async.AsyncFileSystem._info``, but try</span>
+</span><span data-line="338"><span class="sd">        to patch &#39;mtime&#39; using :func:`litestar.file_system.get_fsspec_mtime_equivalent`.</span>
+</span><span data-line="339"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="340">        <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">_info</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="341">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;mtime&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="342">        <span class="n">result</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;is_symlink&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;islink&quot;</span><span class="p">))</span>
+</span><span data-line="343">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;FileInfo&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
 
-</span><span data-line="353">
+</span><span data-line="344">
 <div class="viewcode-block" id="FsspecAsyncWrapper.read_bytes">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecAsyncWrapper.read_bytes">[docs]</a>
-</span><span data-line="354">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
-</span><span data-line="355">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="356">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
-</span><span data-line="357">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="358">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="359">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="360"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path`` using ``fsspec.asyn.AsyncFileSystem._cat_file``</span>
-</span><span data-line="361">
-</span><span data-line="362"><span class="sd">        Args:</span>
-</span><span data-line="363"><span class="sd">            path: File to read from</span>
-</span><span data-line="364"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="365"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="366"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="367">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span>
-</span><span data-line="368">            <span class="s2">&quot;bytes&quot;</span><span class="p">,</span>
-</span><span data-line="369">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">_cat_file</span><span class="p">(</span>
-</span><span data-line="370">                <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
-</span><span data-line="371">                <span class="n">start</span><span class="o">=</span><span class="n">start</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="372">                <span class="n">end</span><span class="o">=</span><span class="n">end</span> <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="373">            <span class="p">),</span>
-</span><span data-line="374">        <span class="p">)</span></div>
+</span><span data-line="345">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_bytes</span><span class="p">(</span>
+</span><span data-line="346">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="347">        <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span>
+</span><span data-line="348">        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="349">        <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="350">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="351"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Read bytes from ``path`` using ``fsspec.asyn.AsyncFileSystem._cat_file``</span>
+</span><span data-line="352">
+</span><span data-line="353"><span class="sd">        Args:</span>
+</span><span data-line="354"><span class="sd">            path: File to read from</span>
+</span><span data-line="355"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="356"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="357"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="358">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span>
+</span><span data-line="359">            <span class="s2">&quot;bytes&quot;</span><span class="p">,</span>
+</span><span data-line="360">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">_cat_file</span><span class="p">(</span>
+</span><span data-line="361">                <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+</span><span data-line="362">                <span class="n">start</span><span class="o">=</span><span class="n">start</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="363">                <span class="n">end</span><span class="o">=</span><span class="n">end</span> <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="364">            <span class="p">),</span>
+</span><span data-line="365">        <span class="p">)</span></div>
 
-</span><span data-line="375">
+</span><span data-line="366">
 <div class="viewcode-block" id="FsspecAsyncWrapper.iter">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FsspecAsyncWrapper.iter">[docs]</a>
-</span><span data-line="376">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="377"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path``.</span>
-</span><span data-line="378">
-</span><span data-line="379"><span class="sd">        If no offsets are given and the file system implements</span>
-</span><span data-line="380"><span class="sd">        ``fsspec.async.AsyncFileSystem.async_open``, use ``async_open``, otherwise read</span>
-</span><span data-line="381"><span class="sd">        chunks manually using ``fsspec.async.AsyncFileSystem._cat_file``</span>
+</span><span data-line="367">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">iter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">PathType</span><span class="p">,</span> <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="368"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stream bytes from ``path``.</span>
+</span><span data-line="369">
+</span><span data-line="370"><span class="sd">        If no offsets are given and the file system implements</span>
+</span><span data-line="371"><span class="sd">        ``fsspec.async.AsyncFileSystem.async_open``, use ``async_open``, otherwise read</span>
+</span><span data-line="372"><span class="sd">        chunks manually using ``fsspec.async.AsyncFileSystem._cat_file``</span>
+</span><span data-line="373">
+</span><span data-line="374"><span class="sd">        Args:</span>
+</span><span data-line="375"><span class="sd">            path: Path to read from</span>
+</span><span data-line="376"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
+</span><span data-line="377"><span class="sd">            start: Offset to start reading from</span>
+</span><span data-line="378"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
+</span><span data-line="379"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="380">
+</span><span data-line="381">        <span class="n">path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 </span><span data-line="382">
-</span><span data-line="383"><span class="sd">        Args:</span>
-</span><span data-line="384"><span class="sd">            path: Path to read from</span>
-</span><span data-line="385"><span class="sd">            chunksize: Number of bytes to read per chunk</span>
-</span><span data-line="386"><span class="sd">            start: Offset to start reading from</span>
-</span><span data-line="387"><span class="sd">            end: Offset to stop reading at (inclusive)</span>
-</span><span data-line="388"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="389">
-</span><span data-line="390">        <span class="n">path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="391">
-</span><span data-line="392">        <span class="c1"># if we want to stream the whole thing we can use &#39;.open_async&#39; if it&#39;s</span>
-</span><span data-line="393">        <span class="c1"># implemented</span>
-</span><span data-line="394">        <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_supports_open_async</span><span class="p">:</span>
-</span><span data-line="395">            <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">open_async</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>  <span class="c1"># pyright: ignore[reportGeneralTypeIssues]</span>
-</span><span data-line="396">                <span class="k">while</span> <span class="n">chunk</span> <span class="o">:=</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">chunksize</span><span class="p">):</span>
-</span><span data-line="397">                    <span class="k">yield</span> <span class="n">chunk</span>
-</span><span data-line="398">            <span class="k">return</span>
-</span><span data-line="399">
-</span><span data-line="400">        <span class="c1"># if &#39;open_async&#39; is not implemented, or &#39;start&#39; or &#39;end&#39; are set, we have to do</span>
-</span><span data-line="401">        <span class="c1"># a bit more work.</span>
-</span><span data-line="402">        <span class="c1"># the object returned by open_async()&#39; does not support seek + tell or other</span>
-</span><span data-line="403">        <span class="c1"># mechanisms for reading specific ranges</span>
-</span><span data-line="404">        <span class="c1"># https://github.com/fsspec/filesystem_spec/issues/1772</span>
-</span><span data-line="405">        <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
-</span><span data-line="406">        <span class="n">current_pos</span> <span class="o">=</span> <span class="n">start</span>
-</span><span data-line="407">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="408">            <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="409">                <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
-</span><span data-line="410">                    <span class="k">break</span>
+</span><span data-line="383">        <span class="c1"># if we want to stream the whole thing we can use &#39;.open_async&#39; if it&#39;s</span>
+</span><span data-line="384">        <span class="c1"># implemented</span>
+</span><span data-line="385">        <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_supports_open_async</span><span class="p">:</span>
+</span><span data-line="386">            <span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrapped_fs</span><span class="o">.</span><span class="n">open_async</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>  <span class="c1"># pyright: ignore[reportGeneralTypeIssues]</span>
+</span><span data-line="387">                <span class="k">while</span> <span class="n">chunk</span> <span class="o">:=</span> <span class="k">await</span> <span class="n">fh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">chunksize</span><span class="p">):</span>
+</span><span data-line="388">                    <span class="k">yield</span> <span class="n">chunk</span>
+</span><span data-line="389">            <span class="k">return</span>
+</span><span data-line="390">
+</span><span data-line="391">        <span class="c1"># if &#39;open_async&#39; is not implemented, or &#39;start&#39; or &#39;end&#39; are set, we have to do</span>
+</span><span data-line="392">        <span class="c1"># a bit more work.</span>
+</span><span data-line="393">        <span class="c1"># the object returned by open_async()&#39; does not support seek + tell or other</span>
+</span><span data-line="394">        <span class="c1"># mechanisms for reading specific ranges</span>
+</span><span data-line="395">        <span class="c1"># https://github.com/fsspec/filesystem_spec/issues/1772</span>
+</span><span data-line="396">        <span class="n">to_read</span> <span class="o">=</span> <span class="n">chunksize</span>
+</span><span data-line="397">        <span class="n">current_pos</span> <span class="o">=</span> <span class="n">start</span>
+</span><span data-line="398">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="399">            <span class="k">if</span> <span class="n">end</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="400">                <span class="k">if</span> <span class="n">current_pos</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
+</span><span data-line="401">                    <span class="k">break</span>
+</span><span data-line="402">
+</span><span data-line="403">                <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
+</span><span data-line="404">
+</span><span data-line="405">            <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">current_pos</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">current_pos</span> <span class="o">+</span> <span class="n">to_read</span><span class="p">)</span>
+</span><span data-line="406">
+</span><span data-line="407">            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+</span><span data-line="408">                <span class="k">break</span>
+</span><span data-line="409">
+</span><span data-line="410">            <span class="n">current_pos</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
 </span><span data-line="411">
-</span><span data-line="412">                <span class="n">to_read</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">current_pos</span><span class="p">)</span>
-</span><span data-line="413">
-</span><span data-line="414">            <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">current_pos</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">current_pos</span> <span class="o">+</span> <span class="n">to_read</span><span class="p">)</span>
-</span><span data-line="415">
-</span><span data-line="416">            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
-</span><span data-line="417">                <span class="k">break</span>
-</span><span data-line="418">
-</span><span data-line="419">            <span class="n">current_pos</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
-</span><span data-line="420">
-</span><span data-line="421">            <span class="k">yield</span> <span class="n">chunk</span></div>
+</span><span data-line="412">            <span class="k">yield</span> <span class="n">chunk</span></div>
 </div>
 
-</span><span data-line="422">
-</span><span data-line="423">
+</span><span data-line="413">
+</span><span data-line="414">
 <div class="viewcode-block" id="maybe_wrap_fsspec_file_system">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.maybe_wrap_fsspec_file_system">[docs]</a>
-</span><span data-line="424"><span class="k">def</span><span class="w"> </span><span class="nf">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">file_system</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
-</span><span data-line="425"><span class="w">    </span><span class="sd">&quot;&quot;&quot;If ``file_system`` is an fsspec file system, wrap it in</span>
-</span><span data-line="426"><span class="sd">    :class:`~litestar.file_system.FsspecSyncWrapper` or</span>
-</span><span data-line="427"><span class="sd">    :class:`~litestar.file_system.FsspecAsyncWrapper` depending on its type. If fsspec</span>
-</span><span data-line="428"><span class="sd">    is not installed or ``file_system`` is not an fsspec file system, return</span>
-</span><span data-line="429"><span class="sd">    ``file_system``</span>
-</span><span data-line="430"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="431">    <span class="k">if</span> <span class="s2">&quot;fsspec&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
-</span><span data-line="432">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;BaseFileSystem&quot;</span><span class="p">,</span> <span class="n">file_system</span><span class="p">)</span>
-</span><span data-line="433">
-</span><span data-line="434">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="435">        <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractFileSystem</span>
-</span><span data-line="436">        <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec.asyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncFileSystem</span>
-</span><span data-line="437">    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="438">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;BaseFileSystem&quot;</span><span class="p">,</span> <span class="n">file_system</span><span class="p">)</span>
-</span><span data-line="439">
-</span><span data-line="440">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file_system</span><span class="p">,</span> <span class="n">AsyncFileSystem</span><span class="p">):</span>
-</span><span data-line="441">        <span class="k">return</span> <span class="n">FsspecAsyncWrapper</span><span class="p">(</span><span class="n">file_system</span><span class="p">)</span>
-</span><span data-line="442">
-</span><span data-line="443">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file_system</span><span class="p">,</span> <span class="n">AbstractFileSystem</span><span class="p">):</span>
-</span><span data-line="444">        <span class="k">return</span> <span class="n">FsspecSyncWrapper</span><span class="p">(</span><span class="n">file_system</span><span class="p">)</span>
-</span><span data-line="445">
-</span><span data-line="446">    <span class="k">return</span> <span class="n">file_system</span></div>
+</span><span data-line="415"><span class="k">def</span><span class="w"> </span><span class="nf">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">file_system</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
+</span><span data-line="416"><span class="w">    </span><span class="sd">&quot;&quot;&quot;If ``file_system`` is an fsspec file system, wrap it in</span>
+</span><span data-line="417"><span class="sd">    :class:`~litestar.file_system.FsspecSyncWrapper` or</span>
+</span><span data-line="418"><span class="sd">    :class:`~litestar.file_system.FsspecAsyncWrapper` depending on its type. If fsspec</span>
+</span><span data-line="419"><span class="sd">    is not installed or ``file_system`` is not an fsspec file system, return</span>
+</span><span data-line="420"><span class="sd">    ``file_system``</span>
+</span><span data-line="421"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="422">    <span class="k">if</span> <span class="s2">&quot;fsspec&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+</span><span data-line="423">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;BaseFileSystem&quot;</span><span class="p">,</span> <span class="n">file_system</span><span class="p">)</span>
+</span><span data-line="424">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="425">        <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractFileSystem</span>
+</span><span data-line="426">        <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec.asyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncFileSystem</span>
+</span><span data-line="427">    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+</span><span data-line="428">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;BaseFileSystem&quot;</span><span class="p">,</span> <span class="n">file_system</span><span class="p">)</span>
+</span><span data-line="429">
+</span><span data-line="430">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file_system</span><span class="p">,</span> <span class="n">AsyncFileSystem</span><span class="p">):</span>
+</span><span data-line="431">        <span class="k">return</span> <span class="n">FsspecAsyncWrapper</span><span class="p">(</span><span class="n">file_system</span><span class="p">)</span>
+</span><span data-line="432">
+</span><span data-line="433">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file_system</span><span class="p">,</span> <span class="n">AbstractFileSystem</span><span class="p">):</span>
+</span><span data-line="434">        <span class="k">return</span> <span class="n">FsspecSyncWrapper</span><span class="p">(</span><span class="n">file_system</span><span class="p">)</span>
+</span><span data-line="435">
+</span><span data-line="436">    <span class="k">return</span> <span class="n">file_system</span></div>
 
-</span><span data-line="447">
-</span><span data-line="448">
+</span><span data-line="437">
+</span><span data-line="438">
 <div class="viewcode-block" id="FileSystemRegistry">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FileSystemRegistry">[docs]</a>
-</span><span data-line="449"><span class="k">class</span><span class="w"> </span><span class="nc">FileSystemRegistry</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">):</span>
+</span><span data-line="439"><span class="k">class</span><span class="w"> </span><span class="nc">FileSystemRegistry</span><span class="p">(</span><span class="n">InitPlugin</span><span class="p">):</span>
 <div class="viewcode-block" id="FileSystemRegistry.__init__">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FileSystemRegistry.__init__">[docs]</a>
-</span><span data-line="450">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="451">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="452">        <span class="n">file_systems</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">AnyFileSystem</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="453">        <span class="n">default</span><span class="p">:</span> <span class="n">AnyFileSystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="454">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="455"><span class="w">        </span><span class="sd">&quot;&quot;&quot;File system registry</span>
-</span><span data-line="456">
-</span><span data-line="457"><span class="sd">        Args:</span>
-</span><span data-line="458"><span class="sd">            file_systems: A mapping of names to file systems</span>
-</span><span data-line="459"><span class="sd">            default: Default file system to use when no system is specified. If</span>
-</span><span data-line="460"><span class="sd">                ``None``, default to :class:`~litestar.file_system.BaseLocalFileSystem`</span>
-</span><span data-line="461"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="462">        <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">BaseFileSystem</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span data-line="463">        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="n">BaseLocalFileSystem</span><span class="p">())</span>
-</span><span data-line="464">        <span class="k">if</span> <span class="n">file_systems</span><span class="p">:</span>
-</span><span data-line="465">            <span class="k">for</span> <span class="n">scheme</span><span class="p">,</span> <span class="n">fs</span> <span class="ow">in</span> <span class="n">file_systems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="466">                <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">scheme</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
-</span><span data-line="467">
-</span><span data-line="468">        <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="469">            <span class="bp">self</span><span class="o">.</span><span class="n">_default</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">default</span><span class="p">)</span>
-</span><span data-line="470">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="471">            <span class="bp">self</span><span class="o">.</span><span class="n">_default</span> <span class="o">=</span> <span class="n">BaseLocalFileSystem</span><span class="p">()</span></div>
+</span><span data-line="440">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="441">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="442">        <span class="n">file_systems</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">AnyFileSystem</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="443">        <span class="n">default</span><span class="p">:</span> <span class="n">AnyFileSystem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="444">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="445"><span class="w">        </span><span class="sd">&quot;&quot;&quot;File system registry</span>
+</span><span data-line="446">
+</span><span data-line="447"><span class="sd">        Args:</span>
+</span><span data-line="448"><span class="sd">            file_systems: A mapping of names to file systems</span>
+</span><span data-line="449"><span class="sd">            default: Default file system to use when no system is specified. If</span>
+</span><span data-line="450"><span class="sd">                ``None``, default to :class:`~litestar.file_system.BaseLocalFileSystem`</span>
+</span><span data-line="451"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="452">        <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">BaseFileSystem</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="453">        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="n">BaseLocalFileSystem</span><span class="p">())</span>
+</span><span data-line="454">        <span class="k">if</span> <span class="n">file_systems</span><span class="p">:</span>
+</span><span data-line="455">            <span class="k">for</span> <span class="n">scheme</span><span class="p">,</span> <span class="n">fs</span> <span class="ow">in</span> <span class="n">file_systems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="456">                <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">scheme</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+</span><span data-line="457">
+</span><span data-line="458">        <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="459">            <span class="bp">self</span><span class="o">.</span><span class="n">_default</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">default</span><span class="p">)</span>
+</span><span data-line="460">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="461">            <span class="bp">self</span><span class="o">.</span><span class="n">_default</span> <span class="o">=</span> <span class="n">BaseLocalFileSystem</span><span class="p">()</span></div>
 
-</span><span data-line="472">
-</span><span data-line="473">    <span class="nd">@property</span>
-</span><span data-line="474">    <span class="k">def</span><span class="w"> </span><span class="nf">default</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
-</span><span data-line="475"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the default file system&quot;&quot;&quot;</span>
-</span><span data-line="476">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default</span>
-</span><span data-line="477">
-</span><span data-line="478">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
-</span><span data-line="479">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-</span><span data-line="480">
+</span><span data-line="462">
+</span><span data-line="463">    <span class="nd">@property</span>
+</span><span data-line="464">    <span class="k">def</span><span class="w"> </span><span class="nf">default</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
+</span><span data-line="465"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the default file system&quot;&quot;&quot;</span>
+</span><span data-line="466">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default</span>
+</span><span data-line="467">
+</span><span data-line="468">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span><span class="p">:</span>
+</span><span data-line="469">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+</span><span data-line="470">
 <div class="viewcode-block" id="FileSystemRegistry.get">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FileSystemRegistry.get">[docs]</a>
-</span><span data-line="481">    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="482"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the file system registered under ``name``. If no matching file system is</span>
-</span><span data-line="483"><span class="sd">        found, return ``None``</span>
-</span><span data-line="484"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="485">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
+</span><span data-line="471">    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseFileSystem</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="472"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the file system registered under ``name``. If no matching file system is</span>
+</span><span data-line="473"><span class="sd">        found, return ``None``</span>
+</span><span data-line="474"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="475">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
 
-</span><span data-line="486">
+</span><span data-line="476">
 <div class="viewcode-block" id="FileSystemRegistry.register">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.FileSystemRegistry.register">[docs]</a>
-</span><span data-line="487">    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="488"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Register a file system ``fs`` under ``name``. If a file system was previously</span>
-</span><span data-line="489"><span class="sd">        registered under this name, it will be overwritten</span>
-</span><span data-line="490"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="491">        <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span></div>
+</span><span data-line="477">    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="n">AnyFileSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="478"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Register a file system ``fs`` under ``name``. If a file system was previously</span>
+</span><span data-line="479"><span class="sd">        registered under this name, it will be overwritten</span>
+</span><span data-line="480"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="481">        <span class="bp">self</span><span class="o">.</span><span class="n">_adapters</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">maybe_wrap_fsspec_file_system</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="492">
-</span><span data-line="493">
-</span><span data-line="494"><span class="n">_MTIME_KEYS</span><span class="p">:</span> <span class="n">Final</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="495">    <span class="s2">&quot;mtime&quot;</span><span class="p">,</span>
-</span><span data-line="496">    <span class="s2">&quot;ctime&quot;</span><span class="p">,</span>
-</span><span data-line="497">    <span class="s2">&quot;Last-Modified&quot;</span><span class="p">,</span>
-</span><span data-line="498">    <span class="s2">&quot;updated_at&quot;</span><span class="p">,</span>
-</span><span data-line="499">    <span class="s2">&quot;modification_time&quot;</span><span class="p">,</span>
-</span><span data-line="500">    <span class="s2">&quot;last_changed&quot;</span><span class="p">,</span>
-</span><span data-line="501">    <span class="s2">&quot;change_time&quot;</span><span class="p">,</span>
-</span><span data-line="502">    <span class="s2">&quot;last_modified&quot;</span><span class="p">,</span>
-</span><span data-line="503">    <span class="s2">&quot;last_updated&quot;</span><span class="p">,</span>
-</span><span data-line="504">    <span class="s2">&quot;timestamp&quot;</span><span class="p">,</span>
-</span><span data-line="505"><span class="p">)</span>
-</span><span data-line="506">
-</span><span data-line="507">
+</span><span data-line="482">
+</span><span data-line="483">
+</span><span data-line="484"><span class="n">_MTIME_KEYS</span><span class="p">:</span> <span class="n">Final</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="485">    <span class="s2">&quot;mtime&quot;</span><span class="p">,</span>
+</span><span data-line="486">    <span class="s2">&quot;ctime&quot;</span><span class="p">,</span>
+</span><span data-line="487">    <span class="s2">&quot;Last-Modified&quot;</span><span class="p">,</span>
+</span><span data-line="488">    <span class="s2">&quot;updated_at&quot;</span><span class="p">,</span>
+</span><span data-line="489">    <span class="s2">&quot;modification_time&quot;</span><span class="p">,</span>
+</span><span data-line="490">    <span class="s2">&quot;last_changed&quot;</span><span class="p">,</span>
+</span><span data-line="491">    <span class="s2">&quot;change_time&quot;</span><span class="p">,</span>
+</span><span data-line="492">    <span class="s2">&quot;last_modified&quot;</span><span class="p">,</span>
+</span><span data-line="493">    <span class="s2">&quot;last_updated&quot;</span><span class="p">,</span>
+</span><span data-line="494">    <span class="s2">&quot;timestamp&quot;</span><span class="p">,</span>
+</span><span data-line="495"><span class="p">)</span>
+</span><span data-line="496">
+</span><span data-line="497">
 <div class="viewcode-block" id="get_fsspec_mtime_equivalent">
 <a class="viewcode-back" href="../../reference/file_system.html#litestar.file_system.get_fsspec_mtime_equivalent">[docs]</a>
-</span><span data-line="508"><span class="k">def</span><span class="w"> </span><span class="nf">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">info</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="509"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the &#39;mtime&#39; or equivalent for different fsspec implementations, since they</span>
-</span><span data-line="510"><span class="sd">    are not standardized.</span>
-</span><span data-line="511">
-</span><span data-line="512"><span class="sd">    See https://github.com/fsspec/filesystem_spec/issues/526.</span>
-</span><span data-line="513"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="514">    <span class="c1"># inspired by https://github.com/mdshw5/pyfaidx/blob/cac82f24e9c4e334cf87a92e477b92d4615d260f/pyfaidx/__init__.py#L1318-L1345</span>
-</span><span data-line="515">    <span class="n">mtime</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">info</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_MTIME_KEYS</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">info</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="516">    <span class="k">if</span> <span class="n">mtime</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
-</span><span data-line="517">        <span class="k">return</span> <span class="n">mtime</span>
-</span><span data-line="518">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="n">datetime</span><span class="p">):</span>
-</span><span data-line="519">        <span class="k">return</span> <span class="n">mtime</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
-</span><span data-line="520">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="521">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="522">            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">mtime</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;Z&quot;</span><span class="p">,</span> <span class="s2">&quot;+00:00&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
-</span><span data-line="523">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-</span><span data-line="524">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="525">                <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">%a</span><span class="s2">, </span><span class="si">%d</span><span class="s2"> %b %Y %H:%M:%S %Z&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>  <span class="c1"># noqa: DTZ007</span>
-</span><span data-line="526">            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-</span><span data-line="527">                <span class="k">pass</span>
-</span><span data-line="528">
-</span><span data-line="529">    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported mtime-type value type or value </span><span class="si">{</span><span class="n">mtime</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+</span><span data-line="498"><span class="k">def</span><span class="w"> </span><span class="nf">get_fsspec_mtime_equivalent</span><span class="p">(</span><span class="n">info</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="499"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the &#39;mtime&#39; or equivalent for different fsspec implementations, since they</span>
+</span><span data-line="500"><span class="sd">    are not standardized.</span>
+</span><span data-line="501">
+</span><span data-line="502"><span class="sd">    See https://github.com/fsspec/filesystem_spec/issues/526.</span>
+</span><span data-line="503"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="504">    <span class="c1"># inspired by https://github.com/mdshw5/pyfaidx/blob/cac82f24e9c4e334cf87a92e477b92d4615d260f/pyfaidx/__init__.py#L1318-L1345</span>
+</span><span data-line="505">    <span class="n">mtime</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">info</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_MTIME_KEYS</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">info</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="506">    <span class="k">if</span> <span class="n">mtime</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+</span><span data-line="507">        <span class="k">return</span> <span class="n">mtime</span>
+</span><span data-line="508">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="n">datetime</span><span class="p">):</span>
+</span><span data-line="509">        <span class="k">return</span> <span class="n">mtime</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
+</span><span data-line="510">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="511">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="512">            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">mtime</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;Z&quot;</span><span class="p">,</span> <span class="s2">&quot;+00:00&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>
+</span><span data-line="513">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="514">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="515">                <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">mtime</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">%a</span><span class="s2">, </span><span class="si">%d</span><span class="s2"> %b %Y %H:%M:%S %Z&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()</span>  <span class="c1"># noqa: DTZ007</span>
+</span><span data-line="516">            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="517">                <span class="k">pass</span>
+</span><span data-line="518">
+</span><span data-line="519">    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported mtime-type value type or value </span><span class="si">{</span><span class="n">mtime</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
