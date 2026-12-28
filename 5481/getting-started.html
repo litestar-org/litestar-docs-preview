@@ -208,7 +208,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html">Configuring schema generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#configuring-schema-generation-on-a-route-handler">Configuring schema generation on a route handler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#accessing-the-openapi-schema-in-code">Accessing the OpenAPI schema in code</a></li>
-<li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#customizing-pydantic-model-schemas">Customizing Pydantic model schemas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#model-schemas">Model schemas</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#customizing-operation-class">Customizing <code class="docutils literal notranslate"><span class="pre">Operation</span></code> class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/schema_generation.html#generating-examples">Generating examples</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/openapi/ui_plugins.html">OpenAPI UI Plugins</a></li>
@@ -225,6 +225,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="usage/plugins/index.html">Plugins</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="usage/plugins/flash_messages.html">Flash Messages</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/plugins/problem_details.html">Problem Details</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/plugins/pydantic.html">Pydantic</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="usage/responses.html">Responses</a></li>
@@ -602,16 +603,14 @@ To install Litestar without them, use <code class="docutils literal notranslate"
 </dd>
 <dt>CLI with <a class="reference external" href="https://uvicorn.dev/">Uvicorn</a>:</dt><dd><p class="sd-card-text"><code class="code docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'litestar[uvicorn]'</span></code></p>
 </dd>
-<dt>CLI with <a class="reference external" href="https://github.com/emmett-framework/granian">Granian</a> (via <code class="docutils literal notranslate"><span class="pre">litestar-granian</span></code>):</dt><dd><p class="sd-card-text"><code class="code docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'litestar[granian]'</span></code></p>
-</dd>
 <dt>Standard Installation (includes CLI, Uvicorn, and Jinja2 templating):</dt><dd><p class="sd-card-text"><code class="code docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'litestar[standard]'</span></code></p>
 </dd>
-<dt>Full Installation (curated defaults: <code class="docutils literal notranslate"><span class="pre">standard</span></code>, <code class="docutils literal notranslate"><span class="pre">brotli</span></code>, <code class="docutils literal notranslate"><span class="pre">zstd</span></code>, <code class="docutils literal notranslate"><span class="pre">cryptography</span></code>, <code class="docutils literal notranslate"><span class="pre">jwt</span></code>, <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code>, <code class="docutils literal notranslate"><span class="pre">redis</span></code>, <code class="docutils literal notranslate"><span class="pre">opentelemetry</span></code>, <code class="docutils literal notranslate"><span class="pre">prometheus</span></code>, and <code class="docutils literal notranslate"><span class="pre">yaml</span></code>):</dt><dd><p class="sd-card-text"><code class="code docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'litestar[full]'</span></code></p>
+<dt>All Extras:</dt><dd><p class="sd-card-text"><code class="code docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'litestar[full]'</span></code></p>
 </dd>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> installs the curated default stack rather than every optional integration. Install extras such as <code class="docutils literal notranslate"><span class="pre">attrs</span></code>, <code class="docutils literal notranslate"><span class="pre">granian</span></code>, <code class="docutils literal notranslate"><span class="pre">htmx</span></code>, <code class="docutils literal notranslate"><span class="pre">mako</span></code>, <code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, <code class="docutils literal notranslate"><span class="pre">polyfactory</span></code>, <code class="docutils literal notranslate"><span class="pre">testing</span></code>, or <code class="docutils literal notranslate"><span class="pre">valkey</span></code> separately when needed.</p>
+<p class="sd-card-text">The full extras is not recommended because it will add a lot of unnecessary extras.</p>
 </div>
 </div>
 </details></section>

@@ -81,16 +81,13 @@ Installation
     CLI with `Uvicorn <https://uvicorn.dev/>`_:
         :code:`pip install 'litestar[uvicorn]'`
 
-    CLI with `Granian <https://github.com/emmett-framework/granian>`_ (via ``litestar-granian``):
-        :code:`pip install 'litestar[granian]'`
-
     Standard Installation (includes CLI, Uvicorn, and Jinja2 templating):
         :code:`pip install 'litestar[standard]'`
 
-    Full Installation (curated defaults: ``standard``, ``brotli``, ``zstd``, ``cryptography``, ``jwt``, ``pydantic``, ``sqlalchemy``, ``redis``, ``opentelemetry``, ``prometheus``, and ``yaml``):
+    All Extras:
         :code:`pip install 'litestar[full]'`
 
-    .. note:: ``litestar[full]`` installs the curated default stack rather than every optional integration. Install extras such as ``attrs``, ``granian``, ``htmx``, ``mako``, ``minijinja``, ``piccolo``, ``polyfactory``, ``testing``, or ``valkey`` separately when needed.
+    .. note:: The full extras is not recommended because it will add a lot of unnecessary extras.
 
 .. _minimal_example:
 

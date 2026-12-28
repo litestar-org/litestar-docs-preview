@@ -168,6 +168,44 @@ via :attr:`OpenAPIConfig.render_plugins`, e.g. :class:`ScalarRenderPlugin` (the 
 :class:`SwaggerRenderPlugin`, :class:`RedocRenderPlugin` or :class:`StoplightRenderPlugin`.
 
 
+OpenAPI model schemas generated with pydantic and msgspec
+---------------------------------------------------------
+
+pydantic models are documented by pydantic, and dataclasses, msgspec Structs,
+``TypedDict``\ s and attrs classes by msgspec, which changes the shape of components
+and splits a model into ``<Name>-Input`` and ``<Name>-Output`` components when its request
+and response schemas differ. See :ref:`usage/openapi/schema_generation:Model schemas` and
+:doc:`/usage/plugins/pydantic`.
+
+``PydanticSchemaPlugin.for_pydantic_model`` has been removed, and ``to_openapi_schema`` of a
+subclass of :class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` is no longer called. To
+customize a pydantic model's schema, use pydantic's own options, or register an
+:class:`~litestar.plugins.OpenAPISchemaPlugin` for the model. pydantic names the components
+of its models: ``__schema_name__`` of a pydantic model is not read. The ``pydantic`` extra
+now requires pydantic 2.11 or later.
+
+A pydantic model with a type that pydantic has no JSON schema for cannot be documented. A
+field for an uploaded file is typed as
+:class:`~litestar.plugins.pydantic.PydanticUploadFile` instead of
+:class:`~litestar.datastructures.UploadFile`.
+
+:class:`~litestar.plugins.pydantic.PydanticInitPlugin`,
+:class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` and
+:class:`~litestar.plugins.pydantic.PydanticDIPlugin` are deprecated. Use
+:class:`~litestar.plugins.pydantic.PydanticPlugin`, which each of them now is: its options
+apply to validation, serialization and the schemas. The pydantic plugins of an application
+must have the same options.
+
+A :class:`~litestar.params.KwargDefinition` on a field of a model that pydantic or msgspec
+documents is not read. Use ``pydantic.Field`` or ``msgspec.Meta``, which the library also
+enforces.
+
+IP networks and interfaces are documented with the ``ipv4-cidr`` and ``ipv6-cidr`` formats
+instead of ``ipv4`` and ``ipv6``, and with pydantic's own formats in a pydantic model.
+Component schemas of DTOs that forbid unknown fields set ``additionalProperties`` to
+``false``.
+
+
 Deprecated ``app`` parameter for ``Response.to_asgi_response`` has been removed
 -------------------------------------------------------------------------------
 
@@ -667,7 +705,8 @@ This does not change any behaviour, as this parameter was previously ignored.
 ----------------------------------------------------------
 
 The `polyfactory <https://polyfactory.litestar.dev/>`_ library has been moved from the
-default dependencies to the ``litestar[polyfactory]`` package extra.
+default dependencies to the ``litestar[polyfactory]`` package extra. It
+is also included in ``litestar[full]``.
 
 
 ``pyyaml`` package removed from default dependencies
@@ -692,7 +731,7 @@ The `click <https://click.palletsprojects.com/>`_, `rich <https://rich.readthedo
 and `rich-click <https://github.com/ewels/rich-click>`_ libraries powering the
 :doc:`CLI </usage/cli>` have been moved from the default dependencies to the
 ``litestar[cli]`` package extra. They are also included in ``litestar[uvicorn]``,
-``litestar[granian]``, ``litestar[standard]``, and ``litestar[full]``.
+``litestar[standard]``, and ``litestar[full]``.
 
 Installing ``litestar`` on its own therefore no longer provides the ``litestar`` command.
 Invoking it without the extra raises a
@@ -705,18 +744,13 @@ naming the extra to install:
     pip install 'litestar[cli]'
 
 
-``uvicorn`` split out of ``cli``, ``granian`` extra added, and ``full`` curated
--------------------------------------------------------------------------------
+``uvicorn`` split out of ``cli``
+--------------------------------
 
-``uvicorn[standard]`` is no longer bundled in ``litestar[cli]``. Install
-``litestar[uvicorn]`` for the CLI with Uvicorn, ``litestar[granian]`` for the CLI with
-``litestar-granian``, or ``litestar[standard]`` for the CLI, Uvicorn, and ``jinja2``.
-
-``litestar[full]`` now installs a curated set of defaults (``standard``, ``brotli``,
-``zstd``, ``cryptography``, ``jwt``, ``pydantic``, ``sqlalchemy``, ``redis``,
-``opentelemetry``, ``prometheus``, and ``yaml``) instead of every optional extra.
-Install ``annotated-types``, ``attrs``, ``granian``, ``htmx``, ``mako``, ``minijinja``,
-``piccolo``, ``polyfactory``, ``testing``, or ``valkey`` explicitly when needed.
+``uvicorn[standard]`` is no longer bundled in ``litestar[cli]``. ``python-dotenv`` is
+now included directly in ``litestar[cli]`` so ``.env`` loading and ``--env-file`` keep
+working without Uvicorn. Install ``litestar[uvicorn]`` for the CLI with Uvicorn, or
+``litestar[standard]`` for the CLI, Uvicorn, and ``jinja2``.
 
 
 ``httpx`` package removed from default dependencies
@@ -724,7 +758,8 @@ Install ``annotated-types``, ``attrs``, ``granian``, ``htmx``, ``mako``, ``minij
 
 The `httpx <https://www.python-httpx.org/>`_ library, on which the
 :doc:`test clients </usage/testing>` are based, has been moved from the default
-dependencies to the ``litestar[testing]`` package extra. The extra requires ``httpx>=0.29``.
+dependencies to the ``litestar[testing]`` package extra. It is also included in
+``litestar[full]``. The extra requires ``httpx>=0.29``.
 
 Importing anything from :mod:`litestar.testing` without the extra installed raises a
 :class:`MissingDependencyException <litestar.exceptions.MissingDependencyException>`
