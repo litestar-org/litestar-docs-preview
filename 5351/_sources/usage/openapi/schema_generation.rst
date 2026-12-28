@@ -29,6 +29,29 @@ value for ``openapi_config``:
    app = Litestar(route_handlers=[...], openapi_config=None)
 
 
+Serving behind a path prefix
+++++++++++++++++++++++++++++
+
+The schema's ``servers`` default to ``[{"url": "/"}]`` and do not follow the ASGI ``root_path``.
+If the application is served under a path prefix, for example behind a reverse proxy or with
+``uvicorn --root-path /api``, set the prefix in
+:attr:`OpenAPIConfig.servers <litestar.openapi.OpenAPIConfig.servers>` so that the UIs send requests to the right URL:
+
+.. code-block:: python
+
+   from litestar import Litestar
+   from litestar.openapi import OpenAPIConfig
+   from litestar.openapi.spec import Server
+
+   app = Litestar(
+       route_handlers=[...],
+       openapi_config=OpenAPIConfig(title="My API", version="1.0.0", servers=[Server(url="/api")]),
+   )
+
+This value is used everywhere the schema is produced, including :attr:`Litestar.openapi_schema <litestar.app.Litestar.openapi_schema>` and
+``litestar schema openapi``.
+
+
 
 Configuring schema generation on a route handler
 -------------------------------------------------
@@ -127,7 +150,8 @@ Besides integer status codes, the keys of ``responses`` can be the status code r
 ``"4XX"`` and ``"5XX"``, or ``"default"`` for all status codes that are not declared otherwise. The ranges are spelled
 with an uppercase ``X``, as the OpenAPI specification requires. Any other string key, including a numeric string such
 as ``"404"``, raises an :exc:`~litestar.exceptions.ImproperlyConfiguredException`; use an integer for a single status
-code.
+code. These keys are typed as :data:`~litestar.openapi.ResponseStatusCodeRange`, which can be used to annotate a mapping
+that is defined outside of the handler.
 
 .. code-block:: python
 

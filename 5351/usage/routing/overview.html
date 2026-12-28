@@ -113,7 +113,7 @@
       <span class="hidden md:inline">3</span>
       <i class="i-lucide chevron-down"></i>
     </button>
-    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
+    <div class="nav-versions-choices"><ul><li><a href="/latest">latest</a></li><li><a href="/main">v3 (development)</a></li><li><a href="/3">v3</a></li><li><a href="/2">v2</a></li><li><a href="/1">v1</a></li></ul></div>
   </div><div class="sy-head-socials">
 <a href="https://twitter.com/LitestarAPI" aria-label="X (Twitter)">
   <iconify-icon icon="prime:twitter"></iconify-icon>
@@ -341,6 +341,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../reference/router.html">router</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/routes.html">routes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/security/index.html">security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/security/guards.html">guards</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../reference/security/jwt.html">jwt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../reference/security/session_auth.html">session_auth</a></li>
 </ul>
@@ -888,8 +889,15 @@ merely starts with the same characters, e.g. <code class="docutils literal notra
 <p class="admonition-title">Technical Details</p>
 <p>If we are sending a request to the above with the url <code class="docutils literal notranslate"><span class="pre">/some/sub-path</span></code>, the handler will be invoked and
 the value of <code class="docutils literal notranslate"><span class="pre">scope[&quot;path&quot;]</span></code> will equal <code class="docutils literal notranslate"><span class="pre">&quot;/&quot;</span></code>. If we send a request to <code class="docutils literal notranslate"><span class="pre">/some/sub-path/abc</span></code>, it will also be
-invoked,and <code class="docutils literal notranslate"><span class="pre">scope[&quot;path&quot;]</span></code> will equal <code class="docutils literal notranslate"><span class="pre">&quot;/abc/&quot;</span></code>.</p>
+invoked,and <code class="docutils literal notranslate"><span class="pre">scope[&quot;path&quot;]</span></code> will equal <code class="docutils literal notranslate"><span class="pre">&quot;/abc/&quot;</span></code>. For an application mounted at <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">scope[&quot;path&quot;]</span></code> is the
+path of the request with a trailing slash.</p>
 </div>
+<p>Route handlers can be registered below the path of a mounted application, including the root path <code class="docutils literal notranslate"><span class="pre">/</span></code>, and take
+precedence over it: a request for a path that is registered for a route handler is handled by Litestar, which
+includes responding with a <code class="docutils literal notranslate"><span class="pre">404</span> <span class="pre">-</span> <span class="pre">Not</span> <span class="pre">Found</span></code> if the value of a path parameter is not of the declared type, and with
+a <code class="docutils literal notranslate"><span class="pre">405</span> <span class="pre">-</span> <span class="pre">Method</span> <span class="pre">Not</span> <span class="pre">Allowed</span></code> if there is no route handler for the method of the request. All other requests below
+the mount path are passed to the mounted application. A route handler whose path is the mount path followed by a
+single path parameter, such as <code class="docutils literal notranslate"><span class="pre">/{value:int}</span></code> with an application mounted at <code class="docutils literal notranslate"><span class="pre">/</span></code>, cannot be registered.</p>
 <p>The mounted application receives a copy of the ASGI <code class="docutils literal notranslate"><span class="pre">scope</span></code>, so it cannot add, replace or remove top-level scope keys
 seen by the outer application - the path rewriting described above is performed by the router and is unaffected. The copy
 is shallow, so nested values such as <code class="docutils literal notranslate"><span class="pre">scope[&quot;state&quot;]</span></code> are still shared. Pass <code class="docutils literal notranslate"><span class="pre">copy_scope=False</span></code> if the mounted
