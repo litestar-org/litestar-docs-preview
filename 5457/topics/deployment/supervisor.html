@@ -570,14 +570,18 @@ customized control over the start, stop, and restart of application processes.</
 <section id="alternatives">
 <h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading">¶</a></h3>
 <p>For different deployment scenarios, consider these alternatives:</p>
-<ul class="simple">
+<ul>
 <li><dl class="simple">
 <dt><a class="reference internal" href="docker.html"><span class="doc">Docker</span></a>:</dt><dd><p>Ideal for containerized environments, offering isolation and scalability.</p>
 </dd>
 </dl>
 </li>
-<li><dl class="simple">
+<li><dl>
 <dt><a class="reference external" href="https://www.freedesktop.org/wiki/Software/systemd/">systemd</a>:</dt><dd><p>A system and service manager, integrated into many Linux distributions for managing system processes.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Official documentation coming soon</p>
+</div>
 </dd>
 </dl>
 </li>
@@ -599,13 +603,12 @@ in the <a class="reference external" href="http://supervisord.org/configuration.
 <div class="code-block-caption"><span class="caption-text">Example supervisor config file</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="na">[program</span><span class="o">:</span><span class="s">exampleapp]</span><span class="w">  </span><span class="c1"># Defines the service name.</span>
 </span><span data-line="2"><span class="na">directory</span><span class="o">=</span><span class="s">/opt/exampleapp/src</span><span class="w">  </span><span class="c1"># Specifies the directory where the service should run.</span>
-</span><span data-line="3"><span class="na">user</span><span class="o">=</span><span class="s">exampleapp</span><span class="w">  </span><span class="c1"># Specifies the user to run the service as; it must already exist. Defaults to the user running ``supervisor``, usually root.</span>
-</span><span data-line="4"><span class="na">command</span><span class="o">=</span><span class="s">/opt/exampleapp/venv/bin/litestar --app app:app run</span><span class="w">  </span><span class="c1"># Specifies the command to run the service.</span>
-</span><span data-line="5"><span class="na">redirect_stderr</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Redirects stderr to stdout.</span>
-</span><span data-line="6"><span class="na">stdout_logfile</span><span class="o">=</span><span class="s">/var/log/exampleapp.log</span><span class="w">  </span><span class="c1"># Specifies the log file to write to.</span>
-</span><span data-line="7"><span class="na">stdout_logfile_backups</span><span class="o">=</span><span class="s">10</span><span class="w">  </span><span class="c1"># Specifies the number of backups to keep.</span>
-</span><span data-line="8"><span class="na">autostart</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Specifies that the service should start automatically when ``supervisor`` starts.</span>
-</span><span data-line="9"><span class="na">autorestart</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Specifies that the service should restart automatically if it exits unexpectedly.</span>
+</span><span data-line="3"><span class="na">command</span><span class="o">=</span><span class="s">/opt/exampleapp/venv/bin/litestar app.py</span><span class="w">  </span><span class="c1"># Specifies the command to run the service.</span>
+</span><span data-line="4"><span class="na">redirect_stderr</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Redirects stderr to stdout.</span>
+</span><span data-line="5"><span class="na">stdout_logfile</span><span class="o">=</span><span class="s">/var/log/exampleapp.log</span><span class="w">  </span><span class="c1"># Specifies the log file to write to.</span>
+</span><span data-line="6"><span class="na">stdout_logfile_backups</span><span class="o">=</span><span class="s">10</span><span class="w">  </span><span class="c1"># Specifies the number of backups to keep.</span>
+</span><span data-line="7"><span class="na">autostart</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Specifies that the service should start automatically when ``supervisor`` starts.</span>
+</span><span data-line="8"><span class="na">autorestart</span><span class="o">=</span><span class="s">true</span><span class="w">  </span><span class="c1"># Specifies that the service should restart automatically if it exits unexpectedly.</span>
 </span></pre></div>
 </div>
 </div>
@@ -641,7 +644,7 @@ After you have created the config file, you will need to reload the <code class=
 <ol class="arabic simple">
 <li><p>Start the service if it’s not already running: <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">supervisorctl</span> <span class="pre">start</span> <span class="pre">exampleapp</span></code>.</p></li>
 <li><p>Ensure it’s operating correctly by checking the output for errors: <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">supervisorctl</span> <span class="pre">status</span> <span class="pre">exampleapp</span></code>.</p></li>
-<li><p>Once confirmed, your Litestar application should be accessible (By default at <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000</span></code>).</p></li>
+<li><p>Once confirmed, your Litestar application should be accessible (By default at <code class="docutils literal notranslate"><span class="pre">http://0.0.0.0:8000</span></code>).</p></li>
 </ol>
 <p>After that, you are done! You can now use <code class="docutils literal notranslate"><span class="pre">supervisor</span></code> to manage your application.
 The following sections were written to provide suggestions for making things easier to manage and they are not required.</p>
@@ -707,7 +710,7 @@ The following sections were written to provide suggestions for making things eas
 </span><span data-line="33"><span class="linenos">33</span><span class="s">        exampleapp restart  - Restart the exampleapp service</span>
 </span><span data-line="34"><span class="linenos">34</span><span class="s">        exampleapp status   - Check the status of the exampleapp service</span>
 </span><span data-line="35"><span class="linenos">35</span><span class="s">        exampleapp watch    - Tail the logs for the exampleapp service</span>
-</span><span data-line="36"><span class="linenos">36</span><span class="s">EOF</span>
+</span><span data-line="36"><span class="linenos">36</span><span class="s">      EOF</span>
 </span><span data-line="37"><span class="linenos">37</span><span class="w">      </span><span class="p">;;</span>
 </span><span data-line="38"><span class="linenos">38</span>
 </span><span data-line="39"><span class="linenos">39</span><span class="w">    </span>*<span class="o">)</span>

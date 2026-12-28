@@ -550,7 +550,7 @@ data-aria-dark="Switch to auto color mode">
           <section id="explicit-parameter-declarations">
 <h1>Explicit parameter declarations<a class="headerlink" href="#explicit-parameter-declarations" title="Link to this heading">¶</a></h1>
 <p>Litestar embraces and enforces explicit declarations of handler / dependency parameters.
-This article aims to explain the motivations behind this decision, and address common
+This articles aims to explain the motivations behind this decision, and address common
 questions and objections regarding its downsides.</p>
 <section id="what-explicit-declarations">
 <h2>What? Explicit declarations?<a class="headerlink" href="#what-explicit-declarations" title="Link to this heading">¶</a></h2>
@@ -607,14 +607,14 @@ equivalent to a query parameter of the same name.</p>
 arguing with that. Since “code is read much more often than it is written”, and most of
 a developer’s time is spent understanding and reasoning about code <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, it should
 follow that a library should first and foremost be easy to comprehend.</p>
-<p>Therefore, when designing Litestar’s explicit parameter declarations, the goal was
+<p>Therefore, when designing Litestar’s explicit parameter declarations, the goal was that
 to design them in such a way that “any reader, even if unfamiliar with the framework can
 understand their meaning looking at the declarations alone and perhaps their docstrings
 for nuance”.</p>
 <p><strong>Easy to write</strong></p>
 <div class="literal-block-wrapper docutils container" id="id4">
 <div class="code-block-caption"><span class="caption-text">This is easy to write!</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
 </span><span data-line="2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span>
 </span><span data-line="3">    <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
 </span><span data-line="4">    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -632,7 +632,7 @@ discussed in <a class="reference internal" href="#historical-background">Histori
 <p><strong>Easy to read</strong></p>
 <div class="literal-block-wrapper docutils container" id="id5">
 <div class="code-block-caption"><span class="caption-text">This is easy to read</span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
 </span><span data-line="2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span>
 </span><span data-line="3">    <span class="n">data</span><span class="p">:</span> <span class="n">JSONBody</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
 </span><span data-line="4">    <span class="n">limit</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">QueryParameter</span><span class="p">()],</span>
@@ -673,8 +673,8 @@ marked as required.</p>
 </span><span data-line="2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_page</span><span class="p">(</span><span class="n">db_session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="3">    <span class="o">...</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="n">router_a</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">&quot;/a&quot;</span><span class="p">,</span> <span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">get_page</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;db_session&quot;</span><span class="p">:</span> <span class="n">provide_session</span><span class="p">})</span>
-</span><span data-line="6"><span class="n">router_b</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">&quot;/b&quot;</span><span class="p">,</span> <span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">get_page</span><span class="p">])</span>
+</span><span data-line="5"><span class="n">router_a</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="s2">&quot;/a&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">get_page</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;db_session&quot;</span><span class="p">:</span> <span class="n">provide_session</span><span class="p">})</span>
+</span><span data-line="6"><span class="n">router_b</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="s2">&quot;/b&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">get_page</span><span class="p">])</span>
 </span></pre></div>
 </div>
 <p>Calling <code class="docutils literal notranslate"><span class="pre">/a</span></code> would work as expected, but calling <code class="docutils literal notranslate"><span class="pre">/b</span></code> would result in a
@@ -683,22 +683,21 @@ marked as required.</p>
 </span><span data-line="2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_page</span><span class="p">(</span><span class="n">db_session</span><span class="p">:</span> <span class="n">NamedDependency</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="3">    <span class="o">...</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="n">router_a</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">&quot;/a&quot;</span><span class="p">,</span> <span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">get_page</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;db_session&quot;</span><span class="p">:</span> <span class="n">provide_session</span><span class="p">})</span>
-</span><span data-line="6"><span class="n">router_b</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">&quot;/b&quot;</span><span class="p">,</span> <span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">get_page</span><span class="p">])</span>
+</span><span data-line="5"><span class="n">router_a</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="s2">&quot;/a&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">get_page</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;db_session&quot;</span><span class="p">:</span> <span class="n">provide_session</span><span class="p">})</span>
+</span><span data-line="6"><span class="n">router_b</span> <span class="o">=</span> <span class="n">Router</span><span class="p">(</span><span class="s2">&quot;/b&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">get_page</span><span class="p">])</span>
 </span></pre></div>
 </div>
-<p>With explicit declarations, this is detected at startup time, and a specific and
-<em>correct</em> error is raised when the application is created:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">MissingProviderError: Registry &quot;[paths=&#39;/b&#39;, handler=&#39;get_page&#39;]&quot; has no provider for dependency &#39;db_session&#39;.
-</span></pre></div>
-</div>
+<p>With explicit declarations, these can either be detected at startup time, or a specific
+and <em>correct</em> error can be raised; In this case it would be a
+<code class="docutils literal notranslate"><span class="pre">500</span> <span class="pre">-</span> <span class="pre">Internal</span> <span class="pre">Server</span> <span class="pre">Error</span></code>, including a more helpful error message in stderr:
+<code class="docutils literal notranslate"><span class="pre">Explicit</span> <span class="pre">dependency</span> <span class="pre">'db_session'</span> <span class="pre">for</span> <span class="pre">'get_page'</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">default</span> <span class="pre">value,</span> <span class="pre">or</span> <span class="pre">provided</span> <span class="pre">dependency.</span></code></p>
 </section>
 <section id="documenting-intent">
 <h3>Documenting intent<a class="headerlink" href="#documenting-intent" title="Link to this heading">¶</a></h3>
 <p>When using implicit declarations, the intent is also implicitly documented, i.e. not.
 Intent not expressed by the code usually goes one of two ways: Either it is documented
 in comments, or eventually forgotten. Through the use of explicit declarations, intent
-is <em>always</em> encoded right at the site of use, and no separate comment needs to be added
+is <em>always</em> encoded right at the site of use, and not separate comment needs to be added
 and kept up to date.</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="id2" role="doc-footnote">

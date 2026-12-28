@@ -600,7 +600,7 @@ handler takes precedence.</p>
 </section>
 <section id="pydantic-support">
 <h2>Pydantic support<a class="headerlink" href="#pydantic-support" title="Link to this heading">¶</a></h2>
-<p>Litestar does support Pydantic, but unlike FastAPI, it is mostly agnostic about
+<p>Litestar does support Pydantic, but other than FastAPI, it is mostly agnostic about
 the modelling library you use. Litestar internally uses
 <a class="reference external" href="https://msgspec.dev">msgspec</a>, but also ships with support for Pydantic,
 attrs and all builtin container types such as dataclasses or <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code>s.</p>
@@ -670,8 +670,8 @@ Litestar</label><div class="sd-tab-content docutils">
 <li><p>A Litestar <code class="docutils literal notranslate"><span class="pre">Router</span></code> is not itself an ASGI application. It groups handlers and
 options. Routers are “flattened” into simple handlers during registration</p></li>
 <li><p>A Litestar <code class="docutils literal notranslate"><span class="pre">Router</span></code> does not expose decorators</p></li>
-<li><p>A Litestar <code class="docutils literal notranslate"><span class="pre">Router</span></code> does not run startup, shutdown or lifespan hooks. Those can only be
-registered on the application. See <a class="reference internal" href="#lifespan"><span class="std std-ref">Lifespan</span></a></p></li>
+<li><p>A Litestar <code class="docutils literal notranslate"><span class="pre">Router</span></code> does not run lifecycle hooks. Lifecycle hooks can only be
+registered on the application. See <a class="reference internal" href="../usage/lifecycle-hooks.html"><span class="doc">Life Cycle Hooks</span></a> for more information</p></li>
 </ul>
 </section>
 <section id="host-based-routing">
@@ -739,7 +739,7 @@ FastAPI</label><div class="sd-tab-content docutils">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_arq_redis</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArqRedis</span><span class="p">:</span>
-</span><span data-line="4">    <span class="k">return</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">arq_redis</span>
+</span><span data-line="4">    <span class="k">return</span> <span class="n">request</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">arq_redis</span>
 </span></pre></div>
 </div>
 </div>
@@ -890,7 +890,7 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="json-request-body">
 <h3>JSON request body<a class="headerlink" href="#json-request-body" title="Link to this heading">¶</a></h3>
-<p>The JSON body is injected into the handler via the <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter. Its type
+<p>The JSON body binds is injected into the handler via the <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter. Its type
 can be any type supported by Litestar or a validation extension. The data will be
 validated against this type before it is passed to the handler.</p>
 <p>Litestar natively supports builtin types, dataclasses, Pydantic models, msgspec
@@ -934,8 +934,10 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="form-data">
 <h3>Form data<a class="headerlink" href="#form-data" title="Link to this heading">¶</a></h3>
-<p>Form-encoded bodies use the same <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter, marked with
-<a class="reference internal" href="../reference/params.html#litestar.params.URLEncodedBody" title="litestar.params.URLEncodedBody"><code class="xref py py-data docutils literal notranslate"><span class="pre">URLEncodedBody</span></code></a> or <a class="reference internal" href="../reference/params.html#litestar.params.MultipartBody" title="litestar.params.MultipartBody"><code class="xref py py-data docutils literal notranslate"><span class="pre">MultipartBody</span></code></a>.</p>
+<p>Form-encoded bodies use the same <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter, annotated with
+<a class="reference internal" href="../reference/params.html#litestar.params.Body" title="litestar.params.Body"><code class="xref py py-func docutils literal notranslate"><span class="pre">Body()</span></code></a> and a <code class="docutils literal notranslate"><span class="pre">media_type</span></code> of
+<a class="reference internal" href="../reference/enums.html#litestar.enums.RequestEncodingType" title="litestar.enums.RequestEncodingType"><code class="xref py py-class docutils literal notranslate"><span class="pre">RequestEncodingType.URL_ENCODED</span></code></a> or
+<a class="reference internal" href="../reference/enums.html#litestar.enums.RequestEncodingType" title="litestar.enums.RequestEncodingType"><code class="xref py py-class docutils literal notranslate"><span class="pre">RequestEncodingType.MULTI_PART</span></code></a></p>
 <p>One <code class="docutils literal notranslate"><span class="pre">data</span></code> declaration replaces FastAPI’s per-field <code class="docutils literal notranslate"><span class="pre">Form()</span></code> calls.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-15" name="sd-tab-set-7" type="radio">
@@ -955,16 +957,21 @@ FastAPI</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-16" name="sd-tab-set-7" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="litestar" for="sd-tab-item-16">
 Litestar</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">URLEncodedBody</span>
-</span><span data-line="3">
-</span><span data-line="4">
-</span><span data-line="5"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/login&quot;</span><span class="p">)</span>
-</span><span data-line="6"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">URLEncodedBody</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="7">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;username&quot;</span><span class="p">]}</span>
-</span><span data-line="8">
-</span><span data-line="9">
-</span><span data-line="10"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">login</span><span class="p">])</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestEncodingType</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">Body</span>
+</span><span data-line="6">
+</span><span data-line="7">
+</span><span data-line="8"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/login&quot;</span><span class="p">)</span>
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span>
+</span><span data-line="10">    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">Body</span><span class="p">(</span><span class="n">media_type</span><span class="o">=</span><span class="n">RequestEncodingType</span><span class="o">.</span><span class="n">URL_ENCODED</span><span class="p">)],</span>
+</span><span data-line="11"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="12">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;username&quot;</span><span class="p">]}</span>
+</span><span data-line="13">
+</span><span data-line="14">
+</span><span data-line="15"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">login</span><span class="p">])</span>
 </span></pre></div>
 </div>
 </div>
@@ -972,12 +979,12 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="file-uploads">
 <h3>File uploads<a class="headerlink" href="#file-uploads" title="Link to this heading">¶</a></h3>
-<p>Multipart bodies use the same <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter, marked with
-<a class="reference internal" href="../reference/params.html#litestar.params.MultipartBody" title="litestar.params.MultipartBody"><code class="xref py py-data docutils literal notranslate"><span class="pre">MultipartBody</span></code></a>.
+<p>Multipart bodies use the same <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter with <code class="docutils literal notranslate"><span class="pre">media_type</span></code> set
+to <a class="reference internal" href="../reference/enums.html#litestar.enums.RequestEncodingType" title="litestar.enums.RequestEncodingType"><code class="xref py py-class docutils literal notranslate"><span class="pre">RequestEncodingType.MULTI_PART</span></code></a>.
 Uploaded files arrive as <a class="reference internal" href="../reference/datastructures/index.html#litestar.datastructures.UploadFile" title="litestar.datastructures.UploadFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">UploadFile</span></code></a>
 instances. To receive multiple files, you can simply use <code class="docutils literal notranslate"><span class="pre">list[UploadFile]</span></code>. For mixed
 form data (i.e. plain fields + uploads), you can simply annotate any field of a supported
-model type with <code class="docutils literal notranslate"><span class="pre">UploadFile</span></code>.</p>
+model type with <code class="docutils literal notranslate"><span class="pre">UploadData</span></code>.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-17" name="sd-tab-set-8" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="fastapi" for="sd-tab-item-17">
@@ -993,17 +1000,22 @@ FastAPI</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-18" name="sd-tab-set-8" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="litestar" for="sd-tab-item-18">
 Litestar</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">UploadFile</span>
-</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultipartBody</span>
-</span><span data-line="4">
-</span><span data-line="5">
-</span><span data-line="6"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/upload/&quot;</span><span class="p">)</span>
-</span><span data-line="7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">upload_file</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">MultipartBody</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">UploadFile</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
-</span><span data-line="8">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;file_names&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">file</span><span class="o">.</span><span class="n">filename</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">data</span><span class="p">]}</span>
-</span><span data-line="9">
-</span><span data-line="10">
-</span><span data-line="11"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">upload_file</span><span class="p">])</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">UploadFile</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestEncodingType</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">Body</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/upload/&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">upload_file</span><span class="p">(</span>
+</span><span data-line="11">    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">UploadFile</span><span class="p">],</span> <span class="n">Body</span><span class="p">(</span><span class="n">media_type</span><span class="o">=</span><span class="n">RequestEncodingType</span><span class="o">.</span><span class="n">MULTI_PART</span><span class="p">)],</span>
+</span><span data-line="12"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
+</span><span data-line="13">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;file_names&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">file</span><span class="o">.</span><span class="n">filename</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">data</span><span class="p">]}</span>
+</span><span data-line="14">
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">upload_file</span><span class="p">])</span>
 </span></pre></div>
 </div>
 </div>
@@ -1129,7 +1141,7 @@ FastAPI</label><div class="sd-tab-content docutils">
 </span><span data-line="5"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/uploads&quot;</span><span class="p">)</span>
 </span><span data-line="6"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_uploads</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
 </span><span data-line="7">    <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
-</span><span data-line="8">        <span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;uploads.html&quot;</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;debug&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+</span><span data-line="8">        <span class="s2">&quot;uploads.html&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;request&quot;</span><span class="p">:</span> <span class="n">request</span><span class="p">,</span> <span class="s2">&quot;debug&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 </span><span data-line="9">    <span class="p">)</span>
 </span></pre></div>
 </div>
@@ -1207,7 +1219,7 @@ Litestar</label><div class="sd-tab-content docutils">
 </span><span data-line="11">
 </span><span data-line="12"><span class="nd">@get</span><span class="p">(</span><span class="s2">&quot;/numbers&quot;</span><span class="p">)</span>
 </span><span data-line="13"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_numbers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Stream</span><span class="p">:</span>
-</span><span data-line="14">    <span class="k">return</span> <span class="n">Stream</span><span class="p">(</span><span class="n">numbers</span><span class="p">(),</span> <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/plain&quot;</span><span class="p">)</span>
+</span><span data-line="14">    <span class="k">return</span> <span class="n">Stream</span><span class="p">(</span><span class="n">numbers</span><span class="p">())</span>
 </span><span data-line="15">
 </span><span data-line="16">
 </span><span data-line="17"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">stream_numbers</span><span class="p">])</span>
@@ -1223,8 +1235,7 @@ Litestar</label><div class="sd-tab-content docutils">
 parameter annotation via <code class="docutils literal notranslate"><span class="pre">Depends(fn)</span></code>, or in a list on the path operation.
 Litestar declares dependencies as a mapping from parameter name to provider, attached to
 the <code class="docutils literal notranslate"><span class="pre">dependencies</span></code> keyword on any layer. Async callables can be used as dependency
-providers natively. For sync callables, use <a class="reference internal" href="../reference/di.html#litestar.di.provide" title="litestar.di.provide"><code class="xref py py-func docutils literal notranslate"><span class="pre">provide(sync_to_thread=...)</span></code></a>
-to state whether they should run in a thread pool; without it, a warning is emitted.</p>
+providers natively, sync callables must be wrapped with <a class="reference internal" href="../reference/di.html#litestar.di.provide" title="litestar.di.provide"><code class="xref py py-func docutils literal notranslate"><span class="pre">provide()</span></code></a>.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-27" name="sd-tab-set-13" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="fastapi" for="sd-tab-item-27">
@@ -1321,10 +1332,10 @@ same name, and a handler-scoped one replaces both.</p>
 <h3>Dependency overrides in tests<a class="headerlink" href="#dependency-overrides-in-tests" title="Link to this heading">¶</a></h3>
 <p>FastAPI exposes <code class="docutils literal notranslate"><span class="pre">app.dependency_overrides</span></code> for swapping dependencies on a live
 application. Litestar does not. The omission is deliberate: an override that mutates a
-shared application is hard to reason about under parallel tests, and Litestar is of the
+hared application is hard to reason about under parallel tests, and Litestar is of the
 opinion that it’s better to structure the application in such a way that overrides are
 not necessary.</p>
-<p>Alternative strategies are, in order of preference:</p>
+<p>Alternative strategies are, order of preference:</p>
 <ol class="arabic simple">
 <li><p>Build the application from a factory that takes the dependencies your tests need to
 swap. Natural choice when the override exists to replace a real database with a test
@@ -1333,7 +1344,7 @@ one</p></li>
 <a class="reference internal" href="../reference/testing.html#litestar.testing.create_test_client" title="litestar.testing.create_test_client"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_test_client()</span></code></a>, passing the overridden dependency
 through the same <code class="docutils literal notranslate"><span class="pre">dependencies=</span></code> keyword the production application uses</p></li>
 <li><p>Patch the dependency callable with a mocking library: A last resort reserved for
-cases where the first two are impractical</p></li>
+cases where first two are impractical reach</p></li>
 </ol>
 </section>
 </section>
@@ -1342,10 +1353,7 @@ cases where the first two are impractical</p></li>
 <p>Both frameworks export an <code class="docutils literal notranslate"><span class="pre">HTTPException</span></code>. The FastAPI one takes the status code as a
 positional argument; the Litestar one uses the keyword argument <code class="docutils literal notranslate"><span class="pre">status_code</span></code>. A
 positional argument to Litestar’s <a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.HTTPException" title="litestar.exceptions.HTTPException"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPException</span></code></a> is
-appended to <code class="docutils literal notranslate"><span class="pre">detail</span></code>, which is rendered in the JSON response. <code class="docutils literal notranslate"><span class="pre">HTTPException(400,</span> <span class="pre">detail=...)</span></code>
-copied from FastAPI therefore responds with the default status code <code class="docutils literal notranslate"><span class="pre">500</span></code>.</p>
-<p>If the request data fails validation, FastAPI responds with <code class="docutils literal notranslate"><span class="pre">422</span></code>. Litestar responds with
-<code class="docutils literal notranslate"><span class="pre">400</span></code>, and a body consisting of <code class="docutils literal notranslate"><span class="pre">status_code</span></code>, <code class="docutils literal notranslate"><span class="pre">detail</span></code> and <code class="docutils literal notranslate"><span class="pre">extra</span></code>.</p>
+appended to <code class="docutils literal notranslate"><span class="pre">detail</span></code>, which is rendered in the JSON response.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-29" name="sd-tab-set-14" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="fastapi" for="sd-tab-item-29">
@@ -1438,7 +1446,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <section id="authentication">
 <h2>Authentication<a class="headerlink" href="#authentication" title="Link to this heading">¶</a></h2>
 <p>FastAPI usually handles authentication through dependency injection. The same approach
-works in Litestar, but the more idiomatic choice is a guard or a custom
+work in Litestar, but the more idiomatic choice is a guard or a custom
 <a class="reference internal" href="../usage/security/abstract-authentication-middleware.html"><span class="doc">Implementing Custom Authentication</span></a>.</p>
 <div class="admonition-info admonition">
 <p class="admonition-title">Info</p>
@@ -1805,15 +1813,15 @@ Litestar</label><div class="sd-tab-content docutils">
 </tr>
 <tr class="row-odd"><td><p>JSON body</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">item:</span> <span class="pre">Item</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">JSONBody[Item]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">Item</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Form data</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Form()</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">URLEncodedBody[...]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Body(media_type=URL_ENCODED)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>File upload</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">UploadFile</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">MultipartBody[UploadFile]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UploadFile</span></code> + <code class="docutils literal notranslate"><span class="pre">Body(MULTI_PART)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Default POST status</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">200</span></code></p></td>
@@ -1835,43 +1843,39 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p><code class="docutils literal notranslate"><span class="pre">HTTPException(400,</span> <span class="pre">...)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">HTTPException(status_code=400,</span> <span class="pre">...)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Validation error status</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">422</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">400</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Exception handler</p></td>
+<tr class="row-odd"><td><p>Exception handler</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&#64;app.exception_handler</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">exception_handlers={Exc:</span> <span class="pre">handler}</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Authentication</p></td>
+<tr class="row-even"><td><p>Authentication</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Depends</span></code> chain</p></td>
 <td><p>guard or auth middleware</p></td>
 </tr>
-<tr class="row-even"><td><p>Dependency overrides</p></td>
+<tr class="row-odd"><td><p>Dependency overrides</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">app.dependency_overrides</span></code></p></td>
 <td><p>factory + <code class="docutils literal notranslate"><span class="pre">create_test_client</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Middleware</p></td>
+<tr class="row-even"><td><p>Middleware</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">BaseHTTPMiddleware</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ASGIMiddleware</span></code> subclass</p></td>
 </tr>
-<tr class="row-even"><td><p>Background task</p></td>
+<tr class="row-odd"><td><p>Background task</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">BackgroundTasks</span></code> injection</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Response(background=BackgroundTask)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Streaming response</p></td>
+<tr class="row-even"><td><p>Streaming response</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">StreamingResponse</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Stream(iterator)</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>WebSocket</p></td>
+<tr class="row-odd"><td><p>WebSocket</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&#64;app.websocket(&quot;/ws&quot;)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&#64;websocket_listener(&quot;/ws&quot;)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Test client</p></td>
+<tr class="row-even"><td><p>Test client</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TestClient(app)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TestClient</span></code> / <code class="docutils literal notranslate"><span class="pre">create_test_client</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>OpenAPI customisation</p></td>
+<tr class="row-odd"><td><p>OpenAPI customisation</p></td>
 <td><p>per-decorator keywords</p></td>
 <td><p>per-decorator keywords + OpenAPIConfig</p></td>
 </tr>

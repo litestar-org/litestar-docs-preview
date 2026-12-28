@@ -658,11 +658,6 @@ parameter matching the function parameter name, but you can also specify an alia
 parameter. The path parameter is what defines the input type, and what’s reflected
 in the OpenAPI schema. The function parameter is what will be validated against.</p>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The value of a <code class="docutils literal notranslate"><span class="pre">path</span></code> parameter starts with a slash: a request to <code class="docutils literal notranslate"><span class="pre">/path/a/b</span></code>
-yields <code class="docutils literal notranslate"><span class="pre">/a/b</span></code> in Litestar, and <code class="docutils literal notranslate"><span class="pre">a/b</span></code> in Flask.</p>
-</div>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-2" name="sd-tab-set-1" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="flask" for="sd-tab-item-2">
@@ -727,7 +722,7 @@ Litestar</label><div class="sd-tab-content docutils">
 handled differently. Flask implements the <a class="reference external" href="https://peps.python.org/pep-3333/">WSGI</a>
 protocol, which is synchronous by nature, while Litestar implements
 <a class="reference external" href="https://asgi.readthedocs.io">ASGI</a>, an asynchronous protocol.</p>
-<p>When Flask runs asynchronous endpoints, they run isolated from one another. The handling of
+<p>When Flask runs asynchronous endpoints, they run isolated from another. The handling of
 requests is still synchronous. Litestar is asynchronous throughout, meaning one worker
 can handle many asynchronous requests concurrently.</p>
 <p>Litestar can also handle synchronous endpoints without blocking, by running them in a
@@ -767,7 +762,7 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="lifespan">
 <h3>Lifespan<a class="headerlink" href="#lifespan" title="Link to this heading">¶</a></h3>
-<p>Flask has no hooks for work at startup or shutdown.
+<p>Flask has <code class="docutils literal notranslate"><span class="pre">&#64;before_first_request</span></code> for startup work and no matching hook for shutdown.
 Litestar accepts one or more async context managers through
 <a class="reference internal" href="../reference/app.html#litestar.app.Litestar.params.lifespan" title="litestar.app.Litestar"><code class="xref py py-paramref docutils literal notranslate"><span class="pre">lifespan</span></code></a>; setup goes before the <code class="docutils literal notranslate"><span class="pre">yield</span></code>, teardown
 after.</p>
@@ -796,7 +791,7 @@ after.</p>
 </section>
 <section id="accessing-the-request">
 <h2>Accessing the request<a class="headerlink" href="#accessing-the-request" title="Link to this heading">¶</a></h2>
-<p>Flask exposes the current request through <code class="docutils literal notranslate"><span class="pre">flask.request</span></code>, a context-local proxy. In
+<p>Flask exposes the current request through <code class="docutils literal notranslate"><span class="pre">flask.request</span></code>, a thread-local proxy. In
 Litestar a handler that needs the request asks for it by name; the parameter is typed
 as <a class="reference internal" href="../reference/connection.html#litestar.connection.Request" title="litestar.connection.Request"><code class="xref py py-class docutils literal notranslate"><span class="pre">Request</span></code></a>.</p>
 <div class="sd-tab-set docutils">
@@ -844,10 +839,10 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p>Injected via function parameters marked with <code class="docutils literal notranslate"><span class="pre">FromQuery</span></code>. Direct access through <code class="docutils literal notranslate"><span class="pre">request.query_params</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.base_url</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.url.with_replacements(query=&quot;&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">request.base_url</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.authorization</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;authorization&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">request.auth</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.cache_control</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;cache-control&quot;)</span></code></p></td>
@@ -859,7 +854,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;content-length&quot;)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.content_type</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;content-type&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">request.content_type</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.cookies</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.cookies</span></code></p></td>
@@ -871,7 +866,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;date&quot;)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.endpoint</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.route_handler.name</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> unless the handler sets <code class="docutils literal notranslate"><span class="pre">name=</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">request.route_handler.name</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.environ</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.scope</span></code></p></td>
@@ -880,7 +875,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p>Injected via <a class="reference internal" href="../reference/datastructures/index.html#litestar.datastructures.UploadFile" title="litestar.datastructures.UploadFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">UploadFile</span></code></a>; see <a class="reference internal" href="../usage/requests.html#content-type"><span class="std std-ref">Content-type</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.form</span></code></p></td>
-<td><p>Injected via the <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter, marked with <code class="docutils literal notranslate"><span class="pre">URLEncodedBody</span></code>; see <a class="reference internal" href="../usage/requests.html#content-type"><span class="std std-ref">Content-type</span></a></p></td>
+<td><p>Injected via the <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter, marked with <code class="docutils literal notranslate"><span class="pre">Body</span></code>, see <a class="reference internal" href="../usage/requests.html#content-type"><span class="std std-ref">Content-type</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.get_json</span></code></p></td>
 <td><p>Injected via the <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter</p></td>
@@ -889,7 +884,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.host</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;host&quot;)</span></code></p></td>
+<td><p><svg version="1.1" width="1.0em" height="1.0em" class="sd-octicon sd-octicon-dash" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7.75A.75.75 0 0 1 2.75 7h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 2 7.75Z"></path></svg></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.if_match</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;if-match&quot;)</span></code></p></td>
@@ -918,7 +913,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.range</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;range&quot;)</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.referrer</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.referer</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;referer&quot;)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.remote_addr</span></code></p></td>
@@ -933,10 +928,7 @@ Litestar</label><div class="sd-tab-content docutils">
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.url</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.url</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.url_root</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">request.base_url</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.user_agent</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.user_agent</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.headers.get(&quot;user-agent&quot;)</span></code></p></td>
 </tr>
 </tbody>
@@ -995,14 +987,16 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="the-current-application">
 <h3>The current application<a class="headerlink" href="#the-current-application" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">flask.current_app</span></code> is a context-local proxy. Litestar exposes the application as
-<code class="docutils literal notranslate"><span class="pre">request.app</span></code>, or as an <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter on lifecycle hooks.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flask.current_app</span></code> is a thread-local proxy. Litestar exposes the application as
+<code class="docutils literal notranslate"><span class="pre">request.app</span></code>, or as an <code class="docutils literal notranslate"><span class="pre">app</span></code> parameter on lifecycle hooks and middleware factories.</p>
 </section>
 <section id="file-uploads">
 <h3>File uploads<a class="headerlink" href="#file-uploads" title="Link to this heading">¶</a></h3>
 <p>Flask exposes uploaded files through <code class="docutils literal notranslate"><span class="pre">request.files</span></code>. Litestar binds them to a
 <code class="docutils literal notranslate"><span class="pre">data</span></code> parameter typed as <a class="reference internal" href="../reference/datastructures/index.html#litestar.datastructures.UploadFile" title="litestar.datastructures.UploadFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">UploadFile</span></code></a> (or a list of
-them) and marked with <a class="reference internal" href="../reference/params.html#litestar.params.MultipartBody" title="litestar.params.MultipartBody"><code class="xref py py-data docutils literal notranslate"><span class="pre">MultipartBody</span></code></a>.</p>
+them), with <code class="docutils literal notranslate"><span class="pre">media_type</span></code> set to
+<a class="reference internal" href="../reference/enums.html#litestar.enums.RequestEncodingType" title="litestar.enums.RequestEncodingType"><code class="xref py py-class docutils literal notranslate"><span class="pre">RequestEncodingType.URL_ENCODED</span></code></a> or
+<a class="reference internal" href="../reference/enums.html#litestar.enums.RequestEncodingType" title="litestar.enums.RequestEncodingType"><code class="xref py py-class docutils literal notranslate"><span class="pre">RequestEncodingType.MULTI_PART</span></code></a></p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-10" name="sd-tab-set-5" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="flask" for="sd-tab-item-10">
@@ -1021,17 +1015,22 @@ Flask</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-11" name="sd-tab-set-5" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="litestar" for="sd-tab-item-11">
 Litestar</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">UploadFile</span>
-</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultipartBody</span>
-</span><span data-line="4">
-</span><span data-line="5">
-</span><span data-line="6"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/upload&quot;</span><span class="p">)</span>
-</span><span data-line="7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">upload</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">MultipartBody</span><span class="p">[</span><span class="n">UploadFile</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="8">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;filename&quot;</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">filename</span><span class="p">}</span>
-</span><span data-line="9">
-</span><span data-line="10">
-</span><span data-line="11"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">upload</span><span class="p">])</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">post</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">UploadFile</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestEncodingType</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.params</span><span class="w"> </span><span class="kn">import</span> <span class="n">Body</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="nd">@post</span><span class="p">(</span><span class="s2">&quot;/upload&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">upload</span><span class="p">(</span>
+</span><span data-line="11">    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">UploadFile</span><span class="p">,</span> <span class="n">Body</span><span class="p">(</span><span class="n">media_type</span><span class="o">=</span><span class="n">RequestEncodingType</span><span class="o">.</span><span class="n">MULTI_PART</span><span class="p">)],</span>
+</span><span data-line="12"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="13">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;filename&quot;</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">filename</span><span class="p">}</span>
+</span><span data-line="14">
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">upload</span><span class="p">])</span>
 </span></pre></div>
 </div>
 </div>
@@ -1065,7 +1064,7 @@ Flask</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-13" name="sd-tab-set-6" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="litestar" for="sd-tab-item-13">
 Litestar</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">MediaType</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">get</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2">
 </span><span data-line="3">
 </span><span data-line="4"><span class="nd">@get</span><span class="p">(</span><span class="s2">&quot;/static&quot;</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">sync_to_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -1075,7 +1074,7 @@ Litestar</label><div class="sd-tab-content docutils">
 </span><span data-line="8">
 </span><span data-line="9"><span class="nd">@get</span><span class="p">(</span><span class="s2">&quot;/dynamic&quot;</span><span class="p">,</span> <span class="n">sync_to_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </span><span data-line="10"><span class="k">def</span><span class="w"> </span><span class="nf">dynamic_status</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="11">    <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="s2">&quot;not found&quot;</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">media_type</span><span class="o">=</span><span class="n">MediaType</span><span class="o">.</span><span class="n">TEXT</span><span class="p">)</span>
+</span><span data-line="11">    <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="s2">&quot;not found&quot;</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">)</span>
 </span><span data-line="12">
 </span><span data-line="13">
 </span><span data-line="14"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">static_status</span><span class="p">,</span> <span class="n">dynamic_status</span><span class="p">])</span>
@@ -1110,7 +1109,7 @@ Flask</label><div class="sd-tab-content docutils">
 <input id="sd-tab-item-15" name="sd-tab-set-7" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="litestar" for="sd-tab-item-15">
 Litestar</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">MediaType</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">get</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">get</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.datastructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cookie</span>
 </span><span data-line="3">
 </span><span data-line="4">
@@ -1128,13 +1127,12 @@ Litestar</label><div class="sd-tab-content docutils">
 </span><span data-line="16"><span class="k">def</span><span class="w"> </span><span class="nf">dynamic</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 </span><span data-line="17">    <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
 </span><span data-line="18">        <span class="s2">&quot;hello&quot;</span><span class="p">,</span>
-</span><span data-line="19">        <span class="n">media_type</span><span class="o">=</span><span class="n">MediaType</span><span class="o">.</span><span class="n">TEXT</span><span class="p">,</span>
-</span><span data-line="20">        <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;my-header&quot;</span><span class="p">:</span> <span class="s2">&quot;header-value&quot;</span><span class="p">},</span>
-</span><span data-line="21">        <span class="n">cookies</span><span class="o">=</span><span class="p">[</span><span class="n">Cookie</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;my-cookie&quot;</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;cookie-value&quot;</span><span class="p">)],</span>
-</span><span data-line="22">    <span class="p">)</span>
+</span><span data-line="19">        <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;my-header&quot;</span><span class="p">:</span> <span class="s2">&quot;header-value&quot;</span><span class="p">},</span>
+</span><span data-line="20">        <span class="n">cookies</span><span class="o">=</span><span class="p">[</span><span class="n">Cookie</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;my-cookie&quot;</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;cookie-value&quot;</span><span class="p">)],</span>
+</span><span data-line="21">    <span class="p">)</span>
+</span><span data-line="22">
 </span><span data-line="23">
-</span><span data-line="24">
-</span><span data-line="25"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">static</span><span class="p">,</span> <span class="n">dynamic</span><span class="p">])</span>
+</span><span data-line="24"><span class="n">app</span> <span class="o">=</span> <span class="n">Litestar</span><span class="p">(</span><span class="n">route_handlers</span><span class="o">=</span><span class="p">[</span><span class="n">static</span><span class="p">,</span> <span class="n">dynamic</span><span class="p">])</span>
 </span></pre></div>
 </div>
 </div>
@@ -1469,7 +1467,7 @@ can be declared on applications, routers, controllers or route handlers</p>
 <input checked="checked" id="sd-tab-item-28" name="sd-tab-set-14" type="radio">
 <label class="sd-tab-label" data-sync-group="tab" data-sync-id="flask" for="sd-tab-item-28">
 Flask</label><div class="sd-tab-content docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">jsonify</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">g</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 </span><span data-line="4">
@@ -1480,7 +1478,7 @@ Flask</label><div class="sd-tab-content docutils">
 </span><span data-line="9"><span class="nd">@app</span><span class="o">.</span><span class="n">after_request</span>
 </span><span data-line="10"><span class="k">def</span><span class="w"> </span><span class="nf">wrap_text</span><span class="p">(</span><span class="n">response</span><span class="p">):</span>
 </span><span data-line="11">    <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">mimetype</span> <span class="o">==</span> <span class="s2">&quot;text/plain&quot;</span><span class="p">:</span>
-</span><span data-line="12">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span><span class="n">as_text</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span data-line="12">        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">response</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span><span class="n">as_text</span><span class="o">=</span><span class="kc">True</span><span class="p">)}</span>
 </span><span data-line="13">    <span class="k">return</span> <span class="n">response</span>
 </span></pre></div>
 </div>
@@ -1524,7 +1522,7 @@ Litestar</label><div class="sd-tab-content docutils">
 </section>
 <section id="sessions">
 <h2>Sessions<a class="headerlink" href="#sessions" title="Link to this heading">¶</a></h2>
-<p>Flask exposes <code class="docutils literal notranslate"><span class="pre">flask.session</span></code> as a context-local dictionary backed by a signed cookie.
+<p>Flask exposes <code class="docutils literal notranslate"><span class="pre">flask.session</span></code> as a thread-local dictionary backed by a signed cookie.
 Litestar provides sessions via a session middleware, and exposes <code class="docutils literal notranslate"><span class="pre">request.session</span></code> as
 a mutable mapping. Two backends are available:
 <a class="reference internal" href="../reference/middleware/session/server_side.html#litestar.middleware.session.server_side.ServerSideSessionConfig" title="litestar.middleware.session.server_side.ServerSideSessionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSideSessionConfig</span></code></a> keeps the data
@@ -1622,7 +1620,7 @@ registered to serve files from a configured directory:</p>
 </section>
 <section id="websockets">
 <h2>WebSockets<a class="headerlink" href="#websockets" title="Link to this heading">¶</a></h2>
-<p>Flask does not include WebSocket support natively, but <code class="docutils literal notranslate"><span class="pre">flask-sock</span></code> and
+<p>Flask does not include WebSocket support natively, but <cite>flask-sock`</cite> and
 <code class="docutils literal notranslate"><span class="pre">flask-socketio</span></code> are popular extensions from the ecosystem. Litestar does include
 native WebSocket support, coming in three different shapes:</p>
 <ul class="simple">
@@ -1792,7 +1790,7 @@ reading about features, here’s a select list:</p>
 </tr>
 <tr class="row-even"><td><p>File upload</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">request.files</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">MultipartBody[UploadFile]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UploadFile</span></code> + <code class="docutils literal notranslate"><span class="pre">Body(MULTI_PART)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Streaming response</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Response(generator,</span> <span class="pre">...)</span></code></p></td>
@@ -1803,7 +1801,7 @@ reading about features, here’s a select list:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">&#64;websocket(&quot;/ws&quot;)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Lifespan</p></td>
-<td><p>not built-in</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&#64;before_first_request</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lifespan=[ctx_mgr]</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Test client</p></td>
