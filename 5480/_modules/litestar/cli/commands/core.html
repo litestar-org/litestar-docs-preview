@@ -541,7 +541,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="36"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.routes</span><span class="w"> </span><span class="kn">import</span> <span class="n">ASGIRoute</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">,</span> <span class="n">WebSocketRoute</span>
 </span><span data-line="37"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.utils.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">unwrap_partial</span>
 </span><span data-line="38">
-</span><span data-line="39"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;CommaSplittedPath&quot;</span><span class="p">,</span> <span class="s2">&quot;info_command&quot;</span><span class="p">,</span> <span class="s2">&quot;routes_command&quot;</span><span class="p">,</span> <span class="s2">&quot;run_command&quot;</span><span class="p">,</span> <span class="s2">&quot;server_lifespan&quot;</span><span class="p">)</span>
+</span><span data-line="39"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;CommaSplittedPath&quot;</span><span class="p">,</span> <span class="s2">&quot;info_command&quot;</span><span class="p">,</span> <span class="s2">&quot;routes_command&quot;</span><span class="p">,</span> <span class="s2">&quot;run_command&quot;</span><span class="p">)</span>
 </span><span data-line="40">
 </span><span data-line="41"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
 </span><span data-line="42">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
@@ -549,10 +549,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="44">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Litestar</span>
 </span><span data-line="45">
 </span><span data-line="46">
-<div class="viewcode-block" id="server_lifespan">
-<a class="viewcode-back" href="../../../../reference/cli.html#litestar.cli.server_lifespan">[docs]</a>
 </span><span data-line="47"><span class="nd">@contextmanager</span>
-</span><span data-line="48"><span class="k">def</span><span class="w"> </span><span class="nf">server_lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="48"><span class="k">def</span><span class="w"> </span><span class="nf">_server_lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
 </span><span data-line="49"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Context manager handling the ASGI server lifespan.</span>
 </span><span data-line="50">
 </span><span data-line="51"><span class="sd">    It will be entered just before the ASGI server is started through the CLI.</span>
@@ -563,460 +561,456 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="56">                <span class="n">manager</span> <span class="o">=</span> <span class="n">manager</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>  <span class="c1"># type: ignore[assignment]</span>
 </span><span data-line="57">            <span class="n">exit_stack</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">manager</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
 </span><span data-line="58">
-</span><span data-line="59">        <span class="k">yield</span></div>
-
+</span><span data-line="59">        <span class="k">yield</span>
 </span><span data-line="60">
 </span><span data-line="61">
-</span><span data-line="62"><span class="n">_server_lifespan</span> <span class="o">=</span> <span class="n">server_lifespan</span>
-</span><span data-line="63">
-</span><span data-line="64">
-</span><span data-line="65"><span class="n">_UVICORN_OPTIONS_IGNORED_FROM_ENV</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-</span><span data-line="66">    <span class="p">{</span>
-</span><span data-line="67">        <span class="s2">&quot;app&quot;</span><span class="p">,</span>
-</span><span data-line="68">        <span class="s2">&quot;app_dir&quot;</span><span class="p">,</span>
-</span><span data-line="69">        <span class="s2">&quot;host&quot;</span><span class="p">,</span>
-</span><span data-line="70">        <span class="s2">&quot;port&quot;</span><span class="p">,</span>
-</span><span data-line="71">        <span class="s2">&quot;reload&quot;</span><span class="p">,</span>
-</span><span data-line="72">        <span class="s2">&quot;reload_dirs&quot;</span><span class="p">,</span>
-</span><span data-line="73">        <span class="s2">&quot;reload_includes&quot;</span><span class="p">,</span>
-</span><span data-line="74">        <span class="s2">&quot;reload_excludes&quot;</span><span class="p">,</span>
-</span><span data-line="75">        <span class="s2">&quot;reload_delay&quot;</span><span class="p">,</span>
-</span><span data-line="76">        <span class="s2">&quot;workers&quot;</span><span class="p">,</span>
-</span><span data-line="77">    <span class="p">}</span>
-</span><span data-line="78"><span class="p">)</span>
-</span><span data-line="79">
-</span><span data-line="80">
-</span><span data-line="81"><span class="k">def</span><span class="w"> </span><span class="nf">_uvicorn_options_from_env</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="82"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the options uvicorn&#39;s own CLI reads from ``UVICORN_*`` environment variables,</span>
-</span><span data-line="83"><span class="sd">    except those ``litestar run`` always sets itself.</span>
-</span><span data-line="84"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="85">    <span class="kn">from</span><span class="w"> </span><span class="nn">click</span><span class="w"> </span><span class="kn">import</span> <span class="n">BadParameter</span><span class="p">,</span> <span class="n">Context</span>
-</span><span data-line="86">    <span class="kn">from</span><span class="w"> </span><span class="nn">uvicorn.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">main</span> <span class="k">as</span> <span class="n">uvicorn_command</span>
-</span><span data-line="87">
-</span><span data-line="88">    <span class="n">ctx</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">uvicorn_command</span><span class="p">,</span> <span class="n">auto_envvar_prefix</span><span class="o">=</span><span class="s2">&quot;UVICORN&quot;</span><span class="p">)</span>
-</span><span data-line="89">    <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span data-line="90">    <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">uvicorn_command</span><span class="o">.</span><span class="n">params</span><span class="p">:</span>
-</span><span data-line="91">        <span class="k">if</span> <span class="n">param</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">expose_value</span> <span class="ow">or</span> <span class="n">param</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">_UVICORN_OPTIONS_IGNORED_FROM_ENV</span><span class="p">:</span>
-</span><span data-line="92">            <span class="k">continue</span>
-</span><span data-line="93">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="94">            <span class="k">if</span> <span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="n">param</span><span class="o">.</span><span class="n">value_from_envvar</span><span class="p">(</span><span class="n">ctx</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="95">                <span class="n">options</span><span class="p">[</span><span class="n">param</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">type_cast_value</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-</span><span data-line="96">        <span class="k">except</span> <span class="n">BadParameter</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="97">            <span class="k">raise</span> <span class="n">LitestarCLIException</span><span class="p">(</span>
-</span><span data-line="98">                <span class="sa">f</span><span class="s2">&quot;Invalid value for environment variable &#39;UVICORN_</span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">&#39;: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span>
-</span><span data-line="99">            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span data-line="100">    <span class="k">if</span> <span class="s2">&quot;headers&quot;</span> <span class="ow">in</span> <span class="n">options</span><span class="p">:</span>
-</span><span data-line="101">        <span class="n">options</span><span class="p">[</span><span class="s2">&quot;headers&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">header</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">options</span><span class="p">[</span><span class="s2">&quot;headers&quot;</span><span class="p">]]</span>
-</span><span data-line="102">    <span class="k">return</span> <span class="n">options</span>
-</span><span data-line="103">
-</span><span data-line="104">
-</span><span data-line="105"><span class="k">def</span><span class="w"> </span><span class="nf">_convert_uvicorn_args</span><span class="p">(</span><span class="n">args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="106">    <span class="n">process_args</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="107">    <span class="k">for</span> <span class="n">arg</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="108">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
-</span><span data-line="109">            <span class="k">if</span> <span class="n">value</span><span class="p">:</span>
-</span><span data-line="110">                <span class="n">process_args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</span><span data-line="111">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
-</span><span data-line="112">            <span class="n">process_args</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
-</span><span data-line="113">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="114">            <span class="n">process_args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="62"><span class="n">_UVICORN_OPTIONS_IGNORED_FROM_ENV</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+</span><span data-line="63">    <span class="p">{</span>
+</span><span data-line="64">        <span class="s2">&quot;app&quot;</span><span class="p">,</span>
+</span><span data-line="65">        <span class="s2">&quot;app_dir&quot;</span><span class="p">,</span>
+</span><span data-line="66">        <span class="s2">&quot;host&quot;</span><span class="p">,</span>
+</span><span data-line="67">        <span class="s2">&quot;port&quot;</span><span class="p">,</span>
+</span><span data-line="68">        <span class="s2">&quot;reload&quot;</span><span class="p">,</span>
+</span><span data-line="69">        <span class="s2">&quot;reload_dirs&quot;</span><span class="p">,</span>
+</span><span data-line="70">        <span class="s2">&quot;reload_includes&quot;</span><span class="p">,</span>
+</span><span data-line="71">        <span class="s2">&quot;reload_excludes&quot;</span><span class="p">,</span>
+</span><span data-line="72">        <span class="s2">&quot;reload_delay&quot;</span><span class="p">,</span>
+</span><span data-line="73">        <span class="s2">&quot;workers&quot;</span><span class="p">,</span>
+</span><span data-line="74">    <span class="p">}</span>
+</span><span data-line="75"><span class="p">)</span>
+</span><span data-line="76">
+</span><span data-line="77">
+</span><span data-line="78"><span class="k">def</span><span class="w"> </span><span class="nf">_uvicorn_options_from_env</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="79"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the options uvicorn&#39;s own CLI reads from ``UVICORN_*`` environment variables,</span>
+</span><span data-line="80"><span class="sd">    except those ``litestar run`` always sets itself.</span>
+</span><span data-line="81"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="82">    <span class="kn">from</span><span class="w"> </span><span class="nn">click</span><span class="w"> </span><span class="kn">import</span> <span class="n">BadParameter</span><span class="p">,</span> <span class="n">Context</span>
+</span><span data-line="83">    <span class="kn">from</span><span class="w"> </span><span class="nn">uvicorn.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">main</span> <span class="k">as</span> <span class="n">uvicorn_command</span>
+</span><span data-line="84">
+</span><span data-line="85">    <span class="n">ctx</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">uvicorn_command</span><span class="p">,</span> <span class="n">auto_envvar_prefix</span><span class="o">=</span><span class="s2">&quot;UVICORN&quot;</span><span class="p">)</span>
+</span><span data-line="86">    <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="87">    <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">uvicorn_command</span><span class="o">.</span><span class="n">params</span><span class="p">:</span>
+</span><span data-line="88">        <span class="k">if</span> <span class="n">param</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">expose_value</span> <span class="ow">or</span> <span class="n">param</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">_UVICORN_OPTIONS_IGNORED_FROM_ENV</span><span class="p">:</span>
+</span><span data-line="89">            <span class="k">continue</span>
+</span><span data-line="90">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="91">            <span class="k">if</span> <span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="n">param</span><span class="o">.</span><span class="n">value_from_envvar</span><span class="p">(</span><span class="n">ctx</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="92">                <span class="n">options</span><span class="p">[</span><span class="n">param</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">type_cast_value</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</span><span data-line="93">        <span class="k">except</span> <span class="n">BadParameter</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="94">            <span class="k">raise</span> <span class="n">LitestarCLIException</span><span class="p">(</span>
+</span><span data-line="95">                <span class="sa">f</span><span class="s2">&quot;Invalid value for environment variable &#39;UVICORN_</span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">&#39;: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="96">            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span data-line="97">    <span class="k">if</span> <span class="s2">&quot;headers&quot;</span> <span class="ow">in</span> <span class="n">options</span><span class="p">:</span>
+</span><span data-line="98">        <span class="n">options</span><span class="p">[</span><span class="s2">&quot;headers&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">header</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">options</span><span class="p">[</span><span class="s2">&quot;headers&quot;</span><span class="p">]]</span>
+</span><span data-line="99">    <span class="k">return</span> <span class="n">options</span>
+</span><span data-line="100">
+</span><span data-line="101">
+</span><span data-line="102"><span class="k">def</span><span class="w"> </span><span class="nf">_convert_uvicorn_args</span><span class="p">(</span><span class="n">args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="103">    <span class="n">process_args</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="104">    <span class="k">for</span> <span class="n">arg</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="105">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+</span><span data-line="106">            <span class="k">if</span> <span class="n">value</span><span class="p">:</span>
+</span><span data-line="107">                <span class="n">process_args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="108">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+</span><span data-line="109">            <span class="n">process_args</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
+</span><span data-line="110">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="111">            <span class="n">process_args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;--</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="112">
+</span><span data-line="113">    <span class="k">return</span> <span class="n">process_args</span>
+</span><span data-line="114">
 </span><span data-line="115">
-</span><span data-line="116">    <span class="k">return</span> <span class="n">process_args</span>
-</span><span data-line="117">
-</span><span data-line="118">
-</span><span data-line="119"><span class="k">def</span><span class="w"> </span><span class="nf">_run_uvicorn_in_subprocess</span><span class="p">(</span>
-</span><span data-line="120">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="121">    <span class="n">env</span><span class="p">:</span> <span class="n">LitestarEnv</span><span class="p">,</span>
-</span><span data-line="122">    <span class="n">host</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="123">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="124">    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="125">    <span class="n">reload</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="126">    <span class="n">reload_dirs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="127">    <span class="n">reload_include</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="128">    <span class="n">reload_exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="129">    <span class="n">fd</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="130">    <span class="n">uds</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="131">    <span class="n">certfile_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="132">    <span class="n">keyfile_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="133"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="134">    <span class="n">process_args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="135">        <span class="s2">&quot;reload&quot;</span><span class="p">:</span> <span class="n">reload</span><span class="p">,</span>
-</span><span data-line="136">        <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="n">host</span><span class="p">,</span>
-</span><span data-line="137">        <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="n">port</span><span class="p">,</span>
-</span><span data-line="138">        <span class="s2">&quot;workers&quot;</span><span class="p">:</span> <span class="n">workers</span><span class="p">,</span>
-</span><span data-line="139">        <span class="s2">&quot;factory&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">is_app_factory</span><span class="p">,</span>
-</span><span data-line="140">        <span class="s2">&quot;app-dir&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">cwd</span><span class="p">,</span>
-</span><span data-line="141">    <span class="p">}</span>
-</span><span data-line="142">    <span class="k">if</span> <span class="n">fd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="143">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;fd&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">fd</span>
-</span><span data-line="144">    <span class="k">if</span> <span class="n">uds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="145">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;uds&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">uds</span>
-</span><span data-line="146">    <span class="k">if</span> <span class="n">reload_dirs</span><span class="p">:</span>
-</span><span data-line="147">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-dir&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_dirs</span>
-</span><span data-line="148">    <span class="k">if</span> <span class="n">reload_include</span><span class="p">:</span>
-</span><span data-line="149">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-include&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_include</span>
-</span><span data-line="150">    <span class="k">if</span> <span class="n">reload_exclude</span><span class="p">:</span>
-</span><span data-line="151">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-exclude&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_exclude</span>
-</span><span data-line="152">    <span class="k">if</span> <span class="n">certfile_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="153">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;ssl-certfile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">certfile_path</span>
-</span><span data-line="154">    <span class="k">if</span> <span class="n">keyfile_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="155">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;ssl-keyfile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">keyfile_path</span>
-</span><span data-line="156">    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>  <span class="c1"># noqa: S603</span>
-</span><span data-line="157">        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;uvicorn&quot;</span><span class="p">,</span> <span class="n">env</span><span class="o">.</span><span class="n">app_path</span><span class="p">,</span> <span class="o">*</span><span class="n">_convert_uvicorn_args</span><span class="p">(</span><span class="n">process_args</span><span class="p">)],</span>
-</span><span data-line="158">        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="159">    <span class="p">)</span>
-</span><span data-line="160">
-</span><span data-line="161">
+</span><span data-line="116"><span class="k">def</span><span class="w"> </span><span class="nf">_run_uvicorn_in_subprocess</span><span class="p">(</span>
+</span><span data-line="117">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="118">    <span class="n">env</span><span class="p">:</span> <span class="n">LitestarEnv</span><span class="p">,</span>
+</span><span data-line="119">    <span class="n">host</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="120">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="121">    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="122">    <span class="n">reload</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="123">    <span class="n">reload_dirs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="124">    <span class="n">reload_include</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="125">    <span class="n">reload_exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="126">    <span class="n">fd</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="127">    <span class="n">uds</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="128">    <span class="n">certfile_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="129">    <span class="n">keyfile_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="130"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="131">    <span class="n">process_args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="132">        <span class="s2">&quot;reload&quot;</span><span class="p">:</span> <span class="n">reload</span><span class="p">,</span>
+</span><span data-line="133">        <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="n">host</span><span class="p">,</span>
+</span><span data-line="134">        <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="n">port</span><span class="p">,</span>
+</span><span data-line="135">        <span class="s2">&quot;workers&quot;</span><span class="p">:</span> <span class="n">workers</span><span class="p">,</span>
+</span><span data-line="136">        <span class="s2">&quot;factory&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">is_app_factory</span><span class="p">,</span>
+</span><span data-line="137">        <span class="s2">&quot;app-dir&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">cwd</span><span class="p">,</span>
+</span><span data-line="138">    <span class="p">}</span>
+</span><span data-line="139">    <span class="k">if</span> <span class="n">fd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="140">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;fd&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">fd</span>
+</span><span data-line="141">    <span class="k">if</span> <span class="n">uds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="142">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;uds&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">uds</span>
+</span><span data-line="143">    <span class="k">if</span> <span class="n">reload_dirs</span><span class="p">:</span>
+</span><span data-line="144">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-dir&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_dirs</span>
+</span><span data-line="145">    <span class="k">if</span> <span class="n">reload_include</span><span class="p">:</span>
+</span><span data-line="146">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-include&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_include</span>
+</span><span data-line="147">    <span class="k">if</span> <span class="n">reload_exclude</span><span class="p">:</span>
+</span><span data-line="148">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;reload-exclude&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reload_exclude</span>
+</span><span data-line="149">    <span class="k">if</span> <span class="n">certfile_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="150">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;ssl-certfile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">certfile_path</span>
+</span><span data-line="151">    <span class="k">if</span> <span class="n">keyfile_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="152">        <span class="n">process_args</span><span class="p">[</span><span class="s2">&quot;ssl-keyfile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">keyfile_path</span>
+</span><span data-line="153">    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>  <span class="c1"># noqa: S603</span>
+</span><span data-line="154">        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;uvicorn&quot;</span><span class="p">,</span> <span class="n">env</span><span class="o">.</span><span class="n">app_path</span><span class="p">,</span> <span class="o">*</span><span class="n">_convert_uvicorn_args</span><span class="p">(</span><span class="n">process_args</span><span class="p">)],</span>
+</span><span data-line="155">        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="156">    <span class="p">)</span>
+</span><span data-line="157">
+</span><span data-line="158">
 <div class="viewcode-block" id="CommaSplittedPath">
 <a class="viewcode-back" href="../../../../reference/cli.html#litestar.cli.CommaSplittedPath">[docs]</a>
-</span><span data-line="162"><span class="k">class</span><span class="w"> </span><span class="nc">CommaSplittedPath</span><span class="p">(</span><span class="n">click</span><span class="o">.</span><span class="n">Path</span><span class="p">):</span>
-</span><span data-line="163"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A Click Path that splits the input string by commas.</span>
+</span><span data-line="159"><span class="k">class</span><span class="w"> </span><span class="nc">CommaSplittedPath</span><span class="p">(</span><span class="n">click</span><span class="o">.</span><span class="n">Path</span><span class="p">):</span>
+</span><span data-line="160"><span class="w">    </span><span class="sd">&quot;&quot;&quot;A Click Path that splits the input string by commas.</span>
+</span><span data-line="161">
+</span><span data-line="162"><span class="sd">    .. versionadded:: 2.8.0</span>
+</span><span data-line="163"><span class="sd">    &quot;&quot;&quot;</span>
 </span><span data-line="164">
-</span><span data-line="165"><span class="sd">    .. versionadded:: 2.8.0</span>
-</span><span data-line="166"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="167">
-</span><span data-line="168">    <span class="n">envvar_list_splitter</span> <span class="o">=</span> <span class="s2">&quot;,&quot;</span></div>
+</span><span data-line="165">    <span class="n">envvar_list_splitter</span> <span class="o">=</span> <span class="s2">&quot;,&quot;</span></div>
 
-</span><span data-line="169">
-</span><span data-line="170">
-</span><span data-line="171"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;version&quot;</span><span class="p">)</span>
-</span><span data-line="172"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="173">    <span class="s2">&quot;-s&quot;</span><span class="p">,</span>
-</span><span data-line="174">    <span class="s2">&quot;--short&quot;</span><span class="p">,</span>
-</span><span data-line="175">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Exclude release level and serial information&quot;</span><span class="p">,</span>
-</span><span data-line="176">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="177">    <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span data-line="178">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="179"><span class="p">)</span>
-</span><span data-line="180"><span class="k">def</span><span class="w"> </span><span class="nf">version_command</span><span class="p">(</span><span class="n">short</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="181"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Show the currently installed Litestar version.&quot;&quot;&quot;</span>
-</span><span data-line="182">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+</span><span data-line="166">
+</span><span data-line="167">
+</span><span data-line="168"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;version&quot;</span><span class="p">)</span>
+</span><span data-line="169"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="170">    <span class="s2">&quot;-s&quot;</span><span class="p">,</span>
+</span><span data-line="171">    <span class="s2">&quot;--short&quot;</span><span class="p">,</span>
+</span><span data-line="172">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Exclude release level and serial information&quot;</span><span class="p">,</span>
+</span><span data-line="173">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="174">    <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="175">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="176"><span class="p">)</span>
+</span><span data-line="177"><span class="k">def</span><span class="w"> </span><span class="nf">version_command</span><span class="p">(</span><span class="n">short</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="178"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Show the currently installed Litestar version.&quot;&quot;&quot;</span>
+</span><span data-line="179">    <span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+</span><span data-line="180">
+</span><span data-line="181">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">__version__</span><span class="o">.</span><span class="n">formatted</span><span class="p">(</span><span class="n">short</span><span class="o">=</span><span class="n">short</span><span class="p">))</span>
+</span><span data-line="182">
 </span><span data-line="183">
-</span><span data-line="184">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">__version__</span><span class="o">.</span><span class="n">formatted</span><span class="p">(</span><span class="n">short</span><span class="o">=</span><span class="n">short</span><span class="p">))</span>
-</span><span data-line="185">
-</span><span data-line="186">
-</span><span data-line="187"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;info&quot;</span><span class="p">)</span>
-</span><span data-line="188"><span class="k">def</span><span class="w"> </span><span class="nf">info_command</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="189"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Show information about the detected Litestar app.&quot;&quot;&quot;</span>
+</span><span data-line="184"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;info&quot;</span><span class="p">)</span>
+</span><span data-line="185"><span class="k">def</span><span class="w"> </span><span class="nf">info_command</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="186"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Show information about the detected Litestar app.&quot;&quot;&quot;</span>
+</span><span data-line="187">
+</span><span data-line="188">    <span class="n">show_app_info</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
+</span><span data-line="189">
 </span><span data-line="190">
-</span><span data-line="191">    <span class="n">show_app_info</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-</span><span data-line="192">
-</span><span data-line="193">
-</span><span data-line="194"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;run&quot;</span><span class="p">)</span>
-</span><span data-line="195"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="196">    <span class="s2">&quot;-r&quot;</span><span class="p">,</span>
-</span><span data-line="197">    <span class="s2">&quot;--reload&quot;</span><span class="p">,</span>
-</span><span data-line="198">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Reload server on changes&quot;</span><span class="p">,</span>
-</span><span data-line="199">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD&quot;</span><span class="p">,</span>
-</span><span data-line="200">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="201">    <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span data-line="202">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="203"><span class="p">)</span>
-</span><span data-line="204"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="205">    <span class="s2">&quot;-R&quot;</span><span class="p">,</span>
-</span><span data-line="206">    <span class="s2">&quot;--reload-dir&quot;</span><span class="p">,</span>
-</span><span data-line="207">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directories to watch for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="208">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
-</span><span data-line="209">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="210">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_DIRS&quot;</span><span class="p">,</span>
-</span><span data-line="211"><span class="p">)</span>
-</span><span data-line="212"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="213">    <span class="s2">&quot;-I&quot;</span><span class="p">,</span>
-</span><span data-line="214">    <span class="s2">&quot;--reload-include&quot;</span><span class="p">,</span>
-</span><span data-line="215">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to include when watching for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="216">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
-</span><span data-line="217">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="218">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_INCLUDES&quot;</span><span class="p">,</span>
-</span><span data-line="219"><span class="p">)</span>
-</span><span data-line="220"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="221">    <span class="s2">&quot;-E&quot;</span><span class="p">,</span>
-</span><span data-line="222">    <span class="s2">&quot;--reload-exclude&quot;</span><span class="p">,</span>
-</span><span data-line="223">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to exclude when watching for file changes&quot;</span><span class="p">,</span>
-</span><span data-line="224">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
-</span><span data-line="225">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="226">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_EXCLUDES&quot;</span><span class="p">,</span>
+</span><span data-line="191"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;run&quot;</span><span class="p">)</span>
+</span><span data-line="192"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="193">    <span class="s2">&quot;-r&quot;</span><span class="p">,</span>
+</span><span data-line="194">    <span class="s2">&quot;--reload&quot;</span><span class="p">,</span>
+</span><span data-line="195">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Reload server on changes&quot;</span><span class="p">,</span>
+</span><span data-line="196">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD&quot;</span><span class="p">,</span>
+</span><span data-line="197">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="198">    <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="199">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="200"><span class="p">)</span>
+</span><span data-line="201"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="202">    <span class="s2">&quot;-R&quot;</span><span class="p">,</span>
+</span><span data-line="203">    <span class="s2">&quot;--reload-dir&quot;</span><span class="p">,</span>
+</span><span data-line="204">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directories to watch for file changes&quot;</span><span class="p">,</span>
+</span><span data-line="205">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
+</span><span data-line="206">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="207">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_DIRS&quot;</span><span class="p">,</span>
+</span><span data-line="208"><span class="p">)</span>
+</span><span data-line="209"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="210">    <span class="s2">&quot;-I&quot;</span><span class="p">,</span>
+</span><span data-line="211">    <span class="s2">&quot;--reload-include&quot;</span><span class="p">,</span>
+</span><span data-line="212">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to include when watching for file changes&quot;</span><span class="p">,</span>
+</span><span data-line="213">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
+</span><span data-line="214">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="215">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_INCLUDES&quot;</span><span class="p">,</span>
+</span><span data-line="216"><span class="p">)</span>
+</span><span data-line="217"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="218">    <span class="s2">&quot;-E&quot;</span><span class="p">,</span>
+</span><span data-line="219">    <span class="s2">&quot;--reload-exclude&quot;</span><span class="p">,</span>
+</span><span data-line="220">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Glob patterns for files to exclude when watching for file changes&quot;</span><span class="p">,</span>
+</span><span data-line="221">    <span class="nb">type</span><span class="o">=</span><span class="n">CommaSplittedPath</span><span class="p">(),</span>
+</span><span data-line="222">    <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="223">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_RELOAD_EXCLUDES&quot;</span><span class="p">,</span>
+</span><span data-line="224"><span class="p">)</span>
+</span><span data-line="225"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="226">    <span class="s2">&quot;-p&quot;</span><span class="p">,</span> <span class="s2">&quot;--port&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Serve under this port&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8000</span><span class="p">,</span> <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_PORT&quot;</span>
 </span><span data-line="227"><span class="p">)</span>
 </span><span data-line="228"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="229">    <span class="s2">&quot;-p&quot;</span><span class="p">,</span> <span class="s2">&quot;--port&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Serve under this port&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8000</span><span class="p">,</span> <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_PORT&quot;</span>
-</span><span data-line="230"><span class="p">)</span>
-</span><span data-line="231"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="232">    <span class="s2">&quot;-W&quot;</span><span class="p">,</span>
-</span><span data-line="233">    <span class="s2">&quot;--wc&quot;</span><span class="p">,</span>
-</span><span data-line="234">    <span class="s2">&quot;--web-concurrency&quot;</span><span class="p">,</span>
-</span><span data-line="235">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The number of HTTP workers to launch&quot;</span><span class="p">,</span>
-</span><span data-line="236">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">IntRange</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">multiprocessing</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span>
-</span><span data-line="237">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="238">    <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="239">    <span class="n">envvar</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;LITESTAR_WEB_CONCURRENCY&quot;</span><span class="p">,</span> <span class="s2">&quot;WEB_CONCURRENCY&quot;</span><span class="p">],</span>
+</span><span data-line="229">    <span class="s2">&quot;-W&quot;</span><span class="p">,</span>
+</span><span data-line="230">    <span class="s2">&quot;--wc&quot;</span><span class="p">,</span>
+</span><span data-line="231">    <span class="s2">&quot;--web-concurrency&quot;</span><span class="p">,</span>
+</span><span data-line="232">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The number of HTTP workers to launch&quot;</span><span class="p">,</span>
+</span><span data-line="233">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">IntRange</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">multiprocessing</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span>
+</span><span data-line="234">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="235">    <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="236">    <span class="n">envvar</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;LITESTAR_WEB_CONCURRENCY&quot;</span><span class="p">,</span> <span class="s2">&quot;WEB_CONCURRENCY&quot;</span><span class="p">],</span>
+</span><span data-line="237"><span class="p">)</span>
+</span><span data-line="238"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="239">    <span class="s2">&quot;-H&quot;</span><span class="p">,</span> <span class="s2">&quot;--host&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Server under this host&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_HOST&quot;</span>
 </span><span data-line="240"><span class="p">)</span>
 </span><span data-line="241"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="242">    <span class="s2">&quot;-H&quot;</span><span class="p">,</span> <span class="s2">&quot;--host&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Server under this host&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_HOST&quot;</span>
-</span><span data-line="243"><span class="p">)</span>
-</span><span data-line="244"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="245">    <span class="s2">&quot;-F&quot;</span><span class="p">,</span>
-</span><span data-line="246">    <span class="s2">&quot;--fd&quot;</span><span class="p">,</span>
-</span><span data-line="247">    <span class="s2">&quot;--file-descriptor&quot;</span><span class="p">,</span>
-</span><span data-line="248">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Bind to a socket from this file descriptor.&quot;</span><span class="p">,</span>
-</span><span data-line="249">    <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
-</span><span data-line="250">    <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span data-line="251">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="252">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_FILE_DESCRIPTOR&quot;</span><span class="p">,</span>
-</span><span data-line="253"><span class="p">)</span>
-</span><span data-line="254"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="255">    <span class="s2">&quot;-U&quot;</span><span class="p">,</span>
-</span><span data-line="256">    <span class="s2">&quot;--uds&quot;</span><span class="p">,</span>
-</span><span data-line="257">    <span class="s2">&quot;--unix-domain-socket&quot;</span><span class="p">,</span>
-</span><span data-line="258">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Bind to a UNIX domain socket.&quot;</span><span class="p">,</span>
-</span><span data-line="259">    <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span data-line="260">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="261">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_UNIX_DOMAIN_SOCKET&quot;</span><span class="p">,</span>
-</span><span data-line="262"><span class="p">)</span>
-</span><span data-line="263"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="264">    <span class="s2">&quot;-d&quot;</span><span class="p">,</span>
-</span><span data-line="265">    <span class="s2">&quot;--debug&quot;</span><span class="p">,</span>
-</span><span data-line="266">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Run app in debug mode&quot;</span><span class="p">,</span>
-</span><span data-line="267">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_DEBUG&quot;</span><span class="p">,</span>
-</span><span data-line="268">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="269">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="270"><span class="p">)</span>
-</span><span data-line="271"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="272">    <span class="s2">&quot;-P&quot;</span><span class="p">,</span>
-</span><span data-line="273">    <span class="s2">&quot;--pdb&quot;</span><span class="p">,</span>
-</span><span data-line="274">    <span class="s2">&quot;--use-pdb&quot;</span><span class="p">,</span>
-</span><span data-line="275">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Drop into PDB on an exception&quot;</span><span class="p">,</span>
-</span><span data-line="276">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_PDB&quot;</span><span class="p">,</span>
-</span><span data-line="277">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="278">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="279"><span class="p">)</span>
-</span><span data-line="280"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--ssl-certfile&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Location of the SSL cert file&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_SSL_CERT_PATH&quot;</span><span class="p">)</span>
-</span><span data-line="281"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--ssl-keyfile&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Location of the SSL key file&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_SSL_KEY_PATH&quot;</span><span class="p">)</span>
-</span><span data-line="282"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="283">    <span class="s2">&quot;--create-self-signed-cert&quot;</span><span class="p">,</span>
-</span><span data-line="284">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;If certificate and key are not found at specified locations, create a self-signed certificate and a key&quot;</span><span class="p">,</span>
-</span><span data-line="285">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_CREATE_SELF_SIGNED_CERT&quot;</span><span class="p">,</span>
-</span><span data-line="286">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="287">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="288"><span class="p">)</span>
-</span><span data-line="289"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="290">    <span class="s2">&quot;-q&quot;</span><span class="p">,</span>
-</span><span data-line="291">    <span class="s2">&quot;--quiet-console&quot;</span><span class="p">,</span>
-</span><span data-line="292">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_QUIET_CONSOLE&quot;</span><span class="p">,</span>
-</span><span data-line="293">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Suppress formatted console output (useful for non-TTY environments, logs, and CI/CD&quot;</span><span class="p">,</span>
-</span><span data-line="294">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
-</span><span data-line="295">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="296"><span class="p">)</span>
-</span><span data-line="297"><span class="k">def</span><span class="w"> </span><span class="nf">run_command</span><span class="p">(</span>
-</span><span data-line="298">    <span class="n">reload</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="299">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span data-line="300">    <span class="n">wc</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span data-line="301">    <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="302">    <span class="n">fd</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="303">    <span class="n">uds</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="304">    <span class="n">debug</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="305">    <span class="n">reload_dir</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-</span><span data-line="306">    <span class="n">reload_include</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-</span><span data-line="307">    <span class="n">reload_exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-</span><span data-line="308">    <span class="n">pdb</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="309">    <span class="n">ssl_certfile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="310">    <span class="n">ssl_keyfile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="311">    <span class="n">create_self_signed_cert</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="312">    <span class="n">quiet_console</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="313">    <span class="n">ctx</span><span class="p">:</span> <span class="n">click</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span>
-</span><span data-line="314"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="315"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a Litestar app. (requires &#39;uvicorn&#39; to be installed).</span>
-</span><span data-line="316">
-</span><span data-line="317"><span class="sd">    The application will be automatically discovered, or can be set as an option to the</span>
-</span><span data-line="318"><span class="sd">    main &#39;litestar&#39; command. Run &#39;litestar --help&#39; for more information about app</span>
-</span><span data-line="319"><span class="sd">    autodiscovery</span>
-</span><span data-line="320"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="242">    <span class="s2">&quot;-F&quot;</span><span class="p">,</span>
+</span><span data-line="243">    <span class="s2">&quot;--fd&quot;</span><span class="p">,</span>
+</span><span data-line="244">    <span class="s2">&quot;--file-descriptor&quot;</span><span class="p">,</span>
+</span><span data-line="245">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Bind to a socket from this file descriptor.&quot;</span><span class="p">,</span>
+</span><span data-line="246">    <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+</span><span data-line="247">    <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="248">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="249">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_FILE_DESCRIPTOR&quot;</span><span class="p">,</span>
+</span><span data-line="250"><span class="p">)</span>
+</span><span data-line="251"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="252">    <span class="s2">&quot;-U&quot;</span><span class="p">,</span>
+</span><span data-line="253">    <span class="s2">&quot;--uds&quot;</span><span class="p">,</span>
+</span><span data-line="254">    <span class="s2">&quot;--unix-domain-socket&quot;</span><span class="p">,</span>
+</span><span data-line="255">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Bind to a UNIX domain socket.&quot;</span><span class="p">,</span>
+</span><span data-line="256">    <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="257">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="258">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_UNIX_DOMAIN_SOCKET&quot;</span><span class="p">,</span>
+</span><span data-line="259"><span class="p">)</span>
+</span><span data-line="260"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="261">    <span class="s2">&quot;-d&quot;</span><span class="p">,</span>
+</span><span data-line="262">    <span class="s2">&quot;--debug&quot;</span><span class="p">,</span>
+</span><span data-line="263">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Run app in debug mode&quot;</span><span class="p">,</span>
+</span><span data-line="264">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_DEBUG&quot;</span><span class="p">,</span>
+</span><span data-line="265">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="266">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="267"><span class="p">)</span>
+</span><span data-line="268"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="269">    <span class="s2">&quot;-P&quot;</span><span class="p">,</span>
+</span><span data-line="270">    <span class="s2">&quot;--pdb&quot;</span><span class="p">,</span>
+</span><span data-line="271">    <span class="s2">&quot;--use-pdb&quot;</span><span class="p">,</span>
+</span><span data-line="272">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Drop into PDB on an exception&quot;</span><span class="p">,</span>
+</span><span data-line="273">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_PDB&quot;</span><span class="p">,</span>
+</span><span data-line="274">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="275">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="276"><span class="p">)</span>
+</span><span data-line="277"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--ssl-certfile&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Location of the SSL cert file&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_SSL_CERT_PATH&quot;</span><span class="p">)</span>
+</span><span data-line="278"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--ssl-keyfile&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Location of the SSL key file&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_SSL_KEY_PATH&quot;</span><span class="p">)</span>
+</span><span data-line="279"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="280">    <span class="s2">&quot;--create-self-signed-cert&quot;</span><span class="p">,</span>
+</span><span data-line="281">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;If certificate and key are not found at specified locations, create a self-signed certificate and a key&quot;</span><span class="p">,</span>
+</span><span data-line="282">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_CREATE_SELF_SIGNED_CERT&quot;</span><span class="p">,</span>
+</span><span data-line="283">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="284">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="285"><span class="p">)</span>
+</span><span data-line="286"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="287">    <span class="s2">&quot;-q&quot;</span><span class="p">,</span>
+</span><span data-line="288">    <span class="s2">&quot;--quiet-console&quot;</span><span class="p">,</span>
+</span><span data-line="289">    <span class="n">envvar</span><span class="o">=</span><span class="s2">&quot;LITESTAR_QUIET_CONSOLE&quot;</span><span class="p">,</span>
+</span><span data-line="290">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Suppress formatted console output (useful for non-TTY environments, logs, and CI/CD&quot;</span><span class="p">,</span>
+</span><span data-line="291">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">,</span>
+</span><span data-line="292">    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="293"><span class="p">)</span>
+</span><span data-line="294"><span class="k">def</span><span class="w"> </span><span class="nf">run_command</span><span class="p">(</span>
+</span><span data-line="295">    <span class="n">reload</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="296">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="297">    <span class="n">wc</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="298">    <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="299">    <span class="n">fd</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="300">    <span class="n">uds</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="301">    <span class="n">debug</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="302">    <span class="n">reload_dir</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+</span><span data-line="303">    <span class="n">reload_include</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+</span><span data-line="304">    <span class="n">reload_exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+</span><span data-line="305">    <span class="n">pdb</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="306">    <span class="n">ssl_certfile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="307">    <span class="n">ssl_keyfile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="308">    <span class="n">create_self_signed_cert</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="309">    <span class="n">quiet_console</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="310">    <span class="n">ctx</span><span class="p">:</span> <span class="n">click</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span>
+</span><span data-line="311"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="312"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a Litestar app. (requires &#39;uvicorn&#39; to be installed).</span>
+</span><span data-line="313">
+</span><span data-line="314"><span class="sd">    The application will be automatically discovered, or can be set as an option to the</span>
+</span><span data-line="315"><span class="sd">    main &#39;litestar&#39; command. Run &#39;litestar --help&#39; for more information about app</span>
+</span><span data-line="316"><span class="sd">    autodiscovery</span>
+</span><span data-line="317"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="318">
+</span><span data-line="319">    <span class="k">if</span> <span class="n">debug</span><span class="p">:</span>
+</span><span data-line="320">        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LITESTAR_DEBUG&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>
 </span><span data-line="321">
-</span><span data-line="322">    <span class="k">if</span> <span class="n">debug</span><span class="p">:</span>
-</span><span data-line="323">        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LITESTAR_DEBUG&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>
+</span><span data-line="322">    <span class="k">if</span> <span class="n">pdb</span><span class="p">:</span>
+</span><span data-line="323">        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LITESTAR_PDB&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>
 </span><span data-line="324">
-</span><span data-line="325">    <span class="k">if</span> <span class="n">pdb</span><span class="p">:</span>
-</span><span data-line="326">        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LITESTAR_PDB&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>
-</span><span data-line="327">
-</span><span data-line="328">    <span class="n">quiet_console</span> <span class="o">=</span> <span class="n">envflag</span><span class="p">(</span><span class="s2">&quot;LITESTAR_QUIET_CONSOLE&quot;</span><span class="p">)</span>
-</span><span data-line="329">
-</span><span data-line="330">    <span class="k">if</span> <span class="ow">not</span> <span class="n">UVICORN_INSTALLED</span><span class="p">:</span>
-</span><span data-line="331">        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
-</span><span data-line="332">            <span class="sa">r</span><span class="s2">&quot;uvicorn is not installed. Please install the standard group, litestar\[standard], to use this command.&quot;</span>
-</span><span data-line="333">        <span class="p">)</span>
-</span><span data-line="334">        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="325">    <span class="n">quiet_console</span> <span class="o">=</span> <span class="n">envflag</span><span class="p">(</span><span class="s2">&quot;LITESTAR_QUIET_CONSOLE&quot;</span><span class="p">)</span>
+</span><span data-line="326">
+</span><span data-line="327">    <span class="k">if</span> <span class="ow">not</span> <span class="n">UVICORN_INSTALLED</span><span class="p">:</span>
+</span><span data-line="328">        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+</span><span data-line="329">            <span class="sa">r</span><span class="s2">&quot;uvicorn is not installed. Please install the standard group, litestar\[standard], to use this command.&quot;</span>
+</span><span data-line="330">        <span class="p">)</span>
+</span><span data-line="331">        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="332">
+</span><span data-line="333">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">):</span>
+</span><span data-line="334">        <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">()</span>
 </span><span data-line="335">
-</span><span data-line="336">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">):</span>
-</span><span data-line="337">        <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">()</span>
+</span><span data-line="336">    <span class="n">env</span><span class="p">:</span> <span class="n">LitestarEnv</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span>
+</span><span data-line="337">    <span class="n">app</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">app</span>
 </span><span data-line="338">
-</span><span data-line="339">    <span class="n">env</span><span class="p">:</span> <span class="n">LitestarEnv</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span>
-</span><span data-line="340">    <span class="n">app</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">app</span>
-</span><span data-line="341">
-</span><span data-line="342">    <span class="k">for</span> <span class="n">option</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">enabled</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;--debug&quot;</span><span class="p">,</span> <span class="s2">&quot;debug&quot;</span><span class="p">,</span> <span class="n">app</span><span class="o">.</span><span class="n">debug</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;--pdb&quot;</span><span class="p">,</span> <span class="s2">&quot;pdb&quot;</span><span class="p">,</span> <span class="n">app</span><span class="o">.</span><span class="n">pdb_on_exception</span><span class="p">)):</span>
-</span><span data-line="343">        <span class="k">if</span> <span class="ow">not</span> <span class="n">enabled</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">get_parameter_source</span><span class="p">(</span><span class="n">param</span><span class="p">)</span> <span class="ow">is</span> <span class="n">ParameterSource</span><span class="o">.</span><span class="n">COMMANDLINE</span><span class="p">:</span>
-</span><span data-line="344">            <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
-</span><span data-line="345">                <span class="sa">f</span><span class="s2">&quot;[yellow]&#39;</span><span class="si">{</span><span class="n">option</span><span class="si">}</span><span class="s2">&#39; has no effect: the application was created before it could be applied[/]&quot;</span>
-</span><span data-line="346">            <span class="p">)</span>
+</span><span data-line="339">    <span class="k">for</span> <span class="n">option</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">enabled</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;--debug&quot;</span><span class="p">,</span> <span class="s2">&quot;debug&quot;</span><span class="p">,</span> <span class="n">app</span><span class="o">.</span><span class="n">debug</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;--pdb&quot;</span><span class="p">,</span> <span class="s2">&quot;pdb&quot;</span><span class="p">,</span> <span class="n">app</span><span class="o">.</span><span class="n">pdb_on_exception</span><span class="p">)):</span>
+</span><span data-line="340">        <span class="k">if</span> <span class="ow">not</span> <span class="n">enabled</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">get_parameter_source</span><span class="p">(</span><span class="n">param</span><span class="p">)</span> <span class="ow">is</span> <span class="n">ParameterSource</span><span class="o">.</span><span class="n">COMMANDLINE</span><span class="p">:</span>
+</span><span data-line="341">            <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+</span><span data-line="342">                <span class="sa">f</span><span class="s2">&quot;[yellow]&#39;</span><span class="si">{</span><span class="n">option</span><span class="si">}</span><span class="s2">&#39; has no effect: the application was created before it could be applied[/]&quot;</span>
+</span><span data-line="343">            <span class="p">)</span>
+</span><span data-line="344">
+</span><span data-line="345">    <span class="n">reload</span> <span class="o">=</span> <span class="n">reload</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_dir</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_include</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_exclude</span><span class="p">)</span>
+</span><span data-line="346">    <span class="n">workers</span> <span class="o">=</span> <span class="n">wc</span>
 </span><span data-line="347">
-</span><span data-line="348">    <span class="n">reload</span> <span class="o">=</span> <span class="n">reload</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_dir</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_include</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">reload_exclude</span><span class="p">)</span>
-</span><span data-line="349">    <span class="n">workers</span> <span class="o">=</span> <span class="n">wc</span>
-</span><span data-line="350">
-</span><span data-line="351">    <span class="n">certfile_path</span><span class="p">,</span> <span class="n">keyfile_path</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="352">        <span class="n">create_ssl_files</span><span class="p">(</span><span class="n">ssl_certfile</span><span class="p">,</span> <span class="n">ssl_keyfile</span><span class="p">,</span> <span class="n">host</span><span class="p">)</span>
-</span><span data-line="353">        <span class="k">if</span> <span class="n">create_self_signed_cert</span>
-</span><span data-line="354">        <span class="k">else</span> <span class="n">validate_ssl_file_paths</span><span class="p">(</span><span class="n">ssl_certfile</span><span class="p">,</span> <span class="n">ssl_keyfile</span><span class="p">)</span>
-</span><span data-line="355">    <span class="p">)</span>
+</span><span data-line="348">    <span class="n">certfile_path</span><span class="p">,</span> <span class="n">keyfile_path</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="349">        <span class="n">create_ssl_files</span><span class="p">(</span><span class="n">ssl_certfile</span><span class="p">,</span> <span class="n">ssl_keyfile</span><span class="p">,</span> <span class="n">host</span><span class="p">)</span>
+</span><span data-line="350">        <span class="k">if</span> <span class="n">create_self_signed_cert</span>
+</span><span data-line="351">        <span class="k">else</span> <span class="n">validate_ssl_file_paths</span><span class="p">(</span><span class="n">ssl_certfile</span><span class="p">,</span> <span class="n">ssl_keyfile</span><span class="p">)</span>
+</span><span data-line="352">    <span class="p">)</span>
+</span><span data-line="353">
+</span><span data-line="354">    <span class="n">run_in_process</span> <span class="o">=</span> <span class="n">workers</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">reload</span>
+</span><span data-line="355">    <span class="n">uvicorn_options_from_env</span> <span class="o">=</span> <span class="n">_uvicorn_options_from_env</span><span class="p">()</span> <span class="k">if</span> <span class="n">run_in_process</span> <span class="k">else</span> <span class="p">{}</span>
 </span><span data-line="356">
-</span><span data-line="357">    <span class="n">run_in_process</span> <span class="o">=</span> <span class="n">workers</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">reload</span>
-</span><span data-line="358">    <span class="n">uvicorn_options_from_env</span> <span class="o">=</span> <span class="n">_uvicorn_options_from_env</span><span class="p">()</span> <span class="k">if</span> <span class="n">run_in_process</span> <span class="k">else</span> <span class="p">{}</span>
-</span><span data-line="359">
-</span><span data-line="360">    <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet_console</span> <span class="ow">and</span> <span class="n">isatty</span><span class="p">():</span>
-</span><span data-line="361">        <span class="n">console</span><span class="o">.</span><span class="n">rule</span><span class="p">(</span><span class="s2">&quot;[yellow]Starting server process&quot;</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
-</span><span data-line="362">        <span class="n">show_app_info</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-</span><span data-line="363">    <span class="k">with</span> <span class="n">server_lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
-</span><span data-line="364">        <span class="k">if</span> <span class="n">run_in_process</span><span class="p">:</span>
-</span><span data-line="365">            <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
-</span><span data-line="366">
-</span><span data-line="367">            <span class="c1"># A guard statement at the beginning of this function prevents uvicorn from being unbound</span>
-</span><span data-line="368">            <span class="c1"># See &quot;reportUnboundVariable in:</span>
-</span><span data-line="369">            <span class="c1"># https://microsoft.github.io/pyright/#/configuration?id=type-check-diagnostics-settings</span>
-</span><span data-line="370">            <span class="n">uvicorn_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="371">                <span class="s2">&quot;app&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">app_path</span><span class="p">,</span>
-</span><span data-line="372">                <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="n">host</span><span class="p">,</span>
-</span><span data-line="373">                <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="n">port</span><span class="p">,</span>
-</span><span data-line="374">                <span class="s2">&quot;fd&quot;</span><span class="p">:</span> <span class="n">fd</span><span class="p">,</span>
-</span><span data-line="375">                <span class="s2">&quot;uds&quot;</span><span class="p">:</span> <span class="n">uds</span><span class="p">,</span>
-</span><span data-line="376">                <span class="s2">&quot;factory&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">is_app_factory</span><span class="p">,</span>
-</span><span data-line="377">                <span class="s2">&quot;ssl_certfile&quot;</span><span class="p">:</span> <span class="n">certfile_path</span><span class="p">,</span>
-</span><span data-line="378">                <span class="s2">&quot;ssl_keyfile&quot;</span><span class="p">:</span> <span class="n">keyfile_path</span><span class="p">,</span>
-</span><span data-line="379">            <span class="p">}</span>
-</span><span data-line="380">            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">uvicorn_options_from_env</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="381">                <span class="k">if</span> <span class="ow">not</span> <span class="n">uvicorn_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-</span><span data-line="382">                    <span class="n">uvicorn_options</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-</span><span data-line="383">            <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">uvicorn_options</span><span class="p">)</span>
-</span><span data-line="384">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="385">            <span class="c1"># invoke uvicorn in a subprocess to be able to use the --reload flag. see</span>
-</span><span data-line="386">            <span class="c1"># https://github.com/litestar-org/litestar/issues/1191 and https://github.com/encode/uvicorn/issues/1045</span>
-</span><span data-line="387">            <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">gettrace</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="388">                <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
-</span><span data-line="389">                    <span class="s2">&quot;[yellow]Debugger detected. Breakpoints might not work correctly inside route handlers when running&quot;</span>
-</span><span data-line="390">                    <span class="s2">&quot; with the --reload or --workers options[/]&quot;</span>
-</span><span data-line="391">                <span class="p">)</span>
-</span><span data-line="392">
-</span><span data-line="393">            <span class="n">_run_uvicorn_in_subprocess</span><span class="p">(</span>
-</span><span data-line="394">                <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span>
-</span><span data-line="395">                <span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span>
-</span><span data-line="396">                <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span>
-</span><span data-line="397">                <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
-</span><span data-line="398">                <span class="n">reload</span><span class="o">=</span><span class="n">reload</span><span class="p">,</span>
-</span><span data-line="399">                <span class="n">reload_dirs</span><span class="o">=</span><span class="n">reload_dir</span><span class="p">,</span>
-</span><span data-line="400">                <span class="n">reload_include</span><span class="o">=</span><span class="n">reload_include</span><span class="p">,</span>
-</span><span data-line="401">                <span class="n">reload_exclude</span><span class="o">=</span><span class="n">reload_exclude</span><span class="p">,</span>
-</span><span data-line="402">                <span class="n">fd</span><span class="o">=</span><span class="n">fd</span><span class="p">,</span>
-</span><span data-line="403">                <span class="n">uds</span><span class="o">=</span><span class="n">uds</span><span class="p">,</span>
-</span><span data-line="404">                <span class="n">certfile_path</span><span class="o">=</span><span class="n">certfile_path</span><span class="p">,</span>
-</span><span data-line="405">                <span class="n">keyfile_path</span><span class="o">=</span><span class="n">keyfile_path</span><span class="p">,</span>
-</span><span data-line="406">            <span class="p">)</span>
-</span><span data-line="407">
-</span><span data-line="408">
-</span><span data-line="409"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;routes&quot;</span><span class="p">)</span>
-</span><span data-line="410"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--schema&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Include schema routes&quot;</span><span class="p">,</span> <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">)</span>
-</span><span data-line="411"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--exclude&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;routes to exclude via regex&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">is_flag</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="412"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
-</span><span data-line="413">    <span class="s2">&quot;--format&quot;</span><span class="p">,</span>
-</span><span data-line="414">    <span class="s2">&quot;output_format&quot;</span><span class="p">,</span>
-</span><span data-line="415">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Output format&quot;</span><span class="p">,</span>
-</span><span data-line="416">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">Choice</span><span class="p">([</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">]),</span>
-</span><span data-line="417">    <span class="n">default</span><span class="o">=</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span>
-</span><span data-line="418">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="419"><span class="p">)</span>
-</span><span data-line="420"><span class="k">def</span><span class="w"> </span><span class="nf">routes_command</span><span class="p">(</span>
-</span><span data-line="421">    <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">schema</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">output_format</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="422"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
-</span><span data-line="423"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Display information about the application&#39;s routes.&quot;&quot;&quot;</span>
-</span><span data-line="424">
-</span><span data-line="425">    <span class="n">sorted_routes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">routes</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="426">    <span class="k">if</span> <span class="ow">not</span> <span class="n">schema</span><span class="p">:</span>
-</span><span data-line="427">        <span class="n">openapi_config</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">openapi_config</span> <span class="ow">or</span> <span class="n">DEFAULT_OPENAPI_CONFIG</span>
-</span><span data-line="428">        <span class="n">sorted_routes</span> <span class="o">=</span> <span class="n">remove_default_schema_routes</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">,</span> <span class="n">openapi_config</span><span class="p">)</span>
-</span><span data-line="429">    <span class="k">if</span> <span class="n">exclude</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="430">        <span class="n">sorted_routes</span> <span class="o">=</span> <span class="n">remove_routes_with_patterns</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">,</span> <span class="n">exclude</span><span class="p">)</span>
-</span><span data-line="431">
-</span><span data-line="432">    <span class="k">if</span> <span class="n">output_format</span> <span class="o">==</span> <span class="s2">&quot;json&quot;</span><span class="p">:</span>
-</span><span data-line="433">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">_routes_to_json</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">))</span>
-</span><span data-line="434">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="435">        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">_RouteTree</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">))</span>
-</span><span data-line="436">
-</span><span data-line="437">
-</span><span data-line="438"><span class="k">def</span><span class="w"> </span><span class="nf">_routes_to_json</span><span class="p">(</span><span class="n">routes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">HTTPRoute</span> <span class="o">|</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="439">    <span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="440">    <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="p">:</span>
-</span><span data-line="441">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">):</span>
-</span><span data-line="442">            <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
-</span><span data-line="443">                <span class="p">{</span>
-</span><span data-line="444">                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
-</span><span data-line="445">                    <span class="s2">&quot;methods&quot;</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">http_methods</span><span class="p">),</span>
-</span><span data-line="446">                    <span class="s2">&quot;handler&quot;</span><span class="p">:</span> <span class="n">handler</span><span class="o">.</span><span class="n">handler_name</span><span class="p">,</span>
-</span><span data-line="447">                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">handler</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span data-line="448">                    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http&quot;</span><span class="p">,</span>
-</span><span data-line="449">                <span class="p">}</span>
-</span><span data-line="450">                <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handlers</span>
-</span><span data-line="451">            <span class="p">)</span>
-</span><span data-line="452">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="453">            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="454">                <span class="p">{</span>
-</span><span data-line="455">                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
-</span><span data-line="456">                    <span class="s2">&quot;methods&quot;</span><span class="p">:</span> <span class="p">[],</span>
-</span><span data-line="457">                    <span class="s2">&quot;handler&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">handler_name</span><span class="p">,</span>
-</span><span data-line="458">                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span data-line="459">                    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;websocket&quot;</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">WebSocketRoute</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;asgi&quot;</span><span class="p">,</span>
-</span><span data-line="460">                <span class="p">}</span>
-</span><span data-line="461">            <span class="p">)</span>
-</span><span data-line="462">    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</span><span data-line="463">
-</span><span data-line="464">
-</span><span data-line="465"><span class="k">class</span><span class="w"> </span><span class="nc">_RouteTree</span><span class="p">(</span><span class="n">Tree</span><span class="p">):</span>
-</span><span data-line="466">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">routes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">HTTPRoute</span> <span class="o">|</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="467">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">hide_root</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="468">        <span class="bp">self</span><span class="o">.</span><span class="n">_routes</span> <span class="o">=</span> <span class="n">routes</span>
-</span><span data-line="469">        <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">()</span>
-</span><span data-line="470">
-</span><span data-line="471">    <span class="k">def</span><span class="w"> </span><span class="nf">_build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="472">        <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_routes</span><span class="p">:</span>
-</span><span data-line="473">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">):</span>
-</span><span data-line="474">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_http_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
-</span><span data-line="475">            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">WebSocketRoute</span><span class="p">):</span>
-</span><span data-line="476">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_websocket_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
-</span><span data-line="477">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="478">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
-</span><span data-line="479">
-</span><span data-line="480">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_asgi_like_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">,</span> <span class="n">route_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="481">        <span class="n">branch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">[/green] (</span><span class="si">{</span><span class="n">route_type</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
-</span><span data-line="482">        <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[blue]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2">[/blue]&quot;</span><span class="p">)</span>
+</span><span data-line="357">    <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet_console</span> <span class="ow">and</span> <span class="n">isatty</span><span class="p">():</span>
+</span><span data-line="358">        <span class="n">console</span><span class="o">.</span><span class="n">rule</span><span class="p">(</span><span class="s2">&quot;[yellow]Starting server process&quot;</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
+</span><span data-line="359">        <span class="n">show_app_info</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
+</span><span data-line="360">    <span class="k">with</span> <span class="n">_server_lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+</span><span data-line="361">        <span class="k">if</span> <span class="n">run_in_process</span><span class="p">:</span>
+</span><span data-line="362">            <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
+</span><span data-line="363">
+</span><span data-line="364">            <span class="c1"># A guard statement at the beginning of this function prevents uvicorn from being unbound</span>
+</span><span data-line="365">            <span class="c1"># See &quot;reportUnboundVariable in:</span>
+</span><span data-line="366">            <span class="c1"># https://microsoft.github.io/pyright/#/configuration?id=type-check-diagnostics-settings</span>
+</span><span data-line="367">            <span class="n">uvicorn_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="368">                <span class="s2">&quot;app&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">app_path</span><span class="p">,</span>
+</span><span data-line="369">                <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="n">host</span><span class="p">,</span>
+</span><span data-line="370">                <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="n">port</span><span class="p">,</span>
+</span><span data-line="371">                <span class="s2">&quot;fd&quot;</span><span class="p">:</span> <span class="n">fd</span><span class="p">,</span>
+</span><span data-line="372">                <span class="s2">&quot;uds&quot;</span><span class="p">:</span> <span class="n">uds</span><span class="p">,</span>
+</span><span data-line="373">                <span class="s2">&quot;factory&quot;</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">is_app_factory</span><span class="p">,</span>
+</span><span data-line="374">                <span class="s2">&quot;ssl_certfile&quot;</span><span class="p">:</span> <span class="n">certfile_path</span><span class="p">,</span>
+</span><span data-line="375">                <span class="s2">&quot;ssl_keyfile&quot;</span><span class="p">:</span> <span class="n">keyfile_path</span><span class="p">,</span>
+</span><span data-line="376">            <span class="p">}</span>
+</span><span data-line="377">            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">uvicorn_options_from_env</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="378">                <span class="k">if</span> <span class="ow">not</span> <span class="n">uvicorn_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span><span data-line="379">                    <span class="n">uvicorn_options</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+</span><span data-line="380">            <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">uvicorn_options</span><span class="p">)</span>
+</span><span data-line="381">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="382">            <span class="c1"># invoke uvicorn in a subprocess to be able to use the --reload flag. see</span>
+</span><span data-line="383">            <span class="c1"># https://github.com/litestar-org/litestar/issues/1191 and https://github.com/encode/uvicorn/issues/1045</span>
+</span><span data-line="384">            <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">gettrace</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="385">                <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+</span><span data-line="386">                    <span class="s2">&quot;[yellow]Debugger detected. Breakpoints might not work correctly inside route handlers when running&quot;</span>
+</span><span data-line="387">                    <span class="s2">&quot; with the --reload or --workers options[/]&quot;</span>
+</span><span data-line="388">                <span class="p">)</span>
+</span><span data-line="389">
+</span><span data-line="390">            <span class="n">_run_uvicorn_in_subprocess</span><span class="p">(</span>
+</span><span data-line="391">                <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span>
+</span><span data-line="392">                <span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span>
+</span><span data-line="393">                <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span>
+</span><span data-line="394">                <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+</span><span data-line="395">                <span class="n">reload</span><span class="o">=</span><span class="n">reload</span><span class="p">,</span>
+</span><span data-line="396">                <span class="n">reload_dirs</span><span class="o">=</span><span class="n">reload_dir</span><span class="p">,</span>
+</span><span data-line="397">                <span class="n">reload_include</span><span class="o">=</span><span class="n">reload_include</span><span class="p">,</span>
+</span><span data-line="398">                <span class="n">reload_exclude</span><span class="o">=</span><span class="n">reload_exclude</span><span class="p">,</span>
+</span><span data-line="399">                <span class="n">fd</span><span class="o">=</span><span class="n">fd</span><span class="p">,</span>
+</span><span data-line="400">                <span class="n">uds</span><span class="o">=</span><span class="n">uds</span><span class="p">,</span>
+</span><span data-line="401">                <span class="n">certfile_path</span><span class="o">=</span><span class="n">certfile_path</span><span class="p">,</span>
+</span><span data-line="402">                <span class="n">keyfile_path</span><span class="o">=</span><span class="n">keyfile_path</span><span class="p">,</span>
+</span><span data-line="403">            <span class="p">)</span>
+</span><span data-line="404">
+</span><span data-line="405">
+</span><span data-line="406"><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;routes&quot;</span><span class="p">)</span>
+</span><span data-line="407"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--schema&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Include schema routes&quot;</span><span class="p">,</span> <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">BOOL</span><span class="p">)</span>
+</span><span data-line="408"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">&quot;--exclude&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;routes to exclude via regex&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">is_flag</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multiple</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="409"><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span data-line="410">    <span class="s2">&quot;--format&quot;</span><span class="p">,</span>
+</span><span data-line="411">    <span class="s2">&quot;output_format&quot;</span><span class="p">,</span>
+</span><span data-line="412">    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Output format&quot;</span><span class="p">,</span>
+</span><span data-line="413">    <span class="nb">type</span><span class="o">=</span><span class="n">click</span><span class="o">.</span><span class="n">Choice</span><span class="p">([</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">]),</span>
+</span><span data-line="414">    <span class="n">default</span><span class="o">=</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span>
+</span><span data-line="415">    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="416"><span class="p">)</span>
+</span><span data-line="417"><span class="k">def</span><span class="w"> </span><span class="nf">routes_command</span><span class="p">(</span>
+</span><span data-line="418">    <span class="n">app</span><span class="p">:</span> <span class="n">Litestar</span><span class="p">,</span> <span class="n">exclude</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">schema</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">output_format</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="419"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+</span><span data-line="420"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Display information about the application&#39;s routes.&quot;&quot;&quot;</span>
+</span><span data-line="421">
+</span><span data-line="422">    <span class="n">sorted_routes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">routes</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="423">    <span class="k">if</span> <span class="ow">not</span> <span class="n">schema</span><span class="p">:</span>
+</span><span data-line="424">        <span class="n">openapi_config</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">openapi_config</span> <span class="ow">or</span> <span class="n">DEFAULT_OPENAPI_CONFIG</span>
+</span><span data-line="425">        <span class="n">sorted_routes</span> <span class="o">=</span> <span class="n">remove_default_schema_routes</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">,</span> <span class="n">openapi_config</span><span class="p">)</span>
+</span><span data-line="426">    <span class="k">if</span> <span class="n">exclude</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="427">        <span class="n">sorted_routes</span> <span class="o">=</span> <span class="n">remove_routes_with_patterns</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">,</span> <span class="n">exclude</span><span class="p">)</span>
+</span><span data-line="428">
+</span><span data-line="429">    <span class="k">if</span> <span class="n">output_format</span> <span class="o">==</span> <span class="s2">&quot;json&quot;</span><span class="p">:</span>
+</span><span data-line="430">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">_routes_to_json</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">))</span>
+</span><span data-line="431">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="432">        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">_RouteTree</span><span class="p">(</span><span class="n">sorted_routes</span><span class="p">))</span>
+</span><span data-line="433">
+</span><span data-line="434">
+</span><span data-line="435"><span class="k">def</span><span class="w"> </span><span class="nf">_routes_to_json</span><span class="p">(</span><span class="n">routes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">HTTPRoute</span> <span class="o">|</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="436">    <span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="437">    <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="p">:</span>
+</span><span data-line="438">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">):</span>
+</span><span data-line="439">            <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+</span><span data-line="440">                <span class="p">{</span>
+</span><span data-line="441">                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+</span><span data-line="442">                    <span class="s2">&quot;methods&quot;</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">http_methods</span><span class="p">),</span>
+</span><span data-line="443">                    <span class="s2">&quot;handler&quot;</span><span class="p">:</span> <span class="n">handler</span><span class="o">.</span><span class="n">handler_name</span><span class="p">,</span>
+</span><span data-line="444">                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">handler</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="445">                    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;http&quot;</span><span class="p">,</span>
+</span><span data-line="446">                <span class="p">}</span>
+</span><span data-line="447">                <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handlers</span>
+</span><span data-line="448">            <span class="p">)</span>
+</span><span data-line="449">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="450">            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="451">                <span class="p">{</span>
+</span><span data-line="452">                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+</span><span data-line="453">                    <span class="s2">&quot;methods&quot;</span><span class="p">:</span> <span class="p">[],</span>
+</span><span data-line="454">                    <span class="s2">&quot;handler&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">handler_name</span><span class="p">,</span>
+</span><span data-line="455">                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="456">                    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;websocket&quot;</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">WebSocketRoute</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;asgi&quot;</span><span class="p">,</span>
+</span><span data-line="457">                <span class="p">}</span>
+</span><span data-line="458">            <span class="p">)</span>
+</span><span data-line="459">    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="460">
+</span><span data-line="461">
+</span><span data-line="462"><span class="k">class</span><span class="w"> </span><span class="nc">_RouteTree</span><span class="p">(</span><span class="n">Tree</span><span class="p">):</span>
+</span><span data-line="463">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">routes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">HTTPRoute</span> <span class="o">|</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="464">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">hide_root</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="465">        <span class="bp">self</span><span class="o">.</span><span class="n">_routes</span> <span class="o">=</span> <span class="n">routes</span>
+</span><span data-line="466">        <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">()</span>
+</span><span data-line="467">
+</span><span data-line="468">    <span class="k">def</span><span class="w"> </span><span class="nf">_build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="469">        <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_routes</span><span class="p">:</span>
+</span><span data-line="470">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">HTTPRoute</span><span class="p">):</span>
+</span><span data-line="471">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_http_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
+</span><span data-line="472">            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">WebSocketRoute</span><span class="p">):</span>
+</span><span data-line="473">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_websocket_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
+</span><span data-line="474">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="475">                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_route</span><span class="p">(</span><span class="n">route</span><span class="p">)</span>
+</span><span data-line="476">
+</span><span data-line="477">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_asgi_like_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">ASGIRoute</span> <span class="o">|</span> <span class="n">WebSocketRoute</span><span class="p">,</span> <span class="n">route_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="478">        <span class="n">branch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">[/green] (</span><span class="si">{</span><span class="n">route_type</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</span><span data-line="479">        <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[blue]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">route</span><span class="o">.</span><span class="n">route_handler</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2">[/blue]&quot;</span><span class="p">)</span>
+</span><span data-line="480">
+</span><span data-line="481">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_asgi_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">ASGIRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="482">        <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_like_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">route_type</span><span class="o">=</span><span class="s2">&quot;ASGI&quot;</span><span class="p">)</span>
 </span><span data-line="483">
-</span><span data-line="484">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_asgi_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">ASGIRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="485">        <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_like_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">route_type</span><span class="o">=</span><span class="s2">&quot;ASGI&quot;</span><span class="p">)</span>
+</span><span data-line="484">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_websocket_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">WebSocketRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="485">        <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_like_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">route_type</span><span class="o">=</span><span class="s2">&quot;WS&quot;</span><span class="p">)</span>
 </span><span data-line="486">
-</span><span data-line="487">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_websocket_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">WebSocketRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="488">        <span class="bp">self</span><span class="o">.</span><span class="n">_handle_asgi_like_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">route_type</span><span class="o">=</span><span class="s2">&quot;WS&quot;</span><span class="p">)</span>
-</span><span data-line="489">
-</span><span data-line="490">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_http_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">HTTPRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="491">        <span class="n">branch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">[/green] (HTTP)&quot;</span><span class="p">)</span>
-</span><span data-line="492">        <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handlers</span><span class="p">:</span>
-</span><span data-line="493">            <span class="n">handler_info</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="494">                <span class="sa">f</span><span class="s2">&quot;[blue]</span><span class="si">{</span><span class="n">handler</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">handler</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2">[/blue]&quot;</span><span class="p">,</span>
-</span><span data-line="495">            <span class="p">]</span>
-</span><span data-line="496">
-</span><span data-line="497">            <span class="k">if</span> <span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutinefunction</span><span class="p">(</span><span class="n">unwrap_partial</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">fn</span><span class="p">)):</span>
-</span><span data-line="498">                <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;[magenta]async[/magenta]&quot;</span><span class="p">)</span>
-</span><span data-line="499">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="500">                <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;[yellow]sync[/yellow]&quot;</span><span class="p">)</span>
-</span><span data-line="501">
-</span><span data-line="502">            <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[cyan]</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">http_methods</span><span class="p">))</span><span class="si">}</span><span class="s2">[/cyan]&quot;</span><span class="p">)</span>
-</span><span data-line="503">
-</span><span data-line="504">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="505">                <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">handler</span><span class="o">.</span><span class="n">paths</span><span class="p">:</span>
-</span><span data-line="506">                    <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[green]&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">handler_info</span><span class="p">]))</span>
-</span><span data-line="507">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="508">                <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">handler_info</span><span class="p">))</span>
+</span><span data-line="487">    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_http_route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route</span><span class="p">:</span> <span class="n">HTTPRoute</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="488">        <span class="n">branch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">route</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">[/green] (HTTP)&quot;</span><span class="p">)</span>
+</span><span data-line="489">        <span class="k">for</span> <span class="n">handler</span> <span class="ow">in</span> <span class="n">route</span><span class="o">.</span><span class="n">route_handlers</span><span class="p">:</span>
+</span><span data-line="490">            <span class="n">handler_info</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="491">                <span class="sa">f</span><span class="s2">&quot;[blue]</span><span class="si">{</span><span class="n">handler</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">handler</span><span class="o">.</span><span class="n">handler_name</span><span class="si">}</span><span class="s2">[/blue]&quot;</span><span class="p">,</span>
+</span><span data-line="492">            <span class="p">]</span>
+</span><span data-line="493">
+</span><span data-line="494">            <span class="k">if</span> <span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutinefunction</span><span class="p">(</span><span class="n">unwrap_partial</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">fn</span><span class="p">)):</span>
+</span><span data-line="495">                <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;[magenta]async[/magenta]&quot;</span><span class="p">)</span>
+</span><span data-line="496">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="497">                <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;[yellow]sync[/yellow]&quot;</span><span class="p">)</span>
+</span><span data-line="498">
+</span><span data-line="499">            <span class="n">handler_info</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[cyan]</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">http_methods</span><span class="p">))</span><span class="si">}</span><span class="s2">[/cyan]&quot;</span><span class="p">)</span>
+</span><span data-line="500">
+</span><span data-line="501">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="502">                <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">handler</span><span class="o">.</span><span class="n">paths</span><span class="p">:</span>
+</span><span data-line="503">                    <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;[green]</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[green]&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">handler_info</span><span class="p">]))</span>
+</span><span data-line="504">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="505">                <span class="n">branch</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">handler_info</span><span class="p">))</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
