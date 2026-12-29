@@ -194,5 +194,6 @@ Built-in plugins
 
     flash_messages
     problem_details
+    pydantic
 
 See also :doc:`/usage/htmx`, :doc:`/usage/metrics/opentelemetry` and :doc:`/usage/metrics/prometheus`.
