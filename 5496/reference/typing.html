@@ -323,14 +323,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="plugins/pydantic.html">pydantic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="repository/index.html">repository</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="repository/abc.html">abc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="repository/filters.html">filters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="repository/exceptions.html">exceptions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="repository/testing.html">testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="repository/handlers.html">handlers</a></li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="response/index.html">response</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="response/base.html">base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="response/file.html">file</a></li>
@@ -466,6 +458,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.get_from_metadata"><code class="docutils literal notranslate">get_from_metadata()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.has_metadata"><code class="docutils literal notranslate">has_metadata()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.declared_type"><code class="docutils literal notranslate">declared_type</span></code></a></li>
+<li><a class="reference internal" href="#litestar.typing.FieldDefinition.to_msgspec_annotation"><code class="docutils literal notranslate">to_msgspec_annotation()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.has_default"><code class="docutils literal notranslate">has_default</span></code></a></li>
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.is_non_string_iterable"><code class="docutils literal notranslate">is_non_string_iterable</span></code></a></li>
 <li><a class="reference internal" href="#litestar.typing.FieldDefinition.is_non_string_sequence"><code class="docutils literal notranslate">is_non_string_sequence</span></code></a></li>
@@ -699,6 +692,14 @@ and a <code class="docutils literal notranslate"><span class="pre">NewType</span
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">declared_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#litestar.typing.FieldDefinition.declared_type" title="Link to this definition">¶</a></dt>
 <dd><p>The declared annotation with any “wrapper” types removed, and each type alias in it replaced with its
 value. A <code class="docutils literal notranslate"><span class="pre">NewType</span></code> is kept.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="litestar.typing.FieldDefinition.to_msgspec_annotation">
+<span class="sig-name descname"><span class="pre">to_msgspec_annotation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../_modules/litestar/typing.html#FieldDefinition.to_msgspec_annotation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.typing.FieldDefinition.to_msgspec_annotation" title="Link to this definition">¶</a></dt>
+<dd><p>Return the annotation for msgspec to validate a value of this type with: the type, with the constraints
+on each part of it as <a class="reference external" href="https://msgspec.dev/api.html#msgspec.Meta" title="(in msgspec)"><code class="xref py py-class docutils literal notranslate"><span class="pre">msgspec.Meta</span></code></a>.</p>
+<p>A constraint on a union is on each of its members, except <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
