@@ -767,8 +767,10 @@ A ``litestar[granian]`` extra has been added, installing ``litestar[cli]`` and
 ``litestar[full]`` now installs one default per competing category (``jinja`` for
 templates, ``sqlalchemy`` for the ORM, and ``redis`` for the cache and store) while
 keeping the remaining optional integrations. ``mako``, ``minijinja``, ``piccolo``, and
-``valkey`` have been removed from ``litestar[full]``; install them explicitly when
-needed.
+``valkey`` have been removed from the ``litestar[full]`` extra definition;
+``minijinja``, ``piccolo``, and ``valkey`` are no longer installed. ``mako`` is still
+pulled in transitively through ``sqlalchemy`` (``advanced-alchemy`` -> ``alembic``),
+so install ``litestar[mako]`` explicitly if you rely on it directly.
 
 
 ``httpx`` package removed from default dependencies

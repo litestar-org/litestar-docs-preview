@@ -90,7 +90,7 @@ Installation
     Full Installation (one default per competing category: keeps ``jinja``, ``sqlalchemy``, and ``redis`` alongside the remaining optional integrations):
         :code:`pip install 'litestar[full]'`
 
-    .. note:: ``litestar[full]`` keeps a single default for competing template engines, ORMs, and cache clients rather than installing all of them. Install ``granian``, ``mako``, ``minijinja``, ``piccolo``, or ``valkey`` separately when needed.
+    .. note:: ``litestar[full]`` keeps a single default for competing template engines, ORMs, and cache clients rather than installing all of them. Install ``granian``, ``minijinja``, ``piccolo``, or ``valkey`` separately when needed. ``mako`` is no longer a direct dependency of ``litestar[full]``, though ``sqlalchemy`` still pulls it in transitively through ``advanced-alchemy`` and ``alembic``; install ``litestar[mako]`` explicitly if you rely on it directly.
 
 .. _minimal_example:
 

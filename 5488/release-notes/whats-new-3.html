@@ -1304,8 +1304,10 @@ working without Uvicorn. Install <code class="docutils literal notranslate"><spa
 <p><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> now installs one default per competing category (<code class="docutils literal notranslate"><span class="pre">jinja</span></code> for
 templates, <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> for the ORM, and <code class="docutils literal notranslate"><span class="pre">redis</span></code> for the cache and store) while
 keeping the remaining optional integrations. <code class="docutils literal notranslate"><span class="pre">mako</span></code>, <code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">valkey</span></code> have been removed from <code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code>; install them explicitly when
-needed.</p>
+<code class="docutils literal notranslate"><span class="pre">valkey</span></code> have been removed from the <code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> extra definition;
+<code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and <code class="docutils literal notranslate"><span class="pre">valkey</span></code> are no longer installed. <code class="docutils literal notranslate"><span class="pre">mako</span></code> is still
+pulled in transitively through <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> (<code class="docutils literal notranslate"><span class="pre">advanced-alchemy</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">alembic</span></code>),
+so install <code class="docutils literal notranslate"><span class="pre">litestar[mako]</span></code> explicitly if you rely on it directly.</p>
 </section>
 <section id="httpx-package-removed-from-default-dependencies">
 <h2><code class="docutils literal notranslate"><span class="pre">httpx</span></code> package removed from default dependencies<a class="headerlink" href="#httpx-package-removed-from-default-dependencies" title="Link to this heading">¶</a></h2>
