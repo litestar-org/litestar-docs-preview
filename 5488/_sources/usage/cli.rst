@@ -43,6 +43,8 @@ The most common options are:
 - ``--debug``: Enable :ref:`debug mode <usage/debugging:Debug mode>`. For development only
 - ``--wc``: The number of worker processes
 
+CLI server plugins may replace ``litestar run`` with their own options and defaults.
+
 Other commands are ``litestar info`` and ``litestar routes``, which show information about the application and its
 routes, ``litestar schema``, which exports the OpenAPI schema or TypeScript definitions generated from it, and
 ``litestar sessions``, which deletes server-side sessions. See the :doc:`CLI reference </reference/cli>` for all of their
