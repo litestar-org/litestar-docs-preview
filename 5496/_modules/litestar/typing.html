@@ -704,15 +704,15 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="199">
 <div class="viewcode-block" id="FieldDefinition.to_msgspec_annotation">
 <a class="viewcode-back" href="../../reference/typing.html#litestar.typing.FieldDefinition.to_msgspec_annotation">[docs]</a>
-</span><span data-line="200">    <span class="k">def</span><span class="w"> </span><span class="nf">to_msgspec_annotation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">constrain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="200">    <span class="k">def</span><span class="w"> </span><span class="nf">to_msgspec_annotation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">apply_constraints</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 </span><span data-line="201"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the annotation for msgspec to validate a value of this type with.</span>
 </span><span data-line="202">
 </span><span data-line="203"><span class="sd">        Args:</span>
-</span><span data-line="204"><span class="sd">            constrain: Add the constraints on each part of the type as :class:`msgspec.Meta`, and with them the</span>
+</span><span data-line="204"><span class="sd">            apply_constraints: Add the constraints on each part of the type as :class:`msgspec.Meta`, and with them the</span>
 </span><span data-line="205"><span class="sd">                title, description and examples on each type argument and member of a union. A constraint on a union</span>
 </span><span data-line="206"><span class="sd">                is on each of its members, except ``None``.</span>
 </span><span data-line="207"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="208">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_msgspec_annotation</span><span class="p">({},</span> <span class="n">constrain</span><span class="p">,</span> <span class="n">document</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+</span><span data-line="208">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_msgspec_annotation</span><span class="p">({},</span> <span class="n">apply_constraints</span><span class="p">,</span> <span class="n">document</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
 
 </span><span data-line="209">
 </span><span data-line="210">    <span class="k">def</span><span class="w"> </span><span class="nf">_to_msgspec_annotation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">union_constraints</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">constrain</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">document</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
