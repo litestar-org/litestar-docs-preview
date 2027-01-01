@@ -441,10 +441,6 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
-<li><a class="reference internal" href="#litestar.cli.CommaSplittedPath"><code class="docutils literal notranslate"><span class="pre">CommaSplittedPath</span></code></a><ul>
-<li><a class="reference internal" href="#litestar.cli.CommaSplittedPath.envvar_list_splitter"><code class="docutils literal notranslate">envvar_list_splitter</span></code></a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#litestar.cli.LitestarCLIException"><code class="docutils literal notranslate"><span class="pre">LitestarCLIException</span></code></a><ul>
 <li><a class="reference internal" href="#litestar.cli.LitestarCLIException.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
 </ul>
@@ -460,12 +456,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#litestar.cli.LitestarGroup.command"><code class="docutils literal notranslate">command()</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#litestar.cli.LoadedApp"><code class="docutils literal notranslate"><span class="pre">LoadedApp</span></code></a><ul>
-<li><a class="reference internal" href="#litestar.cli.LoadedApp.__init__"><code class="docutils literal notranslate">__init__()</span></code></a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#litestar.cli.create_ssl_files"><code class="docutils literal notranslate"><span class="pre">create_ssl_files()</span></code></a></li>
-<li><a class="reference internal" href="#litestar.cli.isatty"><code class="docutils literal notranslate"><span class="pre">isatty()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.cli.show_app_info"><code class="docutils literal notranslate"><span class="pre">show_app_info()</span></code></a></li>
 <li><a class="reference internal" href="#litestar.cli.validate_ssl_file_paths"><code class="docutils literal notranslate"><span class="pre">validate_ssl_file_paths()</span></code></a></li>
 <li><a class="reference internal" href="#litestar">litestar</a><ul>
@@ -580,27 +571,6 @@ data-aria-dark="Switch to auto color mode">
           <section id="module-litestar.cli">
 <span id="cli"></span><h1>cli<a class="headerlink" href="#module-litestar.cli" title="Link to this heading">¶</a></h1>
 <p>Litestar CLI.</p>
-<dl class="py class">
-<dt class="sig sig-object py" id="litestar.cli.CommaSplittedPath">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">CommaSplittedPath</span></span><a class="reference internal" href="../_modules/litestar/cli/commands/core.html#CommaSplittedPath"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.CommaSplittedPath" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://click.palletsprojects.com/en/latest/api/#click.Path" title="(in Click v9.0.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></p>
-<p>A Click Path that splits the input string by commas.</p>
-<div class="versionadded">
-<p><span class="versionmodified added">Added in version 2.8.0.</span></p>
-</div>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="litestar.cli.CommaSplittedPath.envvar_list_splitter">
-<span class="sig-name descname"><span class="pre">envvar_list_splitter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">t.ClassVar</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">','</span></span><a class="headerlink" href="#litestar.cli.CommaSplittedPath.envvar_list_splitter" title="Link to this definition">¶</a></dt>
-<dd><p>if a list of this type is expected and the value is pulled from a
-string environment variable, this is what splits it up.  <cite>None</cite>
-means any whitespace.  For all parameters the general rule is that
-whitespace splits them up.  The exception are paths and files which
-are split by <code class="docutils literal notranslate"><span class="pre">os.path.pathsep</span></code> by default (“:” on Unix and “;” on
-Windows).</p>
-</dd></dl>
-
-</dd></dl>
-
 <dl class="py exception">
 <dt class="sig sig-object py" id="litestar.cli.LitestarCLIException">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">LitestarCLIException</span></span><a class="reference internal" href="../_modules/litestar/cli/_utils.html#LitestarCLIException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.LitestarCLIException" title="Link to this definition">¶</a></dt>
@@ -676,18 +646,6 @@ added directly to the root group this is not needed.</p>
 
 </dd></dl>
 
-<dl class="py class">
-<dt class="sig sig-object py" id="litestar.cli.LoadedApp">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">LoadedApp</span></span><a class="reference internal" href="../_modules/litestar/cli/_utils.html#LoadedApp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.LoadedApp" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Information about a loaded Litestar app.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="litestar.cli.LoadedApp.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="app.html#litestar.app.Litestar" title="litestar.app.Litestar"><span class="pre">Litestar</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">app_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_factory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#litestar.cli.LoadedApp.__init__" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
 <dl class="py function">
 <dt class="sig sig-object py" id="litestar.cli.create_ssl_files">
 <span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">create_ssl_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">certfile_arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">keyfile_arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">common_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'localhost'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/litestar/cli/_utils.html#create_ssl_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.create_ssl_files" title="Link to this definition">¶</a></dt>
@@ -705,13 +663,6 @@ If neither file exists, create a self-signed ssl certificate and a passwordless 
 <dd class="field-even"><p>resolved paths of the found or generated files</p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="litestar.cli.isatty">
-<span class="sig-prename descclassname"><span class="pre">litestar.cli.</span></span><span class="sig-name descname"><span class="pre">isatty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/litestar/cli/_utils.html#isatty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#litestar.cli.isatty" title="Link to this definition">¶</a></dt>
-<dd><p>Detect if a terminal is TTY enabled.</p>
-<p>This is a convenience wrapper around the built in system methods.  This allows for easier testing of TTY/non-TTY modes.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1188,7 +1139,7 @@ autodiscovery</p>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
     <div class="sy-foot-reserved md:flex justify-between items-center">
-      <div class="sy-foot-copyright"><p>2026, Litestar Organization</p>
+      <div class="sy-foot-copyright"><p>2027, Litestar Organization</p>
   
   <p>
     Made with
