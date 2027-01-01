@@ -87,10 +87,10 @@ Installation
     Standard Installation (includes CLI, Uvicorn, and Jinja2 templating):
         :code:`pip install 'litestar[standard]'`
 
-    Full Installation (one default per competing category: keeps ``jinja``, ``sqlalchemy``, and ``redis`` alongside the remaining optional integrations):
+    Full Installation (recommended ready-to-go stack with one default per feature area: ``jinja``, ``sqlalchemy``, and ``redis`` alongside the other optional integrations):
         :code:`pip install 'litestar[full]'`
 
-    .. note:: ``litestar[full]`` keeps a single default for competing template engines, ORMs, and cache clients rather than installing all of them. Install ``granian``, ``minijinja``, ``piccolo``, or ``valkey`` separately when needed. ``mako`` is no longer a direct dependency of ``litestar[full]``, though ``sqlalchemy`` still pulls it in transitively through ``advanced-alchemy`` and ``alembic``; install ``litestar[mako]`` explicitly if you rely on it directly.
+    .. note:: ``litestar[full]`` provides a ready-to-go stack with one recommended default per feature area rather than installing every optional extra in the repository. Install ``granian``, ``minijinja``, ``piccolo``, or ``valkey`` separately if you prefer those alternatives. ``mako`` is no longer listed directly in ``litestar[full]``, though ``sqlalchemy`` still pulls it in transitively through ``advanced-alchemy`` and ``alembic``; install ``litestar[mako]`` explicitly if you rely on it directly.
 
 .. _minimal_example:
 

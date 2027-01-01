@@ -478,7 +478,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#click-rich-and-rich-click-packages-removed-from-default-dependencies"><code class="docutils literal notranslate"><span class="pre">click</span></code>, <code class="docutils literal notranslate"><span class="pre">rich</span></code> and <code class="docutils literal notranslate"><span class="pre">rich-click</span></code> packages removed from default dependencies</a></li>
 <li><a class="reference internal" href="#uvicorn-split-out-of-cli"><code class="docutils literal notranslate"><span class="pre">uvicorn</span></code> split out of <code class="docutils literal notranslate"><span class="pre">cli</span></code></a></li>
 <li><a class="reference internal" href="#granian-optional-dependency-extra-added"><code class="docutils literal notranslate"><span class="pre">granian</span></code> optional dependency extra added</a></li>
-<li><a class="reference internal" href="#litestar-full-drops-competing-extras"><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> drops competing extras</a></li>
+<li><a class="reference internal" href="#litestar-full-picks-one-recommended-default-per-feature-area"><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> picks one recommended default per feature area</a></li>
 <li><a class="reference internal" href="#httpx-package-removed-from-default-dependencies"><code class="docutils literal notranslate"><span class="pre">httpx</span></code> package removed from default dependencies</a></li>
 <li><a class="reference internal" href="#rich-click-1-9-is-now-required-by-the-cli"><code class="docutils literal notranslate"><span class="pre">rich-click&gt;=1.9</span></code> is now required by the CLI</a></li>
 <li><a class="reference internal" href="#improved-file-system-handling-fsspec-integration">Improved file system handling / fsspec integration</a></li>
@@ -1320,15 +1320,16 @@ working without Uvicorn. Install <code class="docutils literal notranslate"><spa
 <code class="docutils literal notranslate"><span class="pre">litestar-granian</span></code>. Register <code class="docutils literal notranslate"><span class="pre">GranianPlugin()</span></code> in
 <code class="docutils literal notranslate"><span class="pre">Litestar(plugins=[...])</span></code> so <code class="docutils literal notranslate"><span class="pre">litestar</span> <span class="pre">run</span></code> uses Granian.</p>
 </section>
-<section id="litestar-full-drops-competing-extras">
-<h2><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> drops competing extras<a class="headerlink" href="#litestar-full-drops-competing-extras" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> now installs one default per competing category (<code class="docutils literal notranslate"><span class="pre">jinja</span></code> for
-templates, <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> for the ORM, and <code class="docutils literal notranslate"><span class="pre">redis</span></code> for the cache and store) while
-keeping the remaining optional integrations. <code class="docutils literal notranslate"><span class="pre">mako</span></code>, <code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">valkey</span></code> have been removed from the <code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> extra definition;
-<code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and <code class="docutils literal notranslate"><span class="pre">valkey</span></code> are no longer installed. <code class="docutils literal notranslate"><span class="pre">mako</span></code> is still
-pulled in transitively through <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> (<code class="docutils literal notranslate"><span class="pre">advanced-alchemy</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">alembic</span></code>),
-so install <code class="docutils literal notranslate"><span class="pre">litestar[mako]</span></code> explicitly if you rely on it directly.</p>
+<section id="litestar-full-picks-one-recommended-default-per-feature-area">
+<h2><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> picks one recommended default per feature area<a class="headerlink" href="#litestar-full-picks-one-recommended-default-per-feature-area" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> is now a ready-to-go install with one recommended default per
+feature area (<code class="docutils literal notranslate"><span class="pre">jinja</span></code> for templates, <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> for the ORM, and <code class="docutils literal notranslate"><span class="pre">redis</span></code> for
+the cache and store) alongside the remaining optional integrations, rather than
+installing every optional extra in the repository. <code class="docutils literal notranslate"><span class="pre">mako</span></code>, <code class="docutils literal notranslate"><span class="pre">minijinja</span></code>,
+<code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and <code class="docutils literal notranslate"><span class="pre">valkey</span></code> have been removed from the <code class="docutils literal notranslate"><span class="pre">litestar[full]</span></code> extra
+definition; <code class="docutils literal notranslate"><span class="pre">minijinja</span></code>, <code class="docutils literal notranslate"><span class="pre">piccolo</span></code>, and <code class="docutils literal notranslate"><span class="pre">valkey</span></code> are no longer installed.
+<code class="docutils literal notranslate"><span class="pre">mako</span></code> is still pulled in transitively through <code class="docutils literal notranslate"><span class="pre">sqlalchemy</span></code> (<code class="docutils literal notranslate"><span class="pre">advanced-alchemy</span></code>
+-&gt; <code class="docutils literal notranslate"><span class="pre">alembic</span></code>), so install <code class="docutils literal notranslate"><span class="pre">litestar[mako]</span></code> explicitly if you rely on it directly.</p>
 </section>
 <section id="httpx-package-removed-from-default-dependencies">
 <h2><code class="docutils literal notranslate"><span class="pre">httpx</span></code> package removed from default dependencies<a class="headerlink" href="#httpx-package-removed-from-default-dependencies" title="Link to this heading">¶</a></h2>
@@ -1469,7 +1470,7 @@ for example as constants, to catch typos before runtime.</p>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
     <div class="sy-foot-reserved md:flex justify-between items-center">
-      <div class="sy-foot-copyright"><p>2026, Litestar Organization</p>
+      <div class="sy-foot-copyright"><p>2027, Litestar Organization</p>
   
   <p>
     Made with
