@@ -108,7 +108,7 @@ Effect on OpenAPI documentation
 -------------------------------
 
 Each security backend adds its security requirement to the operations it protects instead of the document root. An
-operation is omitted when it is provably skipped for every request:
+operation is omitted when it is statically excluded for every request:
 
 - ``exclude_opt_key`` is set to a truthy value in ``opt`` on the handler, controller, router, or app,
 - the HTTP method is listed in ``exclude_http_methods``,

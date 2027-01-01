@@ -38,11 +38,31 @@ Imports
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.contrib.pydantic``                      | ``litestar.plugins.pydantic``                                          |
 +----------------------------------------------------+------------------------------------------------------------------------+
-| ``litestar.contrib.repository``                    | ``litestar.repository``                                                |
+| ``litestar.contrib.repository``                    | ``advanced_alchemy.repository`` / ``.exceptions`` / ``.filters``       |
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.contrib.sqlalchemy``                    | ``advanced_alchemy.extensions.litestar``                               |
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.pagination.OffsetPagination``           | ``advanced_alchemy.service.OffsetPagination``                          |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.AbstractAsyncRepository``    | ``advanced_alchemy.repository.SQLAlchemyAsyncRepository``              |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.AbstractSyncRepository``     | ``advanced_alchemy.repository.SQLAlchemySyncRepository``               |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.ConflictError``   | ``advanced_alchemy.exceptions.IntegrityError``                         |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.NotFoundError``   | ``advanced_alchemy.exceptions.NotFoundError``                          |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.RepositoryError`` | ``advanced_alchemy.exceptions.RepositoryError``                        |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.filters``                    | ``advanced_alchemy.filters``                                           |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.handlers``                   | ``advanced_alchemy.extensions.litestar.SQLAlchemyPlugin``              |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.testing``                    | ``advanced_alchemy.repository.memory.SQLAlchemyAsyncMockRepository``   |
+| (``GenericAsyncMockRepository``)                   |                                                                        |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.testing``                    | ``advanced_alchemy.repository.memory.SQLAlchemySyncMockRepository``    |
+| (``GenericSyncMockRepository``)                    |                                                                        |
 +----------------------------------------------------+------------------------------------------------------------------------+
 
 
@@ -730,8 +750,8 @@ the :doc:`HTMX plugin </usage/htmx>` has been moved to the ``litestar[htmx]`` ex
 The `click <https://click.palletsprojects.com/>`_, `rich <https://rich.readthedocs.io>`_
 and `rich-click <https://github.com/ewels/rich-click>`_ libraries powering the
 :doc:`CLI </usage/cli>` have been moved from the default dependencies to the
-``litestar[cli]`` package extra. They are also included in ``litestar[standard]`` and
-``litestar[full]``.
+``litestar[cli]`` package extra. They are also included in ``litestar[uvicorn]``,
+``litestar[granian]``, ``litestar[standard]``, and ``litestar[full]``.
 
 Installing ``litestar`` on its own therefore no longer provides the ``litestar`` command.
 Invoking it without the extra raises a
@@ -742,6 +762,23 @@ naming the extra to install:
     :caption: Install the CLI
 
     pip install 'litestar[cli]'
+
+
+``uvicorn`` split out of ``cli``
+--------------------------------
+
+``uvicorn[standard]`` is no longer bundled in ``litestar[cli]``. ``python-dotenv`` is
+now included directly in ``litestar[cli]`` so ``.env`` loading and ``--env-file`` keep
+working without Uvicorn. Install ``litestar[uvicorn]`` for the CLI with Uvicorn, or
+``litestar[standard]`` for the CLI, Uvicorn, and ``jinja2``.
+
+
+``granian`` optional dependency extra added
+-------------------------------------------
+
+A ``litestar[granian]`` extra has been added, installing ``litestar[cli]`` and
+``litestar-granian``. Register ``GranianPlugin()`` in
+``Litestar(plugins=[...])`` so ``litestar run`` uses Granian.
 
 
 ``httpx`` package removed from default dependencies

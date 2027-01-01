@@ -323,14 +323,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/plugins/pydantic.html">pydantic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../reference/repository/index.html">repository</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/repository/abc.html">abc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/repository/filters.html">filters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/repository/exceptions.html">exceptions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/repository/testing.html">testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../reference/repository/handlers.html">handlers</a></li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/response/index.html">response</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/response/base.html">base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../reference/response/file.html">file</a></li>
@@ -511,7 +503,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="6">
 </span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 </span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar._layers.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">narrow_dependencies</span>
-</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.middleware._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_exclude_path_pattern</span><span class="p">,</span> <span class="n">provably_bypassed</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.middleware._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_exclude_path_pattern</span><span class="p">,</span> <span class="n">should_bypass_operation</span>
 </span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.openapi.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operation</span>
 </span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAPIDocumentPlugin</span>
 </span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">litestar.utils.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_async_callable</span>
@@ -604,7 +596,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="95">        <span class="n">app_config</span><span class="o">.</span><span class="n">middleware</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="p">)</span>
 </span><span data-line="96">
 </span><span data-line="97">        <span class="k">if</span> <span class="n">app_config</span><span class="o">.</span><span class="n">openapi_config</span><span class="p">:</span>
-</span><span data-line="98">            <span class="n">app_config</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_SecurityOpenAPIPlugin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">app_config</span><span class="p">))</span>
+</span><span data-line="98">            <span class="n">app_config</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">SecurityOpenAPIPlugin</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
 </span><span data-line="99">
 </span><span data-line="100">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">guards</span><span class="p">:</span>
 </span><span data-line="101">            <span class="n">app_config</span><span class="o">.</span><span class="n">guards</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">guards</span><span class="p">)</span>
@@ -694,38 +686,36 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="181">
 </span><span data-line="182">
-</span><span data-line="183"><span class="k">class</span><span class="w"> </span><span class="nc">_SecurityOpenAPIPlugin</span><span class="p">(</span><span class="n">OpenAPIDocumentPlugin</span><span class="p">):</span>
+</span><span data-line="183"><span class="k">class</span><span class="w"> </span><span class="nc">SecurityOpenAPIPlugin</span><span class="p">(</span><span class="n">OpenAPIDocumentPlugin</span><span class="p">):</span>
 </span><span data-line="184"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Contribute a security config&#39;s scheme and per-operation requirement.&quot;&quot;&quot;</span>
 </span><span data-line="185">
-</span><span data-line="186">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;app_config&quot;</span><span class="p">,</span> <span class="s2">&quot;config&quot;</span><span class="p">,</span> <span class="s2">&quot;exclude_pattern&quot;</span><span class="p">,</span> <span class="s2">&quot;handler_exclude_pattern&quot;</span><span class="p">)</span>
+</span><span data-line="186">    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;config&quot;</span><span class="p">,</span> <span class="s2">&quot;exclude_pattern&quot;</span><span class="p">,</span> <span class="s2">&quot;handler_exclude_pattern&quot;</span><span class="p">)</span>
 </span><span data-line="187">
-</span><span data-line="188">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">AbstractSecurityConfig</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">app_config</span><span class="p">:</span> <span class="n">AppConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="188">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">AbstractSecurityConfig</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="189">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span data-line="190">        <span class="bp">self</span><span class="o">.</span><span class="n">app_config</span> <span class="o">=</span> <span class="n">app_config</span>
-</span><span data-line="191">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_pattern</span> <span class="o">=</span> <span class="n">build_exclude_path_pattern</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude</span><span class="p">,</span> <span class="n">warn</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span data-line="192">        <span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span> <span class="o">=</span> <span class="n">build_exclude_path_pattern</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_path_pattern</span><span class="p">,</span> <span class="n">warn</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span data-line="193">
-</span><span data-line="194">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_components</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Components</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="195">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">openapi_components</span>
-</span><span data-line="196">
-</span><span data-line="197">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route_handler</span><span class="p">:</span> <span class="n">HTTPRouteHandler</span><span class="p">,</span> <span class="n">http_method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="198">        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span>
-</span><span data-line="199">        <span class="k">if</span> <span class="n">route_handler</span><span class="o">.</span><span class="n">security</span><span class="p">:</span>
-</span><span data-line="200">            <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="201">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">route_handler</span><span class="o">.</span><span class="n">paths</span><span class="p">):</span>
-</span><span data-line="202">            <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="203">        <span class="k">if</span> <span class="n">provably_bypassed</span><span class="p">(</span>
-</span><span data-line="204">            <span class="n">http_method</span><span class="o">=</span><span class="n">http_method</span><span class="p">,</span>
-</span><span data-line="205">            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
-</span><span data-line="206">            <span class="n">opt</span><span class="o">=</span><span class="n">route_handler</span><span class="o">.</span><span class="n">opt</span><span class="p">,</span>
-</span><span data-line="207">            <span class="n">exclude_http_methods</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_http_methods</span><span class="p">,</span>
-</span><span data-line="208">            <span class="n">exclude_opt_key</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_opt_key</span><span class="p">,</span>
-</span><span data-line="209">            <span class="n">exclude_path_pattern</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_pattern</span><span class="p">,</span>
-</span><span data-line="210">            <span class="n">scopes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">scopes</span><span class="p">,</span>
-</span><span data-line="211">        <span class="p">):</span>
-</span><span data-line="212">            <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="213">        <span class="n">document_security</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">app_config</span><span class="o">.</span><span class="n">openapi_config</span><span class="o">.</span><span class="n">security</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">app_config</span><span class="o">.</span><span class="n">openapi_config</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="214">        <span class="k">return</span> <span class="n">Operation</span><span class="p">(</span><span class="n">security</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="p">(</span><span class="n">document_security</span> <span class="ow">or</span> <span class="p">()),</span> <span class="n">config</span><span class="o">.</span><span class="n">security_requirement</span><span class="p">])</span>
+</span><span data-line="190">        <span class="bp">self</span><span class="o">.</span><span class="n">exclude_pattern</span> <span class="o">=</span> <span class="n">build_exclude_path_pattern</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude</span><span class="p">,</span> <span class="n">warn</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="191">        <span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span> <span class="o">=</span> <span class="n">build_exclude_path_pattern</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_path_pattern</span><span class="p">,</span> <span class="n">warn</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="192">
+</span><span data-line="193">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_components</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Components</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="194">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">openapi_components</span>
+</span><span data-line="195">
+</span><span data-line="196">    <span class="k">def</span><span class="w"> </span><span class="nf">get_openapi_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">route_handler</span><span class="p">:</span> <span class="n">HTTPRouteHandler</span><span class="p">,</span> <span class="n">http_method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="197">        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span>
+</span><span data-line="198">        <span class="k">if</span> <span class="n">route_handler</span><span class="o">.</span><span class="n">security</span><span class="p">:</span>
+</span><span data-line="199">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="200">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handler_exclude_pattern</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">route_handler</span><span class="o">.</span><span class="n">paths</span><span class="p">):</span>
+</span><span data-line="201">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="202">        <span class="k">if</span> <span class="n">should_bypass_operation</span><span class="p">(</span>
+</span><span data-line="203">            <span class="n">http_method</span><span class="o">=</span><span class="n">http_method</span><span class="p">,</span>
+</span><span data-line="204">            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+</span><span data-line="205">            <span class="n">opt</span><span class="o">=</span><span class="n">route_handler</span><span class="o">.</span><span class="n">opt</span><span class="p">,</span>
+</span><span data-line="206">            <span class="n">exclude_http_methods</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_http_methods</span><span class="p">,</span>
+</span><span data-line="207">            <span class="n">exclude_opt_key</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">exclude_opt_key</span><span class="p">,</span>
+</span><span data-line="208">            <span class="n">exclude_path_pattern</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exclude_pattern</span><span class="p">,</span>
+</span><span data-line="209">            <span class="n">scopes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">scopes</span><span class="p">,</span>
+</span><span data-line="210">        <span class="p">):</span>
+</span><span data-line="211">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="212">        <span class="k">return</span> <span class="n">Operation</span><span class="p">(</span><span class="n">security</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">security_requirement</span><span class="p">])</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -739,7 +729,7 @@ data-aria-dark="Switch to auto color mode">
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
     <div class="sy-foot-reserved md:flex justify-between items-center">
-      <div class="sy-foot-copyright"><p>2026, Litestar Organization</p>
+      <div class="sy-foot-copyright"><p>2027, Litestar Organization</p>
   
   <p>
     Made with
