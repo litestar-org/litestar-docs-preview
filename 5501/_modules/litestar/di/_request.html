@@ -565,9 +565,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="65"><span class="sd">    parameterised class keyed by its class (``Request[Any, Any, State]`` by ``Request``). ``None``</span>
 </span><span data-line="66"><span class="sd">    if it names none</span>
 </span><span data-line="67"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span data-line="68">    <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">annotation</span> <span class="ow">in</span> <span class="n">_RESERVED_REQUEST_VALUE_TYPES</span><span class="p">:</span>
-</span><span data-line="69">        <span class="k">return</span> <span class="n">field</span><span class="o">.</span><span class="n">annotation</span>  <span class="c1"># type: ignore[no-any-return]</span>
-</span><span data-line="70">    <span class="k">if</span> <span class="ow">not</span> <span class="n">field</span><span class="o">.</span><span class="n">is_union</span> <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">((</span><span class="n">ASGIConnection</span><span class="p">,</span> <span class="n">ImmutableState</span><span class="p">)):</span>
+</span><span data-line="68">    <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">declared_type</span> <span class="ow">in</span> <span class="n">_RESERVED_REQUEST_VALUE_TYPES</span><span class="p">:</span>
+</span><span data-line="69">        <span class="k">return</span> <span class="n">field</span><span class="o">.</span><span class="n">declared_type</span>  <span class="c1"># type: ignore[no-any-return]</span>
+</span><span data-line="70">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">is_union</span> <span class="ow">or</span> <span class="n">field</span><span class="o">.</span><span class="n">is_new_type</span><span class="p">)</span> <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">is_subclass_of</span><span class="p">((</span><span class="n">ASGIConnection</span><span class="p">,</span> <span class="n">ImmutableState</span><span class="p">)):</span>
 </span><span data-line="71">        <span class="k">return</span> <span class="n">field</span><span class="o">.</span><span class="n">type_</span>  <span class="c1"># type: ignore[no-any-return]</span>
 </span><span data-line="72">    <span class="k">return</span> <span class="kc">None</span>
 </span><span data-line="73">
@@ -628,7 +628,7 @@ data-aria-dark="Switch to auto color mode">
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
     <div class="sy-foot-reserved md:flex justify-between items-center">
-      <div class="sy-foot-copyright"><p>2026, Litestar Organization</p>
+      <div class="sy-foot-copyright"><p>2027, Litestar Organization</p>
   
   <p>
     Made with
