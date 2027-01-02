@@ -1923,10 +1923,13 @@ very simple:</p>
 <span class="k">class</span><span class="w"> </span><span class="nc">MyController</span><span class="p">(</span><span class="n">Controller</span><span class="p">):</span>
     <span class="n">path</span> <span class="o">=</span> <span class="s2">"/controller"</span>
     <span class="c1"># on the controller</span>
-    <span class="n">dependencies</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"some_dependency"</span><span class="p">:</span> <span class="n">Provide</span><span class="p">(</span><span class="n">dict_fn</span><span class="p">)}</span>
+    <span class="n">dependencies</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"some_dependency"</span><span class="p">:</span> <span class="n">Provide</span><span class="p">(</span><span class="n">dict_fn</span><span class="p">,</span> <span class="n">sync_to_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">)}</span>
 
     <span class="c1"># on the route handler</span>
-    <span class="nd">@get</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"/handler"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">"some_dependency"</span><span class="p">:</span> <span class="n">Provide</span><span class="p">(</span><span class="n">bool_fn</span><span class="p">)})</span>
+    <span class="nd">@get</span><span class="p">(</span>
+        <span class="n">path</span><span class="o">=</span><span class="s2">"/handler"</span><span class="p">,</span>
+        <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span><span class="s2">"some_dependency"</span><span class="p">:</span> <span class="n">Provide</span><span class="p">(</span><span class="n">bool_fn</span><span class="p">,</span> <span class="n">sync_to_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">)},</span>
+    <span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">my_route_handler</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">some_dependency</span><span class="p">:</span> <span class="n">NamedDependency</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span>
@@ -1954,6 +1957,7 @@ it in <code class="docutils literal notranslate"><span class="pre">Provide</span
     <span class="n">dependencies</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"my_dep"</span><span class="p">:</span> <span class="n">Provide</span><span class="p">(</span>
             <span class="n">my_dependency</span><span class="p">,</span>
+            <span class="n">sync_to_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="p">},</span>
 <span class="p">)</span>
@@ -1966,6 +1970,19 @@ it in <code class="docutils literal notranslate"><span class="pre">Provide</span
 time it is called and then will be used. There is no sophisticated comparison of kwargs, LRU implementation, etc., so
 you should be careful when you choose to use this option. Note that dependencies will only be called once per
 request, even with <code class="docutils literal notranslate"><span class="pre">Provide.use_cache</span></code> set to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</div>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version 2.26.0: </span>Litestar 3.0 raises an exception for:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Provide</span></code> of a synchronous callable that is not a class, without <code class="docutils literal notranslate"><span class="pre">sync_to_thread</span></code>.
+Set <code class="docutils literal notranslate"><span class="pre">sync_to_thread=True</span></code> if the callable blocks and <code class="docutils literal notranslate"><span class="pre">sync_to_thread=False</span></code> if
+it does not</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Provide</span></code> with <code class="docutils literal notranslate"><span class="pre">sync_to_thread</span></code> for an asynchronous callable or a generator
+function. It has no effect on them</p></li>
+</ul>
+<p>Litestar 3.0 removes the attributes <code class="docutils literal notranslate"><span class="pre">value</span></code>, <code class="docutils literal notranslate"><span class="pre">signature_model</span></code>,
+<code class="docutils literal notranslate"><span class="pre">parsed_fn_signature</span></code>, <code class="docutils literal notranslate"><span class="pre">has_sync_callable</span></code>, <code class="docutils literal notranslate"><span class="pre">has_sync_generator_dependency</span></code> and
+<code class="docutils literal notranslate"><span class="pre">has_async_generator_dependency</span></code> of a <code class="docutils literal notranslate"><span class="pre">Provide</span></code> object.</p>
 </div>
 </section>
 <section id="dependencies-within-dependencies">

@@ -6,6 +6,24 @@ Litestar 2 Changelog
 .. changelog:: 2.26.0
     :date: 2026-12-14
 
+    .. change:: Ignore the port of the ``Host`` header in ``AllowedHostsMiddleware``
+        :type: bugfix
+        :pr: 5418
+        :issue: 4869
+
+        Since 2.22.0, ``AllowedHostsMiddleware`` matched the ``Host`` header together with
+        its port, so a request to ``localhost:8000`` was rejected when ``localhost`` was
+        allowed. The port is now removed before matching.
+
+    .. change:: Only redirect to ``www.`` for exact hosts in ``AllowedHostsMiddleware``
+        :type: bugfix
+        :pr: 5477
+        :issue: 5299
+
+        The hosts redirected to their ``www.`` variant were matched with unescaped dots, so
+        an allowed host of ``www.example.com`` also redirected ``exampleAcom``. Dots are now
+        escaped, and only the leading ``www.`` is removed from an allowed host.
+
     .. change:: Load Redoc 2 on the Redoc page by default
         :type: bugfix
         :pr: 5311
@@ -61,6 +79,25 @@ Litestar 2 Changelog
 
         A ``websocket_stream`` handler without a ``socket`` parameter had one added to its
         parsed parameters but not to its original signature. It is now added to both.
+
+    .. change:: Deprecate dependency injection behaviour that changes in Litestar 3.0
+        :type: feature
+        :pr: 5432
+
+        The following now raise a :exc:`DeprecationWarning`:
+
+        - Using :class:`~litestar.di.Provide` with a synchronous callable that is not a
+          class, without setting ``sync_to_thread``
+        - Using :class:`~litestar.di.Provide` with ``sync_to_thread`` for an asynchronous
+          callable or a generator function
+        - The attributes ``value``, ``signature_model``, ``parsed_fn_signature``,
+          ``has_sync_callable``, ``has_sync_generator_dependency`` and
+          ``has_async_generator_dependency`` of a :class:`~litestar.di.Provide` object
+        - ``FieldDefinition.is_non_marker_parameter_field``
+        - A parameter with a query, header or cookie marker named like a path parameter,
+          e.g. ``limit: FromQuery[int]`` on ``/{limit:int}``. It receives the path
+          parameter, and will receive the declared one in Litestar 3.0. Use
+          ``FromPath[int]`` to keep the current behaviour.
 
     .. change:: Deprecate ``MiddlewareProtocol``
         :type: feature
