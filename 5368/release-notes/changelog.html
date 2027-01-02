@@ -1596,6 +1596,74 @@ Litestar 3.0. Use the marker of the layer parameter’s type instead, e.g.
 <section id="2.26.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#2.26.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>Use <code class="docutils literal notranslate"><span class="pre">extra</span></code> and <code class="docutils literal notranslate"><span class="pre">headers</span></code> set on <code class="docutils literal notranslate"><span class="pre">HTTPException</span></code> subclasses<a class="headerlink reference internal" href="#2.26.0-use" id="2.26.0-use">#</a></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">extra</span></code> and <code class="docutils literal notranslate"><span class="pre">headers</span></code> set as class attributes of an
+<a class="reference internal" href="../reference/exceptions.html#litestar.exceptions.HTTPException" title="litestar.exceptions.HTTPException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">HTTPException</span></code></a> subclass were always overwritten with
+<code class="docutils literal notranslate"><span class="pre">None</span></code>. They are now used as defaults; pass <code class="docutils literal notranslate"><span class="pre">None</span></code> explicitly to unset them.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/4276">litestar-org/litestar#4276</a></span></p>
+</div>
+</dd>
+<dt>Allow an empty <code class="docutils literal notranslate"><span class="pre">template_str</span></code><a class="headerlink reference internal" href="#2.26.0-allow an empty" id="2.26.0-allow an empty">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/response/index.html#litestar.response.Template" title="litestar.response.Template"><code class="xref py py-class docutils literal notranslate"><span class="pre">Template</span></code></a> raised a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for
+<code class="docutils literal notranslate"><span class="pre">template_str=&quot;&quot;</span></code>, as if no template had been provided.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/4797">litestar-org/litestar#4797</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> when generating a schema for a union of enums<a class="headerlink reference internal" href="#2.26.0-fix" id="2.26.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>A union whose members are all enums, e.g. <code class="docutils literal notranslate"><span class="pre">Union[Color,</span> <span class="pre">Size]</span></code>, crashed the
+OpenAPI schema generation. It is now documented as a <code class="docutils literal notranslate"><span class="pre">oneOf</span></code> with a component
+schema per enum.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/4997">litestar-org/litestar#4997</a></span></p>
+</div>
+</dd>
+<dt>Do not store empty server-side sessions<a class="headerlink reference internal" href="#2.26.0-do not store empty server-side sessions" id="2.26.0-do not store empty server-side sessions">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/middleware/session/server_side.html#litestar.middleware.session.server_side.ServerSideSessionBackend" title="litestar.middleware.session.server_side.ServerSideSessionBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServerSideSessionBackend</span></code></a> stored
+an empty session for every request without a session cookie. Such sessions are no
+longer stored, and emptying an existing session now deletes it from the store.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/issues/5172">litestar-org/litestar#5172</a></span>, <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5182">litestar-org/litestar#5182</a></span></p>
+</div>
+</dd>
+<dt>Do not cache parsed url-encoded form bodies<a class="headerlink reference internal" href="#2.26.0-do not cache parsed url-encoded form bodies" id="2.26.0-do not cache parsed url-encoded form bodies">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Up to 1024 url-encoded request bodies and their parsed values were kept in
+memory, so large form submissions could grow memory until the process ran out.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5212">litestar-org/litestar#5212</a></span></p>
+</div>
+</dd>
+<dt>Keep publishing channel messages after a backend error<a class="headerlink reference internal" href="#2.26.0-keep publishing channel messages after a backend error" id="2.26.0-keep publishing channel messages after a backend error">#</a></dt><dd><div class="changelog-change docutils container">
+<p><a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsPlugin" title="litestar.channels.plugin.ChannelsPlugin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChannelsPlugin</span></code></a> stopped publishing after the
+backend raised an error for a message, and shutting down the application hung.
+The error is now logged and publishing continues.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5213">litestar-org/litestar#5213</a></span></p>
+</div>
+</dd>
+<dt>Reject channel names PostgreSQL would truncate<a class="headerlink reference internal" href="#2.26.0-reject channel names postgresql would truncate" id="2.26.0-reject channel names postgresql would truncate">#</a></dt><dd><div class="changelog-change docutils container">
+<p>PostgreSQL truncates channel names to 63 bytes, so events for a longer name were
+not delivered to its subscribers. Both PostgreSQL backends now raise a
+<a class="reference internal" href="../reference/channels/plugin.html#litestar.channels.plugin.ChannelsException" title="litestar.channels.plugin.ChannelsException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ChannelsException</span></code></a> when subscribing or publishing
+to a name that is longer than 63 bytes or contains a NUL character. A channel
+passed to <code class="docutils literal notranslate"><span class="pre">channels</span></code> with such a name raises on startup.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5284">litestar-org/litestar#5284</a></span></p>
+</div>
+</dd>
+<dt>Escape the cookie key in the <code class="docutils literal notranslate"><span class="pre">ClientSideSessionBackend</span></code> regex<a class="headerlink reference internal" href="#2.26.0-escape the cookie key in the" id="2.26.0-escape the cookie key in the">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Regex characters in the configured session cookie <code class="docutils literal notranslate"><span class="pre">key</span></code> acted as wildcards or
+raised a <code class="docutils literal notranslate"><span class="pre">re.error</span></code>. They are now matched literally.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/issues/5306">litestar-org/litestar#5306</a></span>, <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5307">litestar-org/litestar#5307</a></span></p>
+</div>
+</dd>
+<dt>Fix <code class="docutils literal notranslate"><span class="pre">MutableScopeHeaders.__setitem__</span></code> with more than two duplicate headers<a class="headerlink reference internal" href="#2.26.0-fix" id="2.26.0-fix">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Setting a header that was present more than twice raised an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#IndexError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IndexError</span></code></a>, or
+removed an unrelated header and left a duplicate in place.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/issues/5147">litestar-org/litestar#5147</a></span>, <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5312">litestar-org/litestar#5312</a></span></p>
+</div>
+</dd>
+<dt>Keep whole days when renewing a store value with a <code class="docutils literal notranslate"><span class="pre">timedelta</span></code><a class="headerlink reference internal" href="#2.26.0-keep whole days when renewing a store value with a" id="2.26.0-keep whole days when renewing a store value with a">#</a></dt><dd><div class="changelog-change docutils container">
+<p><code class="docutils literal notranslate"><span class="pre">RedisStore.get</span></code> and <code class="docutils literal notranslate"><span class="pre">ValkeyStore.get</span></code> dropped the days of a
+<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">timedelta</span></code></a> passed as <code class="docutils literal notranslate"><span class="pre">renew_for</span></code>, so <code class="docutils literal notranslate"><span class="pre">timedelta(days=1)</span></code>
+deleted the key instead of renewing it.</p>
+<p>References: <span><a class="github reference external" href="https://github.com/litestar-org/litestar/pull/5320">litestar-org/litestar#5320</a></span></p>
+</div>
+</dd>
 <dt>Ignore the port of the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header in <code class="docutils literal notranslate"><span class="pre">AllowedHostsMiddleware</span></code><a class="headerlink reference internal" href="#2.26.0-ignore the port of the" id="2.26.0-ignore the port of the">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Since 2.22.0, <code class="docutils literal notranslate"><span class="pre">AllowedHostsMiddleware</span></code> matched the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header together with
 its port, so a request to <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code> was rejected when <code class="docutils literal notranslate"><span class="pre">localhost</span></code> was

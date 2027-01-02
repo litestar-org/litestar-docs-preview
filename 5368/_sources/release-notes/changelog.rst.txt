@@ -6,6 +6,87 @@ Litestar 2 Changelog
 .. changelog:: 2.26.0
     :date: 2026-12-14
 
+    .. change:: Use ``extra`` and ``headers`` set on ``HTTPException`` subclasses
+        :type: bugfix
+        :pr: 4276
+
+        ``extra`` and ``headers`` set as class attributes of an
+        :exc:`~litestar.exceptions.HTTPException` subclass were always overwritten with
+        ``None``. They are now used as defaults; pass ``None`` explicitly to unset them.
+
+    .. change:: Allow an empty ``template_str``
+        :type: bugfix
+        :pr: 4797
+
+        :class:`~litestar.response.Template` raised a :exc:`ValueError` for
+        ``template_str=""``, as if no template had been provided.
+
+    .. change:: Fix ``TypeError`` when generating a schema for a union of enums
+        :type: bugfix
+        :pr: 4997
+
+        A union whose members are all enums, e.g. ``Union[Color, Size]``, crashed the
+        OpenAPI schema generation. It is now documented as a ``oneOf`` with a component
+        schema per enum.
+
+    .. change:: Do not store empty server-side sessions
+        :type: bugfix
+        :pr: 5182
+        :issue: 5172
+
+        :class:`~litestar.middleware.session.server_side.ServerSideSessionBackend` stored
+        an empty session for every request without a session cookie. Such sessions are no
+        longer stored, and emptying an existing session now deletes it from the store.
+
+    .. change:: Do not cache parsed url-encoded form bodies
+        :type: bugfix
+        :pr: 5212
+
+        Up to 1024 url-encoded request bodies and their parsed values were kept in
+        memory, so large form submissions could grow memory until the process ran out.
+
+    .. change:: Keep publishing channel messages after a backend error
+        :type: bugfix
+        :pr: 5213
+
+        :class:`~litestar.channels.plugin.ChannelsPlugin` stopped publishing after the
+        backend raised an error for a message, and shutting down the application hung.
+        The error is now logged and publishing continues.
+
+    .. change:: Reject channel names PostgreSQL would truncate
+        :type: bugfix
+        :pr: 5284
+
+        PostgreSQL truncates channel names to 63 bytes, so events for a longer name were
+        not delivered to its subscribers. Both PostgreSQL backends now raise a
+        :exc:`~litestar.channels.plugin.ChannelsException` when subscribing or publishing
+        to a name that is longer than 63 bytes or contains a NUL character. A channel
+        passed to ``channels`` with such a name raises on startup.
+
+    .. change:: Escape the cookie key in the ``ClientSideSessionBackend`` regex
+        :type: bugfix
+        :pr: 5307
+        :issue: 5306
+
+        Regex characters in the configured session cookie ``key`` acted as wildcards or
+        raised a ``re.error``. They are now matched literally.
+
+    .. change:: Fix ``MutableScopeHeaders.__setitem__`` with more than two duplicate headers
+        :type: bugfix
+        :pr: 5312
+        :issue: 5147
+
+        Setting a header that was present more than twice raised an :exc:`IndexError`, or
+        removed an unrelated header and left a duplicate in place.
+
+    .. change:: Keep whole days when renewing a store value with a ``timedelta``
+        :type: bugfix
+        :pr: 5320
+
+        ``RedisStore.get`` and ``ValkeyStore.get`` dropped the days of a
+        :class:`~datetime.timedelta` passed as ``renew_for``, so ``timedelta(days=1)``
+        deleted the key instead of renewing it.
+
     .. change:: Ignore the port of the ``Host`` header in ``AllowedHostsMiddleware``
         :type: bugfix
         :pr: 5418
