@@ -98,6 +98,9 @@ represent fields of the ``Address`` object nested inside the ``User`` object, an
     excludes the ``b`` field from the first type parameter of ``a``, ``a.1.b`` excludes the ``b`` field from the second
     type parameter of ``a``, and so on.
 
+    An optional field needs no index: for ``address: Address | None``, ``address.street`` is the ``street`` field of
+    ``Address``.
+
 Renaming fields
 ---------------
 

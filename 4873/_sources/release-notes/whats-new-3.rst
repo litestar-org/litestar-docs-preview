@@ -38,11 +38,31 @@ Imports
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.contrib.pydantic``                      | ``litestar.plugins.pydantic``                                          |
 +----------------------------------------------------+------------------------------------------------------------------------+
-| ``litestar.contrib.repository``                    | ``litestar.repository``                                                |
+| ``litestar.contrib.repository``                    | ``advanced_alchemy.repository`` / ``.exceptions`` / ``.filters``       |
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.contrib.sqlalchemy``                    | ``advanced_alchemy.extensions.litestar``                               |
 +----------------------------------------------------+------------------------------------------------------------------------+
 | ``litestar.pagination.OffsetPagination``           | ``advanced_alchemy.service.OffsetPagination``                          |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.AbstractAsyncRepository``    | ``advanced_alchemy.repository.SQLAlchemyAsyncRepository``              |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.AbstractSyncRepository``     | ``advanced_alchemy.repository.SQLAlchemySyncRepository``               |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.ConflictError``   | ``advanced_alchemy.exceptions.IntegrityError``                         |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.NotFoundError``   | ``advanced_alchemy.exceptions.NotFoundError``                          |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.exceptions.RepositoryError`` | ``advanced_alchemy.exceptions.RepositoryError``                        |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.filters``                    | ``advanced_alchemy.filters``                                           |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.handlers``                   | ``advanced_alchemy.extensions.litestar.SQLAlchemyPlugin``              |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.testing``                    | ``advanced_alchemy.repository.memory.SQLAlchemyAsyncMockRepository``   |
+| (``GenericAsyncMockRepository``)                   |                                                                        |
++----------------------------------------------------+------------------------------------------------------------------------+
+| ``litestar.repository.testing``                    | ``advanced_alchemy.repository.memory.SQLAlchemySyncMockRepository``    |
+| (``GenericSyncMockRepository``)                    |                                                                        |
 +----------------------------------------------------+------------------------------------------------------------------------+
 
 
@@ -166,6 +186,44 @@ The ``RapidocRenderPlugin`` has been removed due to lack of upstream maintenance
 If you were using ``RapidocRenderPlugin``, migrate to one of the other bundled UI plugins
 via :attr:`OpenAPIConfig.render_plugins`, e.g. :class:`ScalarRenderPlugin` (the default),
 :class:`SwaggerRenderPlugin`, :class:`RedocRenderPlugin` or :class:`StoplightRenderPlugin`.
+
+
+OpenAPI model schemas generated with pydantic and msgspec
+---------------------------------------------------------
+
+pydantic models are documented by pydantic, and dataclasses, msgspec Structs,
+``TypedDict``\ s and attrs classes by msgspec, which changes the shape of components
+and splits a model into ``<Name>-Input`` and ``<Name>-Output`` components when its request
+and response schemas differ. See :ref:`usage/openapi/schema_generation:Model schemas` and
+:doc:`/usage/plugins/pydantic`.
+
+``PydanticSchemaPlugin.for_pydantic_model`` has been removed, and ``to_openapi_schema`` of a
+subclass of :class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` is no longer called. To
+customize a pydantic model's schema, use pydantic's own options, or register an
+:class:`~litestar.plugins.OpenAPISchemaPlugin` for the model. pydantic names the components
+of its models: ``__schema_name__`` of a pydantic model is not read. The ``pydantic`` extra
+now requires pydantic 2.11 or later.
+
+A pydantic model with a type that pydantic has no JSON schema for cannot be documented. A
+field for an uploaded file is typed as
+:class:`~litestar.plugins.pydantic.PydanticUploadFile` instead of
+:class:`~litestar.datastructures.UploadFile`.
+
+:class:`~litestar.plugins.pydantic.PydanticInitPlugin`,
+:class:`~litestar.plugins.pydantic.PydanticSchemaPlugin` and
+:class:`~litestar.plugins.pydantic.PydanticDIPlugin` are deprecated. Use
+:class:`~litestar.plugins.pydantic.PydanticPlugin`, which each of them now is: its options
+apply to validation, serialization and the schemas. The pydantic plugins of an application
+must have the same options.
+
+A :class:`~litestar.params.KwargDefinition` on a field of a model that pydantic or msgspec
+documents is not read. Use ``pydantic.Field`` or ``msgspec.Meta``, which the library also
+enforces.
+
+IP networks and interfaces are documented with the ``ipv4-cidr`` and ``ipv6-cidr`` formats
+instead of ``ipv4`` and ``ipv6``, and with pydantic's own formats in a pydantic model.
+Component schemas of DTOs that forbid unknown fields set ``additionalProperties`` to
+``false``.
 
 
 Deprecated ``app`` parameter for ``Response.to_asgi_response`` has been removed
@@ -692,8 +750,8 @@ the :doc:`HTMX plugin </usage/htmx>` has been moved to the ``litestar[htmx]`` ex
 The `click <https://click.palletsprojects.com/>`_, `rich <https://rich.readthedocs.io>`_
 and `rich-click <https://github.com/ewels/rich-click>`_ libraries powering the
 :doc:`CLI </usage/cli>` have been moved from the default dependencies to the
-``litestar[cli]`` package extra. They are also included in ``litestar[standard]`` and
-``litestar[full]``.
+``litestar[cli]`` package extra. They are also included in ``litestar[uvicorn]``,
+``litestar[granian]``, ``litestar[standard]``, and ``litestar[full]``.
 
 Installing ``litestar`` on its own therefore no longer provides the ``litestar`` command.
 Invoking it without the extra raises a
@@ -704,6 +762,23 @@ naming the extra to install:
     :caption: Install the CLI
 
     pip install 'litestar[cli]'
+
+
+``uvicorn`` split out of ``cli``
+--------------------------------
+
+``uvicorn[standard]`` is no longer bundled in ``litestar[cli]``. ``python-dotenv`` is
+now included directly in ``litestar[cli]`` so ``.env`` loading and ``--env-file`` keep
+working without Uvicorn. Install ``litestar[uvicorn]`` for the CLI with Uvicorn, or
+``litestar[standard]`` for the CLI, Uvicorn, and ``jinja2``.
+
+
+``granian`` optional dependency extra added
+-------------------------------------------
+
+A ``litestar[granian]`` extra has been added, installing ``litestar[cli]`` and
+``litestar-granian``. Register ``GranianPlugin()`` in
+``Litestar(plugins=[...])`` so ``litestar run`` uses Granian.
 
 
 ``httpx`` package removed from default dependencies
